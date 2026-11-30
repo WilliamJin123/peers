@@ -893,7 +893,7 @@ switch (cmd) {
     if (status !== 0) {
       const out = `${r.stdout ?? ''}\n${r.stderr ?? ''}`.replace(/\x1b\[[0-9;]*m/g, '')
       // biome `path:12:3`, tsc `path(12,3)`; tsc under turbo prints the path from its package's folder.
-      const hit = [...new Set([...out.matchAll(/([\w@./-]+\.[a-z]{1,5})(?::\d+:\d+|\(\d+,\d+\))/gi)].map(m => m[1].replace(/^\.\//, '')))]
+      const hit = [...new Set([...out.matchAll(/([\w@./-]+\.[a-z]{1,5})(?::\d+:\d+|\(\d+,\d+\))/gi)].map(m => m[1].replace(/^(?:\.\.?\/)+/, '')))]
       const dirty = [...dirtySet()]
       const live = peers()
       const ownerOf = f => {
