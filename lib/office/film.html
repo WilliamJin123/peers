@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Peers office film</title>
+<link rel="preload" href="../vendor/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="../vendor/three/three.module.min.js">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<style>
+@font-face{font-family:"Fredoka";src:url(../vendor/fonts/fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#ffe2c6,#ffd0d6,#d6d0ff);-webkit-tap-highlight-color:transparent}
+canvas{display:block;touch-action:none;outline:none}
+body.no-gl{overflow:auto}
+/* film: canvas and name tags only */
+.dock,.hud-top,.hud-tick,.hud-hint,.hud-peek,.pins,.office-note,.scene-pop{display:none!important}
+</style>
+</head>
+<body>
+<script type="module">
+import { theme } from './theme.js'
+import { office } from './office.js'
+import { createFilm } from './film.js'
+document.documentElement.style.cssText += theme.css
+const q = new URLSearchParams(location.search)
+const film = createFilm({ ...(q.has('min') && { minutes: +q.get('min') }), ...(q.has('fps') && { fps: +q.get('fps') }) })
+window.__film = film
+office(film.feed, theme, { film: film.opts })
+</script>
+</body>
+</html>
