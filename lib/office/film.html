@@ -24,7 +24,7 @@ import { office } from './office.js'
 import { createFilm } from './film.js'
 document.documentElement.style.cssText += theme.css
 const q = new URLSearchParams(location.search)
-const film = createFilm({ ...(q.has('min') && { minutes: +q.get('min') }), ...(q.has('fps') && { fps: +q.get('fps') }) })
+const film = createFilm({ ...(q.has('min') && { minutes: +q.get('min') }), ...(q.has('fps') && { fps: +q.get('fps') }), shot: q.get('shot') })
 window.__film = film
 office(film.feed, theme, { film: film.opts })
 </script>
