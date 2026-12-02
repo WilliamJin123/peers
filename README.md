@@ -2,6 +2,8 @@
 
 Run many agent sessions in one checkout: Claude Code, Codex, Cursor. No worktrees, no merges.
 
+Why it is built this way: `ARCHITECTURE.md` (one card per hard-to-change choice in `decisions/`).
+
 Each session gets a ledger of the files it edited. The ledger drives four things:
 
 - **Scoped git.** `peers status`, `peers diff`, `peers commit -m "..."` see only this session's files. In a file a peer also edits, they see only this session's hunks. `peers check` runs the repo's gate in place, on this session's files alone: it passes them in `PEERS_FILES` (a line each) and the gate checks only them and their packages. No worktree, no commit first. A failure names whose file it is; failures only in a peer's uncommitted files do not fail your check. CI judges the pushed commit. The guard sends the gate on the shared tree (`scripts/gates.sh`, `pnpm gates`) to `peers check` while a peer has uncommitted files.

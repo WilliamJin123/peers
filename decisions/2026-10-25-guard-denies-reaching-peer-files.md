@@ -1,0 +1,27 @@
+---
+title: "Pre-tool guard: deny acts that reach a peer's uncommitted file"
+status: current
+date: 2026-10-25
+area: Attribution
+replaces: []
+replaced_by: []
+covers: [lib/guard.mjs]
+verified: 9592ed7
+sources: [designs/2026-10-25-peers.md]
+---
+## Problem
+
+In a shared tree, `git add -A`, a stash, a branch switch or a repo-wide formatter stages, discards or rewrites a peer's unfinished work.
+
+## Options
+
+- Deny: a parser miss blocks a real act. (picked)
+- Warn only: a warned `git add -A` still stages a peer's unfinished files (12-02).
+
+## Choice
+
+A pre-tool hook parses the Bash command (`scan`) and denies staging, discards, branch switches and writing formatters only when they reach a live peer's uncommitted file. A whole-file Write that drops a peer's lines is denied too. Git inside prose does not count. A `cd` the parser cannot resolve counts as every repo. A false positive is fixed in the parser, never by a warning.
+
+## When to switch
+
+Not recorded.
