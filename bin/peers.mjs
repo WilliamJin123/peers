@@ -3,7 +3,7 @@
 // Ledger: ~/.claude/peers/<encodeURIComponent(repo root)>/<session>.json, written by the peers mod (Claude Code)
 // or by `peers hook <agent>` (Codex, Cursor), both through lib/core.mjs.
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir, hostname, userInfo } from 'node:os'
 import { basename, join } from 'node:path'
 import { actions } from '../lib/actions.mjs'
@@ -558,8 +558,20 @@ const heldNow = async () => {
 }
 // Line sets of a file: mine, and every live peer's that has not committed it yet.
 // f's lines that differ from HEAD: a peer whose lines are all in HEAD (committed by any route) holds nothing.
+// A dirty path's text as git sees it: a symlink is its target (git stores that, `git show HEAD:f` prints it);
+// a directory or a missing path is ''. readFileSync follows a link to a dir and throws EISDIR.
+function textOf(f) {
+  let st
+  try {
+    st = lstatSync(f)
+  } catch {
+    return ''
+  }
+  if (st.isSymbolicLink()) return readlinkSync(f)
+  return st.isFile() ? readFileSync(f, 'utf8') : ''
+}
 const liveOf = f => ({
-  ...delta(spawnSync('git', ['show', `HEAD:${f}`], { encoding: 'utf8' }).stdout ?? '', existsSync(f) ? readFileSync(f, 'utf8') : ''),
+  ...delta(spawnSync('git', ['show', `HEAD:${f}`], { encoding: 'utf8' }).stdout ?? '', textOf(f)),
   at: Number(spawnSync('git', ['log', '-1', '--format=%ct', 'HEAD', '--', f], { encoding: 'utf8' }).stdout?.trim()) * 1000 || 0,
 })
 function lineSets(f, peers) {
@@ -647,7 +659,7 @@ switch (cmd) {
     for (const f of named.filter(f => dirty.has(f))) {
       const untracked = git(['ls-files', '--others', '--exclude-standard', '--', f]).trim()
       const d = untracked ? null : parseDiff(git(['diff', '-U0', '--no-color', '--no-ext-diff', 'HEAD', '--', f]))
-      const added = [...(d ? keys(d.hunks.flatMap(h => h.plus).join('\n')) : existsSync(f) ? keys(readFileSync(f, 'utf8')) : [])]
+      const added = [...(d ? keys(d.hunks.flatMap(h => h.plus).join('\n')) : keys(textOf(f)))]
       const removed = [...(d ? keys(d.hunks.flatMap(h => h.minus).join('\n')) : [])]
       const e = (l.files[f] ??= { first: now })
       Object.assign(e, { from: now, last: now, named: true, added, removed })
@@ -839,7 +851,7 @@ switch (cmd) {
       // An untracked file has no diff against HEAD: all its lines are still uncommitted.
       const untracked = git(['ls-files', '--others', '--exclude-standard', '--', f]).trim()
       const d = untracked ? null : parseDiff(git(['diff', '-U0', '--no-color', '--no-ext-diff', 'HEAD', '--', f]))
-      const plus = d ? keys(d.hunks.flatMap(h => h.plus).join('\n')) : existsSync(f) ? keys(readFileSync(f, 'utf8')) : new Set()
+      const plus = d ? keys(d.hunks.flatMap(h => h.plus).join('\n')) : keys(textOf(f))
       const minus = d ? keys(d.hunks.flatMap(h => h.minus).join('\n')) : new Set()
       e.added = (e.added ?? []).filter(k => plus.has(k))
       e.removed = (e.removed ?? []).filter(k => minus.has(k))
