@@ -26,7 +26,7 @@ Each guard acts only when a live peer has uncommitted edits in the files the act
 | Formatters that write | `biome --write`, `prettier --write`, `eslint --fix`, `ruff format`, `cargo fmt` and others on `.`, a folder or no path; `pnpm lint:fix`, `format`, `fmt`. Run them on your files: `biome check --write $(peers files)` |
 | Write | a whole-file Write that drops a peer's uncommitted lines. Use Edit |
 
-An Edit that removes a peer's uncommitted lines goes through with a warning. A Bash command that changes a peer's uncommitted file goes through with a warning. Git in prose (quotes, heredocs, commit messages) does not count. A `cd $VAR` hides which repo a command is in, so it counts as every repo.
+An Edit that removes a peer's uncommitted lines goes through with a warning. A Bash command that changes a peer's uncommitted file goes through with a warning. Git in prose (quotes, heredocs, commit messages) does not count. A `cd` sets the repo for what follows it. A name the command sets itself (`SP=/x; cd "$SP/y"`) and `$HOME` expand; a `$(mktemp -d)` dir is in no repo. Any other `cd $VAR` hides which repo a command is in, so it counts as every repo. A formatter on stdin (`--stdin-file-path`, `--stdin`) writes no file, so it passes (0.51.1).
 
 ## Install
 
