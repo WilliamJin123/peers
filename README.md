@@ -225,7 +225,7 @@ Why adapters in JS: the other choice was shell command lines in the config (no c
 - A line both sessions added counts for neither.
 - Binary files, new files, deleted files and files with no final newline commit whole. So does a file where a peer has no line data (a session still on an older mod).
 - A formatter on your own shared file still rewrites the peer's lines there. Those changes count as yours.
-- `peers commit` runs `post-commit` hooks but not `pre-commit` or `commit-msg`.
+- `peers commit` runs `pre-commit` on its private index (`GIT_INDEX_FILE`), so the hook sees the commit's files as staged. A failed hook commits nothing; `--no-verify` skips it (0.51.0). `post-commit` runs after; `commit-msg` does not run.
 - `peers view` colors a line by its text. A line the ledger does not hold (too short, or written by a non-Claude edit) shows grey.
 - A Bash command sees every file that changed while it ran. Lines a peer recorded in that time stay theirs (0.3.2). A peer's own Bash edit records only when its command ends. When two commands run at once, the one whose text names the file (its path, or its base name of 4 or more characters) takes it (0.17.1). Two commands that both name it, or neither, fall back to the tighter time span. If a file still lands with the wrong session, `peers take <file>` claims it.
 - peers runs its own git calls with `--no-optional-locks`: a `git status` from peers never takes `index.lock` from your `git commit`.

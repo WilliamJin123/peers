@@ -817,6 +817,9 @@ switch (cmd) {
     const index = git(['rev-parse', '--path-format=absolute', '--git-path', `peers-${session}.index`]).trim()
     const env = { ...process.env, GIT_INDEX_FILE: index }
     process.on('exit', () => rmSync(index, { force: true }))
+    // --no-verify before `--` only: after it, the word is a path.
+    const verify = !argv.slice(0, dash > 0 ? dash : undefined).includes('--no-verify')
+    let checked = '' // the tree pre-commit last passed: a retry on a moved HEAD runs it again only for a new tree
     let sha
     let notes
     let at
@@ -829,8 +832,14 @@ switch (cmd) {
       const head = spawnSync('git', ['rev-parse', '-q', '--verify', 'HEAD'], { encoding: 'utf8' }).stdout?.trim() ?? ''
       const base = head || EMPTY_TREE
       const { files } = buildTree(mine, base, env, live, notes, argv.includes('--whole'))
-      const tree = git(['write-tree'], { env }).trim()
+      let tree = git(['write-tree'], { env }).trim()
       if (tree === git(['rev-parse', `${base}^{tree}`]).trim()) die(`nothing of yours to commit${notes.length ? `\n${notes.join('\n')}` : ''}`)
+      // pre-commit as `git commit` runs it: on the private index (GIT_INDEX_FILE); a hook that stages a fix changes the tree.
+      if (verify && tree !== checked) {
+        const h = spawnSync('git', ['hook', 'run', '--ignore-missing', 'pre-commit'], { stdio: 'inherit', env })
+        if (h.status !== 0) die(`peers commit: the pre-commit hook failed (exit ${h.status ?? h.signal}); nothing committed. Fix it, or --no-verify to skip it.`)
+        tree = checked = git(['write-tree'], { env }).trim()
+      }
       const commit = git(['commit-tree', tree, ...(head ? ['-p', head] : []), '-F', '-'], { input: body }).trim()
       try {
         git(['update-ref', '-m', `commit: ${msg}`, 'HEAD', commit, head || '0'.repeat(40)])
