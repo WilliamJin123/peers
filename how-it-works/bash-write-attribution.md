@@ -14,7 +14,7 @@ Before/after snapshot diff with a tie-break by evidence strength: explicit name 
 ## How it works here
 
 1. **Reader.** `readOnly()` in `lib/guard.mjs` parses the command. Every program a reader (`cat`, `grep`, `sed` without `-i`, `find` without `-delete`/`-exec`) and output only to a stream or `/dev/null`: it takes no write and makes no peer yield.
-2. **Reach.** `reach()` gives the repos the command can touch: the cwd's, each `cd` target's, each absolute path's (first 6). Only these take its writes.
+2. **Reach.** `reach()` gives the repos the command can touch: the cwd's, each `cd` target's, each absolute path's, each relative path word's (`../canon/x`), up to 24. A cwd in no repo (`wren_automation/`) also reaches each child repo the text names as a bare word: a script arg, a loop list, `cd $r` (0.52.1). Only these take its writes. A reached repo is also a place, at its root.
 3. **Before.** `before()` lists each repo's dirty files with mtime and cached body. Named absolute paths are added even when clean.
 4. **Places.** `placesOf()` lists where the command works: the cwd, each `cd` target, each path word (resolved from the last `cd`), up to 40. `begin()` writes `{from, reach, places, cmd}` to `~/.claude/peers-run/acts/<session>.json`. Entries over 15 min old (`ACT_MS`) drop.
 5. **After.** `after()` lists dirty files again. A file whose mtime did not change is skipped. A file newly dirty with an mtime before the start (minus 2 s `SLACK_MS`) came from a HEAD or index move, not a write.

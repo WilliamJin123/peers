@@ -7,6 +7,7 @@ IFS_OLD=$IFS; IFS=:
 for d in $PATH; do
   [ -x "${d:-.}/git" ] || continue
   [ "${d:-.}/git" -ef "$0" ] && continue # this shim, by any spelling
+  case ":$PEERS_SHIMS:" in *":${d:-.}/git:"*) continue ;; esac # a shim that already ran: two on PATH call each other forever
   real="${d:-.}/git"; break
 done
 IFS=$IFS_OLD
@@ -28,4 +29,4 @@ if [ -z "$PEERS_SHIM_OFF" ]; then
   esac
 fi
 # git's own children (hooks, editors) skip the shim: their git is part of this one
-PEERS_SHIM_OFF=1 exec "$real" "$@"
+PEERS_SHIMS="$PEERS_SHIMS:$0" PEERS_SHIM_OFF=1 exec "$real" "$@"
