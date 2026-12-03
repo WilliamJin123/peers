@@ -221,6 +221,37 @@ check 'close <id> names the task' "$(N r1 close task-15 -r done | head -1)" 'clo
 check 'close <id>: that one is Done, the current stays' "$(who TASK-15);$(who TASK-16)" 'Done|;In Progress|@peers:m1/cc-jjjj'
 check 'close <id> not held: refused' "$(N r1 close TASK-14 2>&1 | grep -c 'does not hold TASK-14')" '1'
 check 'close <id> not held: current stays' "$(who TASK-16)" 'In Progress|@peers:m1/cc-jjjj'
+# The status a claim found comes back on release (WA-1541): a Done task re-claimed to tag a commit, then let go, is Done.
+st() { who "$1" | cut -d'|' -f1; }
+check 're-claim of a Done task: told' "$(N r1 claim TASK-14 | tail -1)" 'TASK-14 was Done; it is In Progress now. peers close ends it; peers unclaim puts it back to Done.'
+check 'unclaim: back to Done, not To Do' "$(N r1 unclaim TASK-14 2>/dev/null >/dev/null; st TASK-14)" 'Done'
+check 'unclaim: from record gone' "$(ls "$C/from" 2>/dev/null | grep -c TASK-14)" '0'
+# Two holders: the second finds In Progress; the last one out puts back what the first found.
+N r1 claim TASK-15 >/dev/null
+A r1 claim TASK-15 >/dev/null
+N r1 unclaim TASK-15 >/dev/null 2>&1
+check 'two holders: one lets go, still In Progress' "$(st TASK-15)" 'In Progress'
+A r1 unclaim TASK-15 >/dev/null 2>&1
+check 'two holders: the last out puts back Done' "$(st TASK-15)" 'Done'
+# A dead holder: the sweep puts back what its claim found.
+up kkkk1010-0 19
+as kkkk1010-0 r1 claim TASK-15 >/dev/null
+rm "$HOME/.claude/sessions/19.json"
+age kkkk1010-0 3
+N r1 sweep >/dev/null 2>&1
+check 'dead holder: the sweep puts back Done' "$(st TASK-15)" 'Done'
+# A task never claimed from elsewhere still goes back to To Do.
+backlog task create seventeen >/dev/null
+N r1 claim TASK-17 >/dev/null
+check 'unclaim of a To Do task: To Do' "$(N r1 unclaim TASK-17 2>/dev/null >/dev/null; st TASK-17)" 'To Do'
+# --help never acts; close refuses an unknown flag or a bare -r.
+check 'close --help: usage' "$(N r1 close --help 2>&1 | head -1 | cut -c1-12)" 'peers status'
+check 'close --help: nothing closed' "$(st TASK-16)" 'In Progress'
+check 'claim -h: nothing claimed' "$(N r1 claim -h >/dev/null 2>&1; N r1 held | grep -c 'TASK-17')" '0'
+check 'close -x: refused' "$(N r1 close -x 2>&1 | grep -c 'unknown flag -x')" '1'
+check 'close -r with no reason: refused' "$(N r1 close -r 2>&1 | grep -c 'needs a reason')" '1'
+check 'close refused: still In Progress' "$(st TASK-16)" 'In Progress'
+check 'commit -m --help is a message, not a flag' "$(N r1 commit -m --help 2>&1 | grep -c 'peers status |')" '0'
 # A repo with no commit yet: the first peers commit is the root commit.
 mkdir -p "$T/r0" && (cd "$T/r0" && git init -q && echo "a first line that is long enough to count" >a)
 N r0 take a >/dev/null

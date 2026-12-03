@@ -43,6 +43,19 @@ Output: one summary line; -v lists each file, --json (status, take) prints one o
 Env: PEERS_SESSION overrides the session id.`
 
 if (!cmd || cmd === '-h' || cmd === '--help') die(usage, 0)
+// `peers <cmd> --help` prints the usage and never acts (a close --help closed a task twice). Flag values (-m, -r, ...),
+// text after `--` and free-text commands are not flags.
+const VALUED = new Set(['-m', '-r', '--lane', '--pin', '--after', '--around'])
+const flagsOf = a => {
+  const out = []
+  for (let i = 1; i < a.length; i++) {
+    if (a[i] === '--') break
+    if (VALUED.has(a[i])) i++
+    else out.push(a[i])
+  }
+  return out
+}
+if (!['hook', 'notice', 'recall'].includes(cmd) && flagsOf(argv).some(x => x === '-h' || x === '--help')) die(usage, 0)
 if (cmd === 'hook') {
   const { handle } = await import('../lib/hook.mjs')
   let input = ''
@@ -330,6 +343,35 @@ const unClosing = (t, s) => {
   writeFileSync(tmp, JSON.stringify(rest))
   renameSync(tmp, closingPath(t))
 }
+// The status a task had before its first claim moved it In Progress: `from/<ticket>.json` = { status, at }, one per task
+// (a second holder finds In Progress; the claim entry is gone by the time the sweep lets go). Release puts it back; close drops it.
+const ST = statusesOf(config)
+const fromDir = join(claimDir, 'from')
+const fromPath = t => join(fromDir, `${encodeURIComponent(t)}.json`)
+const readFrom = t => {
+  try {
+    return JSON.parse(readFileSync(fromPath(t), 'utf8')).status ?? null
+  } catch {
+    return null
+  }
+}
+const allFrom = () => {
+  try {
+    return readdirSync(fromDir).filter(f => f.endsWith('.json')).map(f => decodeURIComponent(f.slice(0, -5)))
+  } catch {
+    return []
+  }
+}
+const keepFrom = (t, status) => {
+  if (!status || readFrom(t) !== null) return
+  mkdirSync(fromDir, { recursive: true })
+  const tmp = `${fromPath(t)}.${process.pid}.tmp`
+  writeFileSync(tmp, JSON.stringify({ status, at: Date.now() }))
+  renameSync(tmp, fromPath(t))
+}
+const dropFrom = t => rmSync(fromPath(t), { force: true })
+// A task that goes back to a status other than ready never goes back to the work queue.
+const toQueue = t => [null, ST.ready].includes(readFrom(t))
 // The work queue (lib/queue.mjs). Every write under the board lock; board labels after it, through the outbox.
 const Q = store(claimDir)
 // The queue items a claim file carries: its current task's and each `also` task's.
@@ -498,7 +540,11 @@ const sweep = async () => {
       const held = (boardHeld = await tryBoard('sweep', () => board.held()))
       if (!held) return []
       const [now, running, names] = now3()
-      const { writes, notes, dead, settled } = plan(held, claimsOf(claimsSync(homedir()), allLedgers(), now, running, names, who), board.covers, who, new Set(allClosing()), {
+      const mineNow = claimsOf(claimsSync(homedir()), allLedgers(), now, running, names, who)
+      // A from record whose task is neither In Progress nor held here (closed on the board, moved by hand): it goes.
+      const busy = new Set([...held.map(t => t.id), ...mineNow.live.keys()].map(t => String(t).toLowerCase()))
+      for (const t of allFrom()) if (!busy.has(t.toLowerCase())) dropFrom(t)
+      const { writes, notes, dead, settled } = plan(held, mineNow, board.covers, who, new Set(allClosing()), {
         now,
         ttl: (Number(config.remoteTtlDays) || 7) * 86400e3,
       })
@@ -516,23 +562,26 @@ const sweep = async () => {
           const why = done.map(d => `${d.name}: ${d.reason}`).join('; ') || 'every holder done'
           if ((await tryBoard('sweep', () => board.close(w.ticket, why))) === null) continue
           dropClosing(w.ticket)
+          dropFrom(w.ticket)
           act.log('sweep', { ...w, reason: why })
           process.stderr.write(`peers sweep: ${w.ticket} Done (the last holder is gone; every holder was done)\n`)
           continue
         }
-        const r = await tryBoard('sweep', () => (w.call === 'hold' ? board.hold(w.ticket, w.holders) : board.release(w.ticket, w.queue, w.expire)))
+        const back = w.call === 'release' ? (readFrom(w.ticket) ?? ST.ready) : null
+        const r = await tryBoard('sweep', () => (w.call === 'hold' ? board.hold(w.ticket, w.holders) : board.release(w.ticket, w.queue, w.expire, back)))
         // false: another machine holds it (seen now or at the sweep's read): the task and its dead claim stay.
         if (r === null || (w.call === 'release' && r === false)) failed.add(w.ticket)
         if (r === null) continue
-        act.log('sweep', w.call === 'release' ? { ...w, queued: r !== false } : w)
+        if (w.call === 'release' && r !== false) dropFrom(w.ticket)
+        act.log('sweep', w.call === 'release' ? { ...w, queued: r !== false, ...(back !== ST.ready ? { back } : {}) } : w)
         const what =
           w.call === 'hold'
             ? `held by ${w.holders.join(', ')}`
             : r === false
               ? 'this machine lets go; another still holds it'
               : w.expire
-                ? `back to To Do (freed ${w.expire.join(', ')}: another machine, quiet past ${Number(config.remoteTtlDays) || 7} d)`
-                : 'back to To Do (no session holds it)'
+                ? `back to ${back} (freed ${w.expire.join(', ')}: another machine, quiet past ${Number(config.remoteTtlDays) || 7} d)`
+                : `back to ${back} (no session holds it)`
         process.stderr.write(`peers sweep: ${w.ticket} ${what}\n`)
       }
       // Read again: a session that came back (/resume) moved its claim to a new id, and the old file has no ticket.
@@ -540,7 +589,7 @@ const sweep = async () => {
       for (const c of dead) {
         const file = readClaim(c.session)
         if (failed.has(c.ticket) || file?.claimed !== c.claimed) continue
-        back.push(...queuedOf(file).map(q => q.item))
+        back.push(...queuedOf(file).map(q => q.item).filter(i => toQueue(i.task)))
         dropClaim(c.session)
         await coordOp({ op: 'release', id: c.ticket, holder: holderOf(c), o: { queue: true } })
       }
@@ -1053,7 +1102,7 @@ switch (cmd) {
       const [now, running, names] = now3()
       // A task held before stays held: it moves to `also`. Claiming one of those again makes it current.
       const same = t => t.toLowerCase() === id.toLowerCase()
-      const also = [...(was && !same(was.ticket) ? [{ ticket: was.ticket, title: was.title ?? null, claimed: was.claimed, queued: was.queued }] : []), ...(was?.also ?? [])].filter(a => !same(a.ticket))
+      const also = [...(was && !same(was.ticket) ? [{ ticket: was.ticket, title: was.title ?? null, claimed: was.claimed, queued: was.queued }] : []), ...(was?.also ?? [])].filter((a, i, all) => !same(a.ticket) && all.findIndex(b => sameTask(b.ticket, a.ticket)) === i)
       // A queued task claimed by hand leaves the queue: never queued and held at once. It keeps its item for unclaim.
       const items = Q.read()
       const item = items.find(i => same(i.task))
@@ -1079,11 +1128,14 @@ switch (cmd) {
       // The title travels in the claim: the views show it without asking the board.
       // got.id: the board's spelling of the id, where the board gives it
       writeClaim({ ...c, ticket: got?.id ?? id, title: got?.title ?? null, updated: Date.now() })
+      keepFrom(got?.id ?? id, got?.from)
       if (item) label(id, [])
       unClosing(id, session)
       act.log('claim', { ticket: id, title: got?.title ?? null })
       const others = [...all.filter(n => n !== `${who}/${c.name}`).map(n => n.slice(who.length + 1)), ...(got?.others ?? [])]
       console.log(`claimed ${id}${others.length ? ` (also held by ${others.join(', ')})` : ''}${also.length ? `; this session also holds ${also.map(a => a.ticket).join(', ')}` : ''}`)
+      // A claim to tag one commit on a closed task holds it until a close or an unclaim: say so.
+      if (got?.from && got.from !== ST.ready) console.log(`${id} was ${got.from}; it is In Progress now. peers close ends it; peers unclaim puts it back to ${got.from}.`)
     })
     break
   }
@@ -1095,18 +1147,25 @@ switch (cmd) {
       const me = readClaim(session)
       const same = t => t.toLowerCase() === id.toLowerCase()
       if (!me || !(same(me.ticket) || (me.also ?? []).some(a => same(a.ticket)))) die(`peers unclaim: this session does not hold ${id}`)
-      const q = same(me.ticket) ? me.queued : me.also.find(a => same(a.ticket))?.queued
+      const had = same(me.ticket) ? me.queued : me.also.find(a => same(a.ticket))?.queued
+      const q = had?.item && toQueue(id) ? had : null
       if (q?.item) requeue([q.item])
       const then = same(me.ticket) ? nextClaim(me) : (writeClaim({ ...me, updated: Date.now(), also: me.also.filter(a => !same(a.ticket)) }), me.ticket)
       act.log('unclaim', { ticket: id })
       await coordOp({ op: 'release', id, holder: holderOf(me), o: { queue: !!q?.item } })
       if (q?.item) label(q.item.task, labelsOf(q.item))
-      console.log(`let go of ${id}${q?.item ? ' (back at the head of the work queue)' : ''}${then ? `; now on ${then}` : ''}`)
+      const back = readFrom(id)
+      console.log(`let go of ${id}${q?.item ? ' (back at the head of the work queue)' : back && back !== ST.ready ? ` (back to ${back} once no session holds it)` : ''}${then ? `; now on ${then}` : ''}`)
     })
     for (const n of await sweep()) process.stderr.write(`peers: ${n}\n`)
     break
   }
   case 'close': {
+    // Only [task] [-r reason] [--force]: any other flag stops before the close.
+    const bad = flagsOf(argv).filter(x => x.startsWith('-') && x !== '--force')
+    if (bad.length) die(`peers close: unknown flag ${bad.join(' ')}; usage: peers close [task] [-r reason] [--force]. Nothing closed.`)
+    const ri = argv.indexOf('-r')
+    if (ri > 0 && (argv[ri + 1] === undefined || argv[ri + 1].startsWith('-'))) die('peers close: -r needs a reason. Nothing closed.')
     if (!bound) die('no ticket bound: peers claim <ticket> first')
     // `close <id>`: a held task that is not current becomes current first; the old current is next after the close.
     const named = argv[1] && !argv[1].startsWith('-') ? (board.key ? board.key(argv[1]) : argv[1]) : null
@@ -1162,6 +1221,7 @@ switch (cmd) {
       if ((await tryBoard('close', () => board.close(target, reason))) === null && board.on()) die(`peers close: ${target} stays open; fix the board error, then run it again.`)
       const then = nextClaim(me)
       dropClosing(target)
+      dropFrom(target)
       act.log('close', { ticket: target, reason })
       // board.close drops every mark, other machines' too: the store frees them the same way
       await coordOp({ op: 'release', id: target, holder: holderOf(me), o: { done: { reason }, ...(away.length ? { expire: away } : {}) }, ...(force ? {} : { expect: 'done' }) })
@@ -1364,7 +1424,7 @@ switch (cmd) {
         : a.op === 'claim' ? `claim ${a.ticket}${a.title ? ` ${a.title}` : ''}`
         : a.op === 'close' ? `close ${a.ticket}: ${a.reason}${a.waits ? ` (done; waits on ${a.waits})` : ''}`
         : a.op === 'take' || a.op === 'drop' ? `${a.op} ${a.files.join(', ')}`
-        : a.op === 'sweep' ? `sweep ${a.ticket} ${a.call === 'hold' ? `held by ${a.holders.join(', ')}` : a.call === 'close' ? 'Done (every holder done)' : a.queued === false ? 'let go, another machine holds it' : 'back to To Do'}`
+        : a.op === 'sweep' ? `sweep ${a.ticket} ${a.call === 'hold' ? `held by ${a.holders.join(', ')}` : a.call === 'close' ? 'Done (every holder done)' : a.queued === false ? 'let go, another machine holds it' : `back to ${a.back ?? 'To Do'}`}`
         : a.op
       if (what) console.log(`${t}  ${what}`)
     }

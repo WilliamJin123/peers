@@ -108,14 +108,16 @@ export type Board = {
   name: string
   // needed
   ready(): string | Promise<string>
-  claim(id: string, holders?: string[]): { id?: string; title: string | null; others?: string[] } | Promise<{ id?: string; title: string | null; others?: string[] }>
+  /** from: the status it found, when not In Progress already; release puts it back. Optional. */
+  claim(id: string, holders?: string[]): { id?: string; title: string | null; others?: string[]; from?: string } | Promise<{ id?: string; title: string | null; others?: string[]; from?: string }>
   note(id: string, text: string): unknown
   close(id: string, reason: string): unknown
   // the sweep: all three or none. held: the board's In Progress; holders null when the board cannot tell.
   held?(): BoardHeld[] | Promise<BoardHeld[]>
   hold?(id: string, holders: string[]): unknown
-  /** Lets go of this machine's holders (and `expire`: quiet ones of other machines). True: back in the queue. */
-  release?(id: string, queue?: boolean, expire?: string[]): boolean | Promise<boolean>
+  /** Lets go of this machine's holders (and `expire`: quiet ones of other machines). True: back in the queue.
+   * back: the status to put back (the claim's `from`), default ready; only while the task is still In Progress. */
+  release?(id: string, queue?: boolean, expire?: string[], back?: string): boolean | Promise<boolean>
   // given when left out
   /** False: the board's tool is not installed; calls do nothing. Default true. */
   on?(): boolean
