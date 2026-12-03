@@ -4,7 +4,7 @@ Many agent sessions (Claude Code, Codex, Cursor) in one git checkout, with no wo
 
 - **Capture:** a Claude Code mod and hook adapters for other agents record each session's edits in its own ledger. Bash writes are attributed from an mtime snapshot.
 - **CLI:** `peers` scopes git to one session's hunks (status, diff, commit, check) and drives tasks (claim, close, queue) on the board through adapters.
-- **Guard:** a pre-tool hook denies git and formatter acts that reach a peer's uncommitted file.
+- **Guard:** a pre-tool hook denies git and formatter acts that reach a peer's uncommitted file; a git shim first on PATH checks the git acts the hook cannot read, as they run.
 - **Views:** one local view server per machine pushes over SSE to the band, pane, TUI, list page and 3D office.
 - **State:** JSON files under `~/.claude/` on each machine; an optional Postgres coordination store (Aerie) for claims and the queue.
 
@@ -28,6 +28,7 @@ Each card in `decisions/` is one hard-to-change choice (an ADR). This page is th
 - **AQ-17 Release** Claude Code plugin; sessions reload the mod after their turn and `peers doctor` names stale mods [session identity](decisions/2026-10-28-session-id-from-running-list.md). The view server exits on a new install and its supervisor restarts it [view server](decisions/2026-10-27-one-view-server-per-machine.md).
 - **AQ-18 Settings** `~/.claude/peers/config.json`, read live; status names in one `statuses` map [board columns](decisions/2026-11-11-work-board-own-columns.md); tokens only from env [board adapter](decisions/2026-10-27-board-adapter.md).
 - **AQ-19 Observability** `peers log` reads the action log [outbox](decisions/2026-10-27-action-log-outbox.md); the views show every session's edits live [view server](decisions/2026-10-27-one-view-server-per-machine.md).
+- **AQ-20 Partitioning** By session: one claim file per session [claim file](decisions/2026-11-08-claim-file-per-session.md); each hunk belongs to the session that wrote its lines [hunk commits](decisions/2026-10-26-hunk-scoped-commit-private-index.md). One machine, one checkout; no shards.
 - **R-6 Session identity** Claude Code's running-session list gives id, name and liveness; the mod follows it across `/resume` [session identity](decisions/2026-10-28-session-id-from-running-list.md).
 - **R-7 Platform layer** One object per OS behind a typed contract; a test holds every OS to every key [platform](decisions/2026-10-27-platform-object-per-os.md).
 - **R-8 Transcript recall** Streamed regex scan of the session's JSONL and tool results, no index [recall](decisions/2026-11-10-recall-streamed-scan.md).
@@ -36,7 +37,7 @@ Each card in `decisions/` is one hard-to-change choice (an ADR). This page is th
 
 - **R-1 Write attribution** Tool edits from hooks; Bash writes by [mtime snapshot](how-it-works/bash-write-attribution.md), given to the command that names the file, else the deepest place, else the span [by place](decisions/2026-11-05-unnamed-writes-by-place.md).
 - **R-2 File ownership** A peer holds a file while its recorded lines differ from HEAD [holding](decisions/2026-10-29-held-while-lines-differ-from-head.md).
-- **R-3 Guard** Pre-tool deny on staging, discards, branch switches and writing formatters that reach a peer's dirty file; never a warning [guard](decisions/2026-10-25-guard-denies-reaching-peer-files.md).
+- **R-3 Guard** Pre-tool deny on staging, discards, branch switches and writing formatters that reach a peer's dirty file; never a warning [guard](decisions/2026-10-25-guard-denies-reaching-peer-files.md). Git the hook cannot read is checked at run time [git shim](decisions/2026-12-03-git-shim-checks-git-as-it-runs.md).
 
 ## Git and checks
 

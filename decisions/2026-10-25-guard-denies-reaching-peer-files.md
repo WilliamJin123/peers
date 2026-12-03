@@ -24,4 +24,4 @@ A pre-tool hook parses the Bash command (`scan`) and denies staging, discards, b
 
 ## When to switch
 
-Not recorded.
+A git act the parser cannot read: the [git shim](2026-12-03-git-shim-checks-git-as-it-runs.md) checks it as it runs (0.52.0). The parser keeps clear git acts, formatters and the gate.

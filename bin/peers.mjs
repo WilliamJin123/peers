@@ -20,6 +20,8 @@ import { fileURLToPath } from 'node:url'
 import { applyHunks, delta, keys, owner, parseDiff, statusPaths } from '../lib/lines.mjs'
 
 const argv = process.argv.slice(2)
+// peers' own git calls, and the hooks it runs, skip the git shim
+process.env.PEERS_SHIM_OFF = '1'
 const cmd = argv[0]
 const usage = `peers status | diff [--who [file...]] | commit -m "msg" [--whole] [-- paths] | take <file...> | drop <file...> | check | ls | ready | held | notes [--json] | notice ["text" | rm <id>] | sweep | claim <task> | unclaim [task] | close [task] [-r reason] [--force] | queue [add <id...> [--lane L] [--pin name] [--top|--after id] | rm <id...>] | serve [lane...] [--off] | next | waiting [--json] [--write] | coord [flush] | log [n] | files | view [--office] [match...] | tui [match...] | recall <words...> [--around uuid]
 Scope: the files this session edited (ledger kept by the peers mod). In a file a peer also edits, only your hunks
@@ -34,6 +36,7 @@ tui: the same view full screen in any terminal (no agent session needed).
   match: only the repos it names. A path (., ../lander, ~/x) is that folder; a name is a repo name, part of one,
   or a folder in the path (wren_automation = every repo in it). Same words in /peers-view <match...>.
   view --install [--host <public host>] keeps it up (launchd, systemd or the Windows Startup folder); view --uninstall stops that.
+  shim --install puts the git shim first on PATH: an agent's git add, commit, stash, reset, checkout, restore, clean, switch and rm are checked as they run.
   doctor checks node, git, the shim, PATH, the server's version, the supervisor and the board.
 Other agents: peers install codex|cursor [--project] [--uninstall] adds the hooks; the agent runs peers hook <agent>.
 Output: one summary line; -v lists each file, --json (status, take) prints one object. A file list may be - (read from stdin).
@@ -62,6 +65,12 @@ if (cmd === 'install') {
   const path = install(argv[1], { home: homedir(), root, remove: argv.includes('--uninstall') })
   console.log(`${argv.includes('--uninstall') ? 'removed from' : 'hooks in'} ${path}`)
   process.exit(0)
+}
+if (cmd === 'shim') {
+  const { shim, shimState } = await import('../lib/git-shim.mjs')
+  if (!argv.includes('--install') && !argv.includes('--uninstall')) die(`peers shim --install | --uninstall: git first on PATH checks agent git commands as they run. Now: ${shimState(homedir())?.on ? 'on' : 'off'}`, 0)
+  const r = shim(homedir(), argv.includes('--uninstall'))
+  die(r.text, r.ok ? 0 : 1)
 }
 if (cmd === 'doctor') process.exit(await (await import('../lib/doctor.mjs')).doctor())
 const session = process.env.PEERS_SESSION || process.env.CLAUDE_CODE_SESSION_ID || (await import('../lib/hook.mjs')).findSession(homedir())
@@ -811,14 +820,23 @@ switch (cmd) {
     const said = pre ? [...new Set((subject.match(/\([^)]*\)/g) ?? []).flatMap(x => x.match(new RegExp(`\\b${pre}\\d+\\b`, 'gi')) ?? []).map(t => t.toUpperCase()))] : []
     const tickets = said.length && !said.includes(bound?.toUpperCase()) ? said : bound ? [bound] : []
     if (tickets[0] !== bound && bound) process.stderr.write(`peers commit: the subject names ${tickets.join(', ')}, not the bound ${bound}: the trailer says ${tickets.join(', ')}\n`)
-    const body = [msg, '', ...tickets.map(t => `Ticket: ${t}`)].join('\n')
+    let body = [msg, '', ...tickets.map(t => `Ticket: ${t}`)].join('\n')
+    // --no-verify before `--` only: after it, the word is a path.
+    const verify = !argv.slice(0, dash > 0 ? dash : undefined).includes('--no-verify')
+    // commit-msg as `git commit` runs it: on a file it may rewrite; a fail commits nothing.
+    if (verify) {
+      const mf = git(['rev-parse', '--path-format=absolute', '--git-path', `peers-${session}.msg`]).trim()
+      writeFileSync(mf, `${body}\n`)
+      const h = spawnSync('git', ['hook', 'run', '--ignore-missing', 'commit-msg', '--', mf], { stdio: 'inherit' })
+      body = readFileSync(mf, 'utf8').replace(/\n$/, '')
+      rmSync(mf, { force: true })
+      if (h.status !== 0) die(`peers commit: the commit-msg hook failed (exit ${h.status ?? h.signal}); nothing committed. Fix it, or --no-verify to skip it.`)
+    }
     // A private index built from HEAD: a peer's staged files never ride along, and the
     // update-ref below lands only if HEAD did not move under us.
     const index = git(['rev-parse', '--path-format=absolute', '--git-path', `peers-${session}.index`]).trim()
     const env = { ...process.env, GIT_INDEX_FILE: index }
     process.on('exit', () => rmSync(index, { force: true }))
-    // --no-verify before `--` only: after it, the word is a path.
-    const verify = !argv.slice(0, dash > 0 ? dash : undefined).includes('--no-verify')
     let checked = '' // the tree pre-commit last passed: a retry on a moved HEAD runs it again only for a new tree
     let sha
     let notes

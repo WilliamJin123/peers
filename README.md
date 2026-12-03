@@ -30,6 +30,8 @@ Each guard acts only when a live peer has uncommitted edits in the files the act
 
 An Edit that removes a peer's uncommitted lines goes through with a warning. A Bash command that changes a peer's uncommitted file goes through with a warning. Git in prose (quotes, heredocs, commit messages) does not count. A `cd` sets the repo for what follows it. A name the command sets itself (`SP=/x; cd "$SP/y"`) and `$HOME` expand; a `$(mktemp -d)` dir is in no repo. Any other `cd $VAR` hides which repo a command is in, so it counts as every repo. A formatter on stdin (`--stdin-file-path`, `--stdin`) writes no file, so it passes (0.51.1).
 
+The git shim (0.52.0, macOS and Linux) checks git as it runs. `peers shim --install` puts `~/.local/bin/git` first on PATH. In an agent session, `git add`, `commit`, `stash`, `reset`, `checkout`, `restore`, `clean`, `switch` and `rm` ask peers first, with git's real folder and expanded args. A blocked one does not run. The pre-tool guard still blocks what it reads clearly, before anything runs; git it cannot read (an unknown `$NAME`, a glob) goes to the shim. A person's git, peers' own git and git hooks skip the check. Cost: about 7 ms on each git call, about 0.24 s on a checked one. `peers shim --uninstall` removes it; `peers doctor` says if a login shell still runs it first.
+
 ## Install
 
 At the prompt of a Claude Code session:
@@ -227,7 +229,7 @@ Why adapters in JS: the other choice was shell command lines in the config (no c
 - A line both sessions added counts for neither.
 - Binary files, new files, deleted files and files with no final newline commit whole. So does a file where a peer has no line data (a session still on an older mod).
 - A formatter on your own shared file still rewrites the peer's lines there. Those changes count as yours.
-- `peers commit` runs `pre-commit` on its private index (`GIT_INDEX_FILE`), so the hook sees the commit's files as staged. A failed hook commits nothing; `--no-verify` skips it (0.51.0). `post-commit` runs after; `commit-msg` does not run.
+- `peers commit` runs `pre-commit` on its private index (`GIT_INDEX_FILE`), so the hook sees the commit's files as staged, then `commit-msg` on the message (0.52.0). A failed hook commits nothing; `--no-verify` skips both (0.51.0). `post-commit` runs after.
 - `peers view` colors a line by its text. A line the ledger does not hold (too short, or written by a non-Claude edit) shows grey.
 - A Bash command sees every file that changed while it ran. Lines a peer recorded in that time stay theirs (0.3.2). A peer's own Bash edit records only when its command ends. When two commands run at once, the one whose text names the file (its path, or its base name of 4 or more characters) takes it (0.17.1). Two commands that both name it, or neither, fall back to the tighter time span. If a file still lands with the wrong session, `peers take <file>` claims it.
 - peers runs its own git calls with `--no-optional-locks`: a `git status` from peers never takes `index.lock` from your `git commit`.
