@@ -6,7 +6,7 @@ area: Attribution
 replaces: []
 replaced_by: []
 covers: [lib/git-shim.sh, bin/git-guard.mjs, lib/guard.mjs]
-verified: pending
+verified: 3f4bc0f
 sources: [designs/2026-10-25-peers.md]
 ---
 ## Problem
