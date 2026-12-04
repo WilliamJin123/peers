@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { Register, RenderChildren } from 'claude-code'
 import type { Peer, Row, Span, ViewBody, ViewFocus, ViewFold, ViewIndex, ViewOrder } from '../types'
-import { MODS, core, dirOf, holds, idOf, nameOf, peerLinesLost, quote, shortTicket } from '../lib/core.mjs'
+import { BEAT_MS, MODS, core, dirOf, downText, holds, idOf, nameOf, peerLinesLost, quote, shortTicket } from '../lib/core.mjs'
 import { isAbs, slash, winOf } from '../lib/path.mjs'
 import { platform } from '../lib/platform.mjs'
 import { delta, editDelta } from '../lib/lines.mjs'
@@ -120,6 +120,32 @@ const withContext = (abs: string, r: any, line: string | null) => {
 
 let mineStarted: { id: string; started: number }[] = []
 
+// WA-1584: a rejection nobody catches can end the hooks worker, and the engine then unloads the mod for the session.
+// Every timer, stream and hook catches; each failure lands in peers-run/errors-<session>.json, the last 30, with counts.
+const errs: { where: string; msg: string; at: number; n: number }[] = []
+const fail = ($: any, where: string) => (err: unknown) => {
+  const msg = String((err as any)?.message ?? err).slice(0, 300)
+  const at = Date.now()
+  const same = errs.find(x => x.where === where && x.msg === msg)
+  if (same) (same.n++, (same.at = at))
+  else if (errs.push({ where, msg, at, n: 1 }) > 30) errs.shift()
+  if (!home || !session) return
+  try {
+    void Promise.resolve($.fs.write(`${home}/.claude/peers-run/errors-${session}.json`, JSON.stringify(errs, null, 1))).catch(() => {})
+  } catch {}
+}
+// The heartbeat: MODS/<pid>.json gets `beat` every BEAT_MS while the mod runs. A stale beat on a live
+// session means the mod is down; peers on other sessions then stop taking its edits (lib/core.mjs downOf).
+let version = ''
+let loadedAt = 0
+let beatAt = 0
+const beat = async ($: any) => {
+  const now = await $.clock.now()
+  if (!pid || now - beatAt < BEAT_MS) return
+  beatAt = now
+  await $.fs.write(`${MODS(home)}/${pid}.json`, JSON.stringify({ pid, session, version, at: loadedAt, beat: now }))
+}
+
 const refreshPeers = async ($: any) => {
   await sync($)
   // `"band": false` in the config: no band in any session (a screen recording); live at the next refresh.
@@ -212,9 +238,9 @@ const listen = async ($: any) => {
       for await (const piece of $.process.spawn({ argv: ['node', '-e', LISTEN] }))
         if ('text' in piece && piece.stream === 'stdout') {
           streaming = true
-          void refreshPeers($).catch(() => {})
-          void deliver($)
-          if (tick) void poll($).catch(() => {})
+          void refreshPeers($).catch(fail($, 'band'))
+          void deliver($).catch(fail($, 'deliver'))
+          if (tick) void poll($).catch(fail($, 'pane'))
         }
     } catch {}
     streaming = false
@@ -386,9 +412,9 @@ const openPane = async ($: any) => {
   // Once per session: a server older than this plugin (an update) stops and a new one starts. Not awaited: it may take 9 s.
   if (!ensured) {
     ensured = true
-    void $.process.run(['node', `${$.plugin.root}/bin/peers.mjs`, 'view', '--no-open'], { timeoutMs: 10000 }).catch(() => {})
+    void $.process.run(['node', `${$.plugin.root}/bin/peers.mjs`, 'view', '--no-open'], { timeoutMs: 10000 }).catch(fail($, 'view'))
   }
-  if (!tick) tick = $.clock.every(2000, () => void (due('pane') && poll($).catch(() => {})))
+  if (!tick) tick = $.clock.every(2000, () => void (due('pane') && poll($).catch(fail($, 'pane'))))
   await poll($)
 }
 
@@ -413,8 +439,10 @@ export const register: Register = on => {
     // A reload runs session.start again: the file then names the new version.
     if (pid)
       try {
-        const { version } = JSON.parse(await $.fs.read(`${$.plugin.root}/.claude-plugin/plugin.json`))
-        await $.fs.write(`${MODS(home)}/${pid}.json`, JSON.stringify({ pid, session, version, at: await $.clock.now() }))
+        version = JSON.parse(await $.fs.read(`${$.plugin.root}/.claude-plugin/plugin.json`)).version
+        loadedAt = await $.clock.now()
+        beatAt = 0
+        await beat($)
       } catch {}
     cwdRoot = await k($).rootOf(slash(e.cwd, win))
     // Write around: a session's ledger is first written by its first edit or claim, never empty at start.
@@ -440,14 +468,20 @@ export const register: Register = on => {
         await $.process.run(['node', '-e', 'const f = require("fs"); f.rmSync(process.argv[2], { force: true }); f.symlinkSync(process.argv[1], process.argv[2])', target, path], { timeoutMs: 5000 })
     } catch {}
     // Fill the band now: a resumed session shows its peers before the first tick or turn.
-    void refreshPeers($).catch(() => {})
-    // Every 2 s with no stream, else every 30 s; the stream's events drive both band and pane.
-    $.clock.every(2000, () => (due('band') ? (void deliver($), void coordKick($).catch(() => {}), refreshPeers($)) : undefined))
-    void listen($)
+    void refreshPeers($).catch(fail($, 'band'))
+    // Every 2 s with no stream, else every 30 s; the stream's events drive both band and pane. The beat runs every tick.
+    $.clock.every(2000, () => {
+      void beat($).catch(fail($, 'beat'))
+      if (!due('band')) return undefined
+      void deliver($).catch(fail($, 'deliver'))
+      void coordKick($).catch(fail($, 'coord'))
+      return refreshPeers($).catch(fail($, 'band'))
+    })
+    void listen($).catch(fail($, 'listen'))
     // immediate: it opens mid-turn, never queued behind the running turn.
     await $.command.register({ name: 'peers-view', description: "Open or close the live view of every session's edits", immediate: true })
     return next(e)
-  })
+  }).catch(($, e, next) => (fail($, 'session.start')(next.error.message), next(e)))
 
   // A toggle with no transcript line: run again, it closes. `/peers-view wren ./lander` opens it on those repos only,
   // or sets that filter on the open pane; a bare open clears the filter.
@@ -464,7 +498,7 @@ export const register: Register = on => {
       else await openPane($)
     }
     return {}
-  })
+  }).catch(($, e, next) => (fail($, 'command.run')(next.error.message), {}))
 
   on('ui.close', async ($, e, next) => {
     if (e.id === PANE) {
@@ -472,13 +506,13 @@ export const register: Register = on => {
       tick = null
     }
     return next(e)
-  })
+  }).catch(($, e, next) => (fail($, 'ui.close')(next.error.message), next(e)))
 
   on('ui.focus', async ($, e, next) => {
     const r = await next(e)
     if (!r.deny && e.requestId === PANE) await update($, atAtom, () => e.element ?? '')
     return r
-  })
+  }).catch(($, e, next) => (fail($, 'ui.focus')(next.error.message), next(e)))
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button, Code } = $.ui.resolve(e)
@@ -651,19 +685,23 @@ export const register: Register = on => {
         {more > 0 && <Text>{`${more} more lines: open \`peers view\` for the whole file.`}</Text>}
       </Box>
     )
+  }).catch(($, e, next) => {
+    fail($, 'pane')(next.error.message)
+    const { Text } = $.ui.resolve(e)
+    return <Text dimColor>{`peers: the pane failed (${next.error.message ?? next.error.kind}).`}</Text>
   })
 
   // A turn ends: the quiet time starts; the stream or the tick hands over the next task after it.
   on('turn.complete', async ($, e, next) => {
     const r = await next(e)
-    void deliver($)
+    void deliver($).catch(fail($, 'deliver'))
     return r
-  })
+  }).catch(($, e, next) => (fail($, 'turn.complete')(next.error.message), next(e)))
 
   on('session.end', async ($, e, next) => {
     await k($).end()
     return next(e)
-  })
+  }).catch(($, e, next) => (fail($, 'session.end')(next.error.message), next(e)))
 
   on('prompt.compose', async ($, e, next) => {
     const r = await next(e)
@@ -681,7 +719,7 @@ export const register: Register = on => {
         },
       ],
     }
-  })
+  }).catch(($, e, next) => (fail($, 'prompt.compose')(next.error.message), next(e)))
 
   for (const tool of EDIT_TOOLS) {
     on('tool.call', { tool: tool as 'Edit' }, async ($, e: any, next) => {
@@ -713,13 +751,13 @@ export const register: Register = on => {
         await k($).record(root, [rel], d ? new Map([[rel, d]]) : undefined, t)
         seen.set(abs, await $.clock.now())
         // The band shows this edit now, not at the next tick.
-        void refreshPeers($).catch(() => {})
+        void refreshPeers($).catch(fail($, 'band'))
       }
       const warn = lost.length
         ? `peers: this edit removed uncommitted lines of ${lost.map(x => `${nameOf(x.peer)} (${quote(x.lines)})`).join(', ')}. Put them back unless you agreed this with them.`
         : null
       return withContext(abs, withContext('', r, warn), line)
-    }).catch(($, e, next) => next(e))
+    }).catch(($, e, next) => (fail($, tool)(next.error.message), next(e)))
   }
 
   // Any tool: the model reads a co-holder's close after the result.
@@ -728,7 +766,7 @@ export const register: Register = on => {
     if (!r || r.deny !== undefined) return r
     const notes = await closeNotes($).catch(() => [] as string[])
     return notes.length ? { ...r, context: [...(r.context ?? []), ...notes] } : r
-  }).catch(($, e, next) => next(e))
+  }).catch(($, e, next) => (fail($, 'notes')(next.error.message), next(e)))
 
   on('tool.call', { tool: 'Read' }, async ($, e, next) => {
     const abs = await absolute($, e.file_path)
@@ -736,7 +774,7 @@ export const register: Register = on => {
     const r: any = await next(e)
     if (r && r.deny === undefined && !r.isError) seen.set(abs, await $.clock.now())
     return withContext(abs, r, line)
-  }).catch(($, e, next) => next(e))
+  }).catch(($, e, next) => (fail($, 'Read')(next.error.message), next(e)))
 
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
     await sync($)
@@ -764,12 +802,13 @@ export const register: Register = on => {
     // `peers claim` and `peers close` change the ticket in the ledger; refresh the band.
     said.delete(e.tool_use_id ?? '')
     if (/\b(mine|peers) (claim|close)\b/.test(cmd)) await refreshPeers($)
-    else void refreshPeers($).catch(() => {})
-    const warn = hitPeers.length
-      ? `peers: this command changed uncommitted peer files: ${hitPeers.join(', ')}. Check them with git diff and put back any of their lines it broke.`
-      : null
-    return withContext('', r, warn)
-  }).catch(($, e, next) => next(e))
+    else void refreshPeers($).catch(fail($, 'band'))
+    const warn = [
+      ...(hitPeers.length ? [`peers: this command changed uncommitted peer files: ${hitPeers.join(', ')}. Check them with git diff and put back any of their lines it broke.`] : []),
+      ...(snap.unowned ? [downText(snap.unowned.down, snap.unowned.files)] : []),
+    ].join('\n')
+    return withContext('', r, warn || null)
+  }).catch(($, e, next) => (fail($, 'Bash')(next.error.message), next(e)))
 
   // The text the model writes before a tool call titles that call's edits. Every chunk passes on unchanged.
   on('turn.step', async function* ($, e, next) {
@@ -787,6 +826,7 @@ export const register: Register = on => {
       yield c
     }
   }).catch(async function* ($, e, next) {
+    fail($, 'turn.step')(next.error.message)
     return yield* next(e)
   })
 
@@ -802,7 +842,7 @@ export const register: Register = on => {
     const late = local.filter(s => !order.includes(s.id)).sort((a, b) => a.started - b.started).map(s => s.id)
     const col = colorRule(local, order.length ? [...order, ...new Set(late)] : undefined)
     const wide = await read($, wideAtom)
-    const flip = () => void update($, wideAtom, w => !w)
+    const flip = () => void update($, wideAtom, w => !w).catch(fail($, 'band'))
     // nums as plain text, to measure the row; a peer's row (name, nums, title, what it last did) takes at most 2 rows.
     const numsText = (p: Peer) => ` ${p.files}|${p.shared}${p.adds ? ` +${p.adds}` : ''}${p.dels ? ` −${p.dels}` : ''} ${ago(now - p.last)}`
     const nums = (p: Peer) => (
@@ -817,7 +857,7 @@ export const register: Register = on => {
     )
     // Only the name is a Button: the pointer lights the name alone, not the counts or the title.
     const name = (p: Peer) => (
-      <Button key={`peer:${p.session}`} plain onPress={() => openPeer($, p.session)}>
+      <Button key={`peer:${p.session}`} plain onPress={() => void openPeer($, p.session).catch(fail($, 'pane'))}>
         <Text color={col(p.session)} bold>{p.name}</Text>
         {p.ticket ? <Text color={col(p.session)}>{` ${p.ticket}`}</Text> : null}
       </Button>
@@ -828,7 +868,7 @@ export const register: Register = on => {
       return (
         <Box flexDirection="row" width="100%" columnGap={2} paddingLeft={1}>
           <Box flexDirection="row" flexWrap="wrap" flexGrow={1} flexShrink={1} columnGap={3}>
-            <Button key="peers-band" plain onPress={() => void openPane($)}>
+            <Button key="peers-band" plain onPress={() => void openPane($).catch(fail($, 'pane'))}>
               <Text dimColor>peers</Text>
             </Button>
             {peers.map(p => (
@@ -845,7 +885,7 @@ export const register: Register = on => {
     return (
       <Box flexDirection="column" width="100%" paddingLeft={1}>
         <Box flexDirection="row" justifyContent="space-between" columnGap={2}>
-          <Button key="peers-band" plain onPress={() => void openPane($)}>
+          <Button key="peers-band" plain onPress={() => void openPane($).catch(fail($, 'pane'))}>
             <Text dimColor>{`peers · ${peers.length} sessions · files|shared`}</Text>
           </Button>
           <Button key="peers-wide" plain dimColor onPress={flip}>[−]</Button>
@@ -875,5 +915,5 @@ export const register: Register = on => {
         ))}
       </Box>
     )
-  })
+  }).catch(($, e, next) => (fail($, 'band render')(next.error.message), next(e)))
 }

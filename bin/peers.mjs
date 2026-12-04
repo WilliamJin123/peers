@@ -7,10 +7,10 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSy
 import { homedir, hostname, userInfo } from 'node:os'
 import { basename, join } from 'node:path'
 import { actions } from '../lib/actions.mjs'
-import { CLAIMS, compact, holding, isLive, joinEntry, nameOf, overlay } from '../lib/core.mjs'
+import { CLAIMS, compact, downName, downSelfText, holding, isLive, joinEntry, nameOf, overlay } from '../lib/core.mjs'
 import { boardOf, statusesOf } from '../lib/board.mjs'
 import { awayLines, claimsOf, fromLedgers, heldLines, holderName, holdersOf, plan, whoOf } from '../lib/claims.mjs'
-import { claimsSync, configSync, namesSync, runningSync, statusSync } from '../lib/io.mjs'
+import { claimsSync, configSync, downSync, namesSync, runningSync, statusSync } from '../lib/io.mjs'
 import { LANE, deliveryId, labelsOf, pick, place, queueLines, quiet, same as sameTask } from '../lib/queue.mjs'
 import { store } from '../lib/queue-files.mjs'
 import { slash, winOf } from '../lib/path.mjs'
@@ -127,6 +127,13 @@ const root = (() => {
 if (root) process.chdir(root)
 const dir = join(homedir(), '.claude', 'peers', encodeURIComponent(root ?? '-'))
 const own = join(dir, `${session}.json`)
+// Sessions whose peers mod is down (WA-1584): their edits reach no ledger. This one's own: say so on every command.
+const hhmm = t => new Date(t).toTimeString().slice(0, 5)
+const downAll = downSync(homedir())
+const downSelf = downAll.find(d => d.session === session)
+if (downSelf) process.stderr.write(`${downSelfText(downSelf)}\n`)
+// Others down in this repo: a ledger here, or their cwd in it.
+const downHere = root ? downAll.filter(d => d.session !== session && ((d.cwd && slash(d.cwd, winOf(homedir())) + '/').startsWith(root + '/') || existsSync(join(dir, `${d.session}.json`)))) : []
 // The action log and the board's outbox: lib/actions.mjs. The queue's board writes: one outbox per session in the claims folder.
 const act = actions(NO_REPO.has(cmd) ? join(CLAIMS(homedir()), 'outbox', `${session}.jsonl`) : join(dir, `${session}.actions.jsonl`))
 
@@ -680,6 +687,11 @@ function lineSets(f, peers) {
     for (const k of e.added ?? []) theirs.added.add(k)
     for (const k of e.removed ?? []) theirs.removed.add(k)
   }
+  // A session with its mod down may have edited any file here: a hunk with no recorded line of ours stays out.
+  if (downHere.length) {
+    theirs.blind = true
+    for (const d of downHere) theirs.who.push(downName(d))
+  }
   return { mine, theirs }
 }
 // Split a dirty file into my hunks and a peer's. `whole` when no peer has uncommitted edits in it,
@@ -846,8 +858,10 @@ switch (cmd) {
     const others = [...all].filter(f => !mine.includes(f))
     const orphans = others.filter(f => !peerFiles.has(f))
     const sh = shared.map(f => ({ f, s: split(f, live) })).filter(x => x.s.who)
+    const down = downHere.map(d => ({ session: d.session, name: downName(d), since: d.since }))
     if (asJson) {
       console.log(JSON.stringify({
+        down,
         mine,
         shared: sh.map(({ f, s }) => ({ file: f, with: s.who, whole: !!s.whole, none: !!s.none, mine: s.mine?.length ?? 0, theirs: s.theirs?.length ?? 0, mixed: s.mixed?.length ?? 0, unrecorded: s.none?.length ?? 0 })),
         hidden: others.length - orphans.length,
@@ -864,6 +878,8 @@ switch (cmd) {
     const note = []
     if (others.length - orphans.length) note.push(`${others.length - orphans.length} peer file(s) hidden`)
     if (orphans.length) note.push(`${orphans.length} file(s) nobody claims`)
+    if (down.length)
+      note.push(`${down.map(d => `${d.name} has had no peers mod since ${hhmm(d.since)}`).join(', ')}: its edits are unrecorded, so commit takes only hunks with your recorded lines${orphans.length ? ', and files nobody claims may be its' : ''}`)
     const whole = sh.filter(x => x.s.whole)
     const none = whole.filter(x => x.s.none)
     if (verbose)

@@ -4,9 +4,9 @@
 import { spawnSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
-import { core } from '../lib/core.mjs'
+import { core, downSelfText } from '../lib/core.mjs'
 import { findSession } from '../lib/hook.mjs'
-import { nodeIo } from '../lib/io.mjs'
+import { downSync, nodeIo } from '../lib/io.mjs'
 import { slash, winOf } from '../lib/path.mjs'
 
 const argv = process.argv.slice(2)
@@ -16,6 +16,8 @@ try {
   const home = homedir()
   const session = process.env.PEERS_SESSION || process.env.CLAUDE_CODE_SESSION_ID || findSession(home)
   if (!session) process.exit(0) // not an agent: a person's git is theirs
+  const self = downSync(home).find(d => d.session === session)
+  if (self) process.stderr.write(`${downSelfText(self)}\n`)
   // -C dirs compose, as git reads them
   let dir = process.cwd()
   for (let i = 0; i < argv.length && argv[i].startsWith('-'); i += argv[i] === '-C' || argv[i] === '-c' ? 2 : 1) if (argv[i] === '-C') dir = resolve(dir, argv[i + 1])
