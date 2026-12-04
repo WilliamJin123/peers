@@ -23,9 +23,10 @@ const argv = process.argv.slice(2)
 // peers' own git calls, and the hooks it runs, skip the git shim
 process.env.PEERS_SHIM_OFF = '1'
 const cmd = argv[0]
-const usage = `peers status | diff [--who [file...]] | commit -m "msg" [--whole] [-- paths] | take <file...> | drop <file...> | check | ls | ready | held | notes [--json] | notice ["text" | rm <id>] | sweep | claim <task> | unclaim [task] | close [task] [-r reason] [--force] | queue [add <id...> [--lane L] [--pin name] [--top|--after id] | rm <id...>] | serve [lane...] [--off] | next | waiting [--json] [--write] | coord [flush] | log [n] | files | view [--office] [match...] | tui [match...] | recall <words...> [--around uuid]
+const usage = `peers status | diff [--who [file...]] | commit -m "msg" [--whole] [-- paths] | take <file...> | drop <file...> | check | ls | ready | held | notes [--json] | notice ["text" | rm <id>] | sweep | claim <task> | unclaim [task] | close [task] [-r reason] [--force] | reopen [task] [-r reason] | queue [add <id...> [--lane L] [--pin name] [--top|--after id] | rm <id...>] | serve [lane...] [--off] | next | waiting [--json] [--write] | coord [flush] | log [n] | files | view [--office] [match...] | tui [match...] | recall <words...> [--around uuid]
 Scope: the files this session edited (ledger kept by the peers mod). In a file a peer also edits, only your hunks
-(--whole takes the file as it is). held: who holds each task (from the ledgers). A session may hold several tasks: claim adds one and makes it current, close moves to the next, unclaim lets one go.
+(--whole takes the file as it is). held: who holds each task (from the ledgers). A session may hold several tasks: claim adds one and makes it current, close moves to the next (it needs the task when more than one is held), unclaim lets one go.
+reopen undoes a close: the task is held again, with the status it came from and the summary it had before (no task: the last one this session closed).
 Work queue: queue add puts tasks in order, by lane or pinned to a session (/rename name); a session that ran serve gets the next one
 by itself when idle and holding none (the peers mod submits it); next takes one now.
 waiting: the board's tasks that wait on a person (config statuses.waiting); --write keeps them and the testing column (statuses.testing) for the view.
@@ -370,6 +371,40 @@ const keepFrom = (t, status) => {
   renameSync(tmp, fromPath(t))
 }
 const dropFrom = t => rmSync(fromPath(t), { force: true })
+// `peers reopen` puts it back: null drops it (release then goes to ready)
+const setFrom = (t, status) => {
+  if (!status) return dropFrom(t)
+  mkdirSync(fromDir, { recursive: true })
+  const tmp = `${fromPath(t)}.${process.pid}.tmp`
+  writeFileSync(tmp, JSON.stringify({ status, at: Date.now() }))
+  renameSync(tmp, fromPath(t))
+}
+// What a close undid, for `peers reopen`: `closed/<ticket>.json` = { ticket, session, name, from, summary, partial, at }.
+// partial: other holders stayed, so the board kept its status and summary. Kept 30 days.
+const closedDir = join(claimDir, 'closed')
+const closedPath = t => join(closedDir, `${encodeURIComponent(t)}.json`)
+const readClosed = t => {
+  try {
+    return JSON.parse(readFileSync(closedPath(t), 'utf8'))
+  } catch {
+    return null
+  }
+}
+const allClosed = () => {
+  try {
+    return readdirSync(closedDir).filter(f => f.endsWith('.json')).map(f => readClosed(decodeURIComponent(f.slice(0, -5)))).filter(Boolean)
+  } catch {
+    return []
+  }
+}
+const dropClosed = t => rmSync(closedPath(t), { force: true })
+const keepClosed = (t, d) => {
+  mkdirSync(closedDir, { recursive: true })
+  for (const old of allClosed()) if (Date.now() - (old.at ?? 0) > 30 * 864e5) dropClosed(old.ticket)
+  const tmp = `${closedPath(t)}.${process.pid}.tmp`
+  writeFileSync(tmp, JSON.stringify({ ticket: t, ...d, at: Date.now() }))
+  renameSync(tmp, closedPath(t))
+}
 // A task that goes back to a status other than ready never goes back to the work queue.
 const toQueue = t => [null, ST.ready].includes(readFrom(t))
 // The work queue (lib/queue.mjs). Every write under the board lock; board labels after it, through the outbox.
@@ -698,11 +733,56 @@ function withIndexRetry(fn) {
 }
 
 const l = load()
-if (['ready', 'held', 'sweep', 'claim', 'unclaim', 'commit', 'close'].includes(cmd) && !existsSync(MOVED)) await withLock(30_000, 'claims', migrate)
+if (['ready', 'held', 'sweep', 'claim', 'unclaim', 'commit', 'close', 'reopen'].includes(cmd) && !existsSync(MOVED)) await withLock(30_000, 'claims', migrate)
 // One task per session, in every repo: its claim file.
 const mine = readClaim(session)
 const bound = mine?.ticket
-if (['ready', 'claim', 'commit', 'close', 'queue', 'next'].includes(cmd)) await drain()
+if (['ready', 'claim', 'commit', 'close', 'reopen', 'queue', 'next'].includes(cmd)) await drain()
+
+// `peers claim`, and the first half of `peers reopen` (quiet: reopen says its own line).
+const claimTask = async (id, quiet = false) => {
+  // Claim file first, then the board, under the lock: a sweep never sees the board's mark without the claim behind it.
+  await withLock(60_000, 'claim', async () => {
+    const was = readClaim(session)
+    const [now, running, names] = now3()
+    // A task held before stays held: it moves to `also`. Claiming one of those again makes it current.
+    const same = t => t.toLowerCase() === id.toLowerCase()
+    const also = [...(was && !same(was.ticket) ? [{ ticket: was.ticket, title: was.title ?? null, claimed: was.claimed, queued: was.queued }] : []), ...(was?.also ?? [])].filter((a, i, all) => !same(a.ticket) && all.findIndex(b => sameTask(b.ticket, a.ticket)) === i)
+    // A queued task claimed by hand leaves the queue: never queued and held at once. It keeps its item for unclaim.
+    const items = Q.read()
+    const item = items.find(i => same(i.task))
+    const had = was && same(was.ticket) ? was.queued : was?.also?.find(a => same(a.ticket))?.queued
+    const c = { v: 1, session, agent: l.agent, ticket: id, title: null, claimed: now, updated: now, ...(also.length ? { also } : {}), ...(item ? { queued: { item, id: deliveryId(item), told: true } } : had ? { queued: had } : {}) }
+    if (item) Q.write(items.filter(i => !same(i.task)))
+    c.name = holderName(c, names)
+    writeClaim(c)
+    const { live } = claimsOf(claimsSync(homedir()), allLedgers(), now, running, names, who)
+    const all = live.get(id) ?? [`${who}/${c.name}`]
+    // the store before the board: a flush never sees this claim in the files without its op
+    await coordOp({ op: 'claim', id, holder: `${who}/${c.name}` })
+    let got
+    try {
+      got = await board.claim(id, all)
+    } catch (e) {
+      // The board said no: the claim before it stands.
+      if (was) writeClaim(was)
+      else dropClaim(session)
+      if (!same(was?.ticket ?? '') && !(was?.also ?? []).some(a => same(a.ticket))) await coordOp({ op: 'release', id, holder: `${who}/${c.name}`, o: { queue: !!item } })
+      die(`peers claim: ${id} not claimed: ${e.message}`)
+    }
+    // The title travels in the claim: the views show it without asking the board.
+    // got.id: the board's spelling of the id, where the board gives it
+    writeClaim({ ...c, ticket: got?.id ?? id, title: got?.title ?? null, updated: Date.now() })
+    keepFrom(got?.id ?? id, got?.from)
+    if (item) label(id, [])
+    unClosing(id, session)
+    act.log('claim', { ticket: id, title: got?.title ?? null })
+    const others = [...all.filter(n => n !== `${who}/${c.name}`).map(n => n.slice(who.length + 1)), ...(got?.others ?? [])]
+    if (!quiet) console.log(`claimed ${id}${others.length ? ` (also held by ${others.join(', ')})` : ''}${also.length ? `; this session also holds ${also.map(a => a.ticket).join(', ')}` : ''}`)
+    // A claim to tag one commit on a closed task holds it until a close or an unclaim: say so.
+    if (!quiet && got?.from && got.from !== ST.ready) console.log(`${id} was ${got.from}; it is In Progress now. peers close ends it; peers unclaim puts it back to ${got.from}.`)
+  })
+}
 
 switch (cmd) {
   case 'take': {
@@ -1095,48 +1175,36 @@ switch (cmd) {
   case 'claim': {
     if (!argv[1]) die('peers claim <task>')
     // Jira keys are upper case: a trailer with `proj-1` links to nothing.
-    const id = board.key ? board.key(argv[1]) : argv[1]
-    // Claim file first, then the board, under the lock: a sweep never sees the board's mark without the claim behind it.
-    await withLock(60_000, 'claim', async () => {
-      const was = readClaim(session)
-      const [now, running, names] = now3()
-      // A task held before stays held: it moves to `also`. Claiming one of those again makes it current.
-      const same = t => t.toLowerCase() === id.toLowerCase()
-      const also = [...(was && !same(was.ticket) ? [{ ticket: was.ticket, title: was.title ?? null, claimed: was.claimed, queued: was.queued }] : []), ...(was?.also ?? [])].filter((a, i, all) => !same(a.ticket) && all.findIndex(b => sameTask(b.ticket, a.ticket)) === i)
-      // A queued task claimed by hand leaves the queue: never queued and held at once. It keeps its item for unclaim.
-      const items = Q.read()
-      const item = items.find(i => same(i.task))
-      const had = was && same(was.ticket) ? was.queued : was?.also?.find(a => same(a.ticket))?.queued
-      const c = { v: 1, session, agent: l.agent, ticket: id, title: null, claimed: now, updated: now, ...(also.length ? { also } : {}), ...(item ? { queued: { item, id: deliveryId(item), told: true } } : had ? { queued: had } : {}) }
-      if (item) Q.write(items.filter(i => !same(i.task)))
-      c.name = holderName(c, names)
-      writeClaim(c)
-      const { live } = claimsOf(claimsSync(homedir()), allLedgers(), now, running, names, who)
-      const all = live.get(id) ?? [`${who}/${c.name}`]
-      // the store before the board: a flush never sees this claim in the files without its op
-      await coordOp({ op: 'claim', id, holder: `${who}/${c.name}` })
-      let got
-      try {
-        got = await board.claim(id, all)
-      } catch (e) {
-        // The board said no: the claim before it stands.
-        if (was) writeClaim(was)
-        else dropClaim(session)
-        if (!same(was?.ticket ?? '') && !(was?.also ?? []).some(a => same(a.ticket))) await coordOp({ op: 'release', id, holder: `${who}/${c.name}`, o: { queue: !!item } })
-        die(`peers claim: ${id} not claimed: ${e.message}`)
-      }
-      // The title travels in the claim: the views show it without asking the board.
-      // got.id: the board's spelling of the id, where the board gives it
-      writeClaim({ ...c, ticket: got?.id ?? id, title: got?.title ?? null, updated: Date.now() })
-      keepFrom(got?.id ?? id, got?.from)
-      if (item) label(id, [])
-      unClosing(id, session)
-      act.log('claim', { ticket: id, title: got?.title ?? null })
-      const others = [...all.filter(n => n !== `${who}/${c.name}`).map(n => n.slice(who.length + 1)), ...(got?.others ?? [])]
-      console.log(`claimed ${id}${others.length ? ` (also held by ${others.join(', ')})` : ''}${also.length ? `; this session also holds ${also.map(a => a.ticket).join(', ')}` : ''}`)
-      // A claim to tag one commit on a closed task holds it until a close or an unclaim: say so.
-      if (got?.from && got.from !== ST.ready) console.log(`${id} was ${got.from}; it is In Progress now. peers close ends it; peers unclaim puts it back to ${got.from}.`)
-    })
+    await claimTask(board.key ? board.key(argv[1]) : argv[1])
+    break
+  }
+  // Undo a close (WA-1555): the claim path, then the status the task came from and the summary it had before.
+  case 'reopen': {
+    const ri = argv.indexOf('-r')
+    if (ri > 0 && (argv[ri + 1] === undefined || argv[ri + 1].startsWith('-'))) die('peers reopen: -r needs a reason. Nothing reopened.')
+    const bad = flagsOf(argv).filter(x => x.startsWith('-'))
+    if (bad.length) die(`peers reopen: unknown flag ${bad.join(' ')}; usage: peers reopen [task] [-r reason]. Nothing reopened.`)
+    const named = argv[1] && !argv[1].startsWith('-') ? (board.key ? board.key(argv[1]) : argv[1]) : null
+    const rec = named ? (allClosed().find(r => sameTask(r.ticket, named)) ?? null) : allClosed().filter(r => r.session === session).sort((a, b) => b.at - a.at)[0]
+    const id = named ?? rec?.ticket
+    if (!id) die('peers reopen <task>: this session has closed nothing peers kept (a record lasts 30 days)')
+    // No record (a close before 0.54.0, or by hand): only a Done task, so a typo never claims a live one.
+    if (!rec && board.look) {
+      const at = await tryBoard('reopen', () => board.look(id))
+      if (at && at.status !== ST.done) die(`peers reopen: ${id} is ${at.status}, not ${ST.done}; peers claim ${id} to work on it. Nothing reopened.`)
+    }
+    await claimTask(id, true)
+    // the claim kept what it found (Done): the status before the first claim comes back; none known = ready
+    setFrom(id, rec?.from ?? null)
+    if (!rec?.partial && board.reopen) await tryBoard('reopen', () => board.reopen(id, rec?.summary ?? null))
+    dropClosed(id)
+    const me = readClaim(session)
+    const why = ri > 0 ? argv[ri + 1] : 'closed by mistake'
+    await tryBoard('reopen', () => board.note(id, `${me?.name ?? session.slice(0, 8)} reopened it: ${why}`))
+    act.log('reopen', { ticket: id, reason: why })
+    const by = rec && rec.session !== session ? ` (${rec.name ?? rec.session.slice(0, 8)} closed it; you hold it now)` : ''
+    const also = (me?.also ?? []).map(a => a.ticket)
+    console.log(`reopened ${id}${by}: ${rec?.partial ? 'back on it; the other holders kept it open' : `${ST.doing}, summary ${rec?.summary ? 'as before' : 'cleared'}`}; peers unclaim puts it back to ${rec?.from ?? ST.ready}${also.length ? `; this session also holds ${also.join(', ')}` : ''}`)
     break
   }
   // Let go without closing: the task goes back to the queue unless another session holds it.
@@ -1167,6 +1235,9 @@ switch (cmd) {
     const ri = argv.indexOf('-r')
     if (ri > 0 && (argv[ri + 1] === undefined || argv[ri + 1].startsWith('-'))) die('peers close: -r needs a reason. Nothing closed.')
     if (!bound) die('no ticket bound: peers claim <ticket> first')
+    // No id while several are held: the current one is a guess (WA-1551 closed for WA-1550).
+    if (!(argv[1] && !argv[1].startsWith('-')) && mine?.also?.length)
+      die(`peers close: this session holds ${[bound, ...mine.also.map(a => a.ticket)].join(', ')}; name the one to close: peers close <task> -r "...". Nothing closed.`)
     // `close <id>`: a held task that is not current becomes current first; the old current is next after the close.
     const named = argv[1] && !argv[1].startsWith('-') ? (board.key ? board.key(argv[1]) : argv[1]) : null
     let target = bound
@@ -1187,6 +1258,7 @@ switch (cmd) {
     // Board reads before the lock: a slow board never holds it. Only this machine's live sessions keep a task open:
     // their liveness is known. Other machines and people (marks, comments, assignees) get a line, never a wait.
     let away = [], checked = force
+    const before = board.summary ? ((await tryBoard('close', () => board.summary(target))) ?? null) : null
     if (!force && !holders(target).length) {
       checked = true
       away = (board.others && (await tryBoard('close', () => board.others(target)))) || []
@@ -1203,6 +1275,7 @@ switch (cmd) {
         // two holders that each wait on the other would both be stuck.
         const who_ = still.map(nameOf_).join(', ')
         addClosing(target, { session, name: me.name ?? nameOf_(me), reason, at: Date.now() })
+        keepClosed(target, { session, name: me.name ?? nameOf_(me), from: readFrom(target), summary: null, partial: true })
         const then = nextClaim(me)
         const [now, running, names] = now3()
         const { live } = claimsOf(claimsSync(homedir()), allLedgers(), now, running, names, who)
@@ -1221,11 +1294,12 @@ switch (cmd) {
       if ((await tryBoard('close', () => board.close(target, reason))) === null && board.on()) die(`peers close: ${target} stays open; fix the board error, then run it again.`)
       const then = nextClaim(me)
       dropClosing(target)
+      keepClosed(target, { session, name: me.name ?? nameOf_(me), from: readFrom(target), summary: before, partial: false })
       dropFrom(target)
       act.log('close', { ticket: target, reason })
       // board.close drops every mark, other machines' too: the store frees them the same way
       await coordOp({ op: 'release', id: target, holder: holderOf(me), o: { done: { reason }, ...(away.length ? { expire: away } : {}) }, ...(force ? {} : { expect: 'done' }) })
-      console.log(`closed ${target}: ${reason}${then ? `\nnow on ${then}` : ''}`)
+      console.log(`closed ${target}: ${reason}${then ? `\nnow on ${then}` : ''}\nWrong one? peers reopen ${target}`)
       if (away.length) process.stderr.write(`peers close: ${away.join(', ')} also had it (another machine or person); closed anyway.\n`)
     })
     break

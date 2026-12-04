@@ -170,7 +170,7 @@ up hhhh8888-0 8
 as gggg7777-0 r1 claim TASK-9 >/dev/null
 as hhhh8888-0 r1 claim TASK-9 >/dev/null
 as gggg7777-0 r1 close -r g >/dev/null 2>&1
-check 'both close: the second closes it' "$(as hhhh8888-0 r1 close -r h 2>&1)" 'closed TASK-9: h'
+check 'both close: the second closes it' "$(as hhhh8888-0 r1 close -r h 2>&1 | head -1)" 'closed TASK-9: h'
 check 'both close: Done' "$(who TASK-9)" 'Done|'
 check 'both close: no record left' "$(ls "$C/closing" | grep -c TASK-9)" '0'
 # One hands off, the other ends without a close: the sweep closes it Done, never To Do.
@@ -208,8 +208,26 @@ check 'both are In Progress' "$(who TASK-13);$(who TASK-14)" 'In Progress|@peers
 check 'held marks the one in line' "$(N r1 held | grep -c 'TASK-13  cc-jjjj (next)')" '1'
 N r1 sweep >/dev/null 2>&1
 check 'a sweep leaves both held' "$(who TASK-13)" 'In Progress|@peers:m1/cc-jjjj'
-check 'close moves to the next' "$(N r1 close -r done | tail -1)" 'now on TASK-13'
+st() { who "$1" | cut -d'|' -f1; }
+sum() { backlog task view "$1" --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).task.finalSummary ?? ""))'; }
+# No id while several are held: the current one is a guess (WA-1551 closed for WA-1550).
+check 'close with two held and no id: refused' "$(N r1 close -r done 2>&1 | grep -c 'holds TASK-14, TASK-13; name the one to close')" '1'
+check 'refused: both stay In Progress' "$(st TASK-14);$(st TASK-13)" 'In Progress;In Progress'
+check 'close moves to the next' "$(N r1 close TASK-14 -r done | grep 'now on')" 'now on TASK-13'
 check 'the closed one is Done, the next stays' "$(who TASK-14);$(who TASK-13)" 'Done|;In Progress|@peers:m1/cc-jjjj'
+# reopen (WA-1555): held again, the status it came from, the summary from before the close.
+check 'reopen: told' "$(N r1 reopen TASK-14)" 'reopened TASK-14: In Progress, summary cleared; peers unclaim puts it back to To Do; this session also holds TASK-13'
+check 'reopen: In Progress, marked' "$(who TASK-14)" 'In Progress|@peers:m1/cc-jjjj'
+check 'reopen: summary cleared' "$(sum TASK-14)" ''
+check 'reopen: from as before the close' "$(node -p "require('$C/from/TASK-14.json').status")" 'To Do'
+check 'reopen: record gone' "$(ls "$C/closed" | grep -c TASK-14)" '0'
+check 'reopen of a task never closed: refused' "$(N r1 reopen TASK-13 2>&1 | grep -c 'TASK-13 is In Progress, not Done')" '1'
+N r1 close TASK-14 -r first >/dev/null
+N r1 claim TASK-14 >/dev/null
+N r1 close TASK-14 -r second >/dev/null
+check 'reopen with no id: the last closed, summary as before' "$(N r1 reopen -r oops | cut -d';' -f1);$(sum TASK-14)" 'reopened TASK-14: In Progress, summary as before;first'
+check 'reopen: the reason in the notes' "$(backlog task view TASK-14 --plain | grep -c 'reopened it: oops')" '1'
+check 'reopen: unclaim puts back what the claim found' "$(N r1 unclaim TASK-14 >/dev/null 2>&1; st TASK-14)" 'Done'
 check 'unclaim lets go' "$(N r1 unclaim 2>/dev/null)" 'let go of TASK-13'
 check 'the task is back in the queue' "$(who TASK-13)" 'To Do|'
 # close <id>: closes that held task, not the current one; an id the session does not hold closes nothing.
@@ -222,7 +240,6 @@ check 'close <id>: that one is Done, the current stays' "$(who TASK-15);$(who TA
 check 'close <id> not held: refused' "$(N r1 close TASK-14 2>&1 | grep -c 'does not hold TASK-14')" '1'
 check 'close <id> not held: current stays' "$(who TASK-16)" 'In Progress|@peers:m1/cc-jjjj'
 # The status a claim found comes back on release (WA-1541): a Done task re-claimed to tag a commit, then let go, is Done.
-st() { who "$1" | cut -d'|' -f1; }
 check 're-claim of a Done task: told' "$(N r1 claim TASK-14 | tail -1)" 'TASK-14 was Done; it is In Progress now. peers close ends it; peers unclaim puts it back to Done.'
 check 'unclaim: back to Done, not To Do' "$(N r1 unclaim TASK-14 2>/dev/null >/dev/null; st TASK-14)" 'Done'
 check 'unclaim: from record gone' "$(ls "$C/from" 2>/dev/null | grep -c TASK-14)" '0'
@@ -244,6 +261,16 @@ check 'dead holder: the sweep puts back Done' "$(st TASK-15)" 'Done'
 backlog task create seventeen >/dev/null
 N r1 claim TASK-17 >/dev/null
 check 'unclaim of a To Do task: To Do' "$(N r1 unclaim TASK-17 2>/dev/null >/dev/null; st TASK-17)" 'To Do'
+# reopen after a part close (others still held it): back on it; a later let-go is not a close.
+backlog task create eighteen >/dev/null
+A r1 claim TASK-18 >/dev/null
+N r1 claim TASK-18 >/dev/null
+A r1 close TASK-18 -r part >/dev/null 2>&1
+check 'reopen after a part close: told' "$(A r1 reopen TASK-18 | cut -d';' -f1)" 'reopened TASK-18: back on it'
+check 'reopen after a part close: off the done list' "$(ls "$C/closing" | grep -c TASK-18)" '0'
+N r1 unclaim TASK-18 >/dev/null 2>&1
+A r1 unclaim TASK-18 >/dev/null 2>&1
+check 'reopen after a part close: both let go, To Do' "$(st TASK-18)" 'To Do'
 # --help never acts; close refuses an unknown flag or a bare -r.
 check 'close --help: usage' "$(N r1 close --help 2>&1 | head -1 | cut -c1-12)" 'peers status'
 check 'close --help: nothing closed' "$(st TASK-16)" 'In Progress'

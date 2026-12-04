@@ -133,6 +133,10 @@ export type Board = {
   // more
   /** The id as the board writes it (`proj-7` -> `PROJ-7`). */
   key?(id: string): string
+  /** `peers reopen`: the task's closing summary, read before a close. Optional. */
+  summary?(id: string): string | null | Promise<string | null>
+  /** `peers reopen`: put back the summary from before the close (null: none). The claim sets the status. Optional. */
+  reopen?(id: string, summary: string | null): unknown
   /** True when the id is this board's (the sweep leaves the rest alone). */
   covers?(id: string): boolean
   /** The work queue: a task's id, title and status column (`peers queue add` checks To Do). */
