@@ -132,8 +132,12 @@ const hhmm = t => new Date(t).toTimeString().slice(0, 5)
 const downAll = downSync(homedir())
 const downSelf = downAll.find(d => d.session === session)
 if (downSelf) process.stderr.write(`${downSelfText(downSelf)}\n`)
-// Others down in this repo: a ledger here, or their cwd in it.
-const downHere = root ? downAll.filter(d => d.session !== session && ((d.cwd && slash(d.cwd, winOf(homedir())) + '/').startsWith(root + '/') || existsSync(join(dir, `${d.session}.json`)))) : []
+// Others down in this repo: a ledger here, or their cwd in it or above it.
+const inRoot = d => {
+  const cwd = d.cwd ? slash(d.cwd, winOf(homedir())) : ''
+  return (cwd && (`${cwd}/`.startsWith(`${root}/`) || root.startsWith(`${cwd}/`))) || existsSync(join(dir, `${d.session}.json`))
+}
+const downHere = root ? downAll.filter(d => d.session !== session && inRoot(d)) : []
 // The action log and the board's outbox: lib/actions.mjs. The queue's board writes: one outbox per session in the claims folder.
 const act = actions(NO_REPO.has(cmd) ? join(CLAIMS(homedir()), 'outbox', `${session}.jsonl`) : join(dir, `${session}.actions.jsonl`))
 

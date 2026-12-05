@@ -481,7 +481,7 @@ export const register: Register = on => {
     // immediate: it opens mid-turn, never queued behind the running turn.
     await $.command.register({ name: 'peers-view', description: "Open or close the live view of every session's edits", immediate: true })
     return next(e)
-  }).catch(($, e, next) => (fail($, 'session.start')(next.error.message), next(e)))
+  }).catch(($, e, next) => (fail($, 'session.start')(next.error.message ?? next.error.kind), next(e)))
 
   // A toggle with no transcript line: run again, it closes. `/peers-view wren ./lander` opens it on those repos only,
   // or sets that filter on the open pane; a bare open clears the filter.
@@ -498,7 +498,7 @@ export const register: Register = on => {
       else await openPane($)
     }
     return {}
-  }).catch(($, e, next) => (fail($, 'command.run')(next.error.message), {}))
+  }).catch(($, e, next) => (fail($, 'command.run')(next.error.message ?? next.error.kind), {}))
 
   on('ui.close', async ($, e, next) => {
     if (e.id === PANE) {
@@ -506,13 +506,13 @@ export const register: Register = on => {
       tick = null
     }
     return next(e)
-  }).catch(($, e, next) => (fail($, 'ui.close')(next.error.message), next(e)))
+  }).catch(($, e, next) => (fail($, 'ui.close')(next.error.message ?? next.error.kind), next(e)))
 
   on('ui.focus', async ($, e, next) => {
     const r = await next(e)
     if (!r.deny && e.requestId === PANE) await update($, atAtom, () => e.element ?? '')
     return r
-  }).catch(($, e, next) => (fail($, 'ui.focus')(next.error.message), next(e)))
+  }).catch(($, e, next) => (fail($, 'ui.focus')(next.error.message ?? next.error.kind), next(e)))
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button, Code } = $.ui.resolve(e)
@@ -528,13 +528,14 @@ export const register: Register = on => {
           {x.s}
         </Text>
       ))
-    const show = (f: ViewFocus) => async () => {
-      await update($, focusAtom, () => f)
-      await loadBody($)
-    }
+    const show = (f: ViewFocus) => () =>
+      void (async () => {
+        await update($, focusAtom, () => f)
+        await loadBody($)
+      })().catch(fail($, 'pane'))
     const helpOn = await read($, helpAtom)
     const helpKey = (
-      <Button key="help" plain hotkey="k" dimColor={!helpOn} onPress={async () => void (await update($, helpAtom, v => !v))}>
+      <Button key="help" plain hotkey="k" dimColor={!helpOn} onPress={() => void update($, helpAtom, v => !v).catch(fail($, 'pane'))}>
         {helpOn ? 'close help' : 'keys'}
       </Button>
     )
@@ -555,7 +556,7 @@ export const register: Register = on => {
 
     const view = await read($, viewAtom)
     const viewKey = (
-      <Button key="view" plain hotkey="v" dimColor onPress={async () => void (await update($, viewAtom, v => (v === 'boxes' ? 'list' : 'boxes')))}>
+      <Button key="view" plain hotkey="v" dimColor onPress={() => void update($, viewAtom, v => (v === 'boxes' ? 'list' : 'boxes')).catch(fail($, 'pane'))}>
         {view === 'boxes' ? 'list' : 'boxes'}
       </Button>
     )
@@ -571,9 +572,9 @@ export const register: Register = on => {
       const scrolled = await read($, scrolledAtom)
       const win = (b: (typeof all)[number]) => boxWindow(b, tall - 2, scrolled[b.id] ?? 0, bw - 4) as { rows: Row[]; off: number; max: number }
       const at = await read($, atAtom)
-      const scroll = (d: number) => async () => {
+      const scroll = (d: number) => () => {
         const b = all.find(x => at === `box:${x.id}`) ?? all[0]
-        if (b) await update($, scrolledAtom, v => ({ ...v, [b.id]: Math.max(0, Math.min(win(b).max, (v[b.id] ?? 0) + d)) }))
+        if (b) void update($, scrolledAtom, v => ({ ...v, [b.id]: Math.max(0, Math.min(win(b).max, (v[b.id] ?? 0) + d)) })).catch(fail($, 'pane'))
       }
       return (
         <Box flexDirection="column">
@@ -589,7 +590,7 @@ export const register: Register = on => {
           <Box flexDirection="row" flexWrap="wrap">
             {all.map(b => (
               <Box key={`box:${b.id}`} flexDirection="column" width={bw} height={tall} overflow="hidden" borderStyle="round" borderColor={b.wait || at === `box:${b.id}` ? b.color : '#555555'} paddingX={1}>
-                <Button key={`box:${b.id}`} plain onPress={() => openPeer($, b.id)}>
+                <Button key={`box:${b.id}`} plain onPress={() => void openPeer($, b.id).catch(fail($, 'pane'))}>
                   {spans(b.head[0].spans)}
                 </Button>
                 {win(b).rows.slice(1).map(r => (
@@ -603,8 +604,8 @@ export const register: Register = on => {
     }
 
     if (!focus) {
-      const flip = (id: string) => async () =>
-        void (await update($, foldAtom, v => ({ ...v, flip: v.flip.includes(id) ? v.flip.filter(x => x !== id) : [...v.flip.slice(-200), id] })))
+      const flip = (id: string) => () =>
+        void update($, foldAtom, v => ({ ...v, flip: v.flip.includes(id) ? v.flip.filter(x => x !== id) : [...v.flip.slice(-200), id] })).catch(fail($, 'pane'))
       // Only a row's name spans are the Button, as in the band: the pointer lights the name, not the counts.
       const pressRow = (r: Row) => {
         const first = r.spans.findIndex(x => x.hit)
@@ -686,7 +687,7 @@ export const register: Register = on => {
       </Box>
     )
   }).catch(($, e, next) => {
-    fail($, 'pane')(next.error.message)
+    fail($, 'pane')(next.error.message ?? next.error.kind)
     const { Text } = $.ui.resolve(e)
     return <Text dimColor>{`peers: the pane failed (${next.error.message ?? next.error.kind}).`}</Text>
   })
@@ -696,12 +697,12 @@ export const register: Register = on => {
     const r = await next(e)
     void deliver($).catch(fail($, 'deliver'))
     return r
-  }).catch(($, e, next) => (fail($, 'turn.complete')(next.error.message), next(e)))
+  }).catch(($, e, next) => (fail($, 'turn.complete')(next.error.message ?? next.error.kind), next(e)))
 
   on('session.end', async ($, e, next) => {
     await k($).end()
     return next(e)
-  }).catch(($, e, next) => (fail($, 'session.end')(next.error.message), next(e)))
+  }).catch(($, e, next) => (fail($, 'session.end')(next.error.message ?? next.error.kind), next(e)))
 
   on('prompt.compose', async ($, e, next) => {
     const r = await next(e)
@@ -719,7 +720,7 @@ export const register: Register = on => {
         },
       ],
     }
-  }).catch(($, e, next) => (fail($, 'prompt.compose')(next.error.message), next(e)))
+  }).catch(($, e, next) => (fail($, 'prompt.compose')(next.error.message ?? next.error.kind), next(e)))
 
   for (const tool of EDIT_TOOLS) {
     on('tool.call', { tool: tool as 'Edit' }, async ($, e: any, next) => {
@@ -757,7 +758,7 @@ export const register: Register = on => {
         ? `peers: this edit removed uncommitted lines of ${lost.map(x => `${nameOf(x.peer)} (${quote(x.lines)})`).join(', ')}. Put them back unless you agreed this with them.`
         : null
       return withContext(abs, withContext('', r, warn), line)
-    }).catch(($, e, next) => (fail($, tool)(next.error.message), next(e)))
+    }).catch(($, e, next) => (fail($, tool)(next.error.message ?? next.error.kind), next(e)))
   }
 
   // Any tool: the model reads a co-holder's close after the result.
@@ -766,7 +767,7 @@ export const register: Register = on => {
     if (!r || r.deny !== undefined) return r
     const notes = await closeNotes($).catch(() => [] as string[])
     return notes.length ? { ...r, context: [...(r.context ?? []), ...notes] } : r
-  }).catch(($, e, next) => (fail($, 'notes')(next.error.message), next(e)))
+  }).catch(($, e, next) => (fail($, 'notes')(next.error.message ?? next.error.kind), next(e)))
 
   on('tool.call', { tool: 'Read' }, async ($, e, next) => {
     const abs = await absolute($, e.file_path)
@@ -774,7 +775,7 @@ export const register: Register = on => {
     const r: any = await next(e)
     if (r && r.deny === undefined && !r.isError) seen.set(abs, await $.clock.now())
     return withContext(abs, r, line)
-  }).catch(($, e, next) => (fail($, 'Read')(next.error.message), next(e)))
+  }).catch(($, e, next) => (fail($, 'Read')(next.error.message ?? next.error.kind), next(e)))
 
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
     await sync($)
@@ -808,7 +809,7 @@ export const register: Register = on => {
       ...(snap.unowned ? [downText(snap.unowned.down, snap.unowned.files)] : []),
     ].join('\n')
     return withContext('', r, warn || null)
-  }).catch(($, e, next) => (fail($, 'Bash')(next.error.message), next(e)))
+  }).catch(($, e, next) => (fail($, 'Bash')(next.error.message ?? next.error.kind), next(e)))
 
   // The text the model writes before a tool call titles that call's edits. Every chunk passes on unchanged.
   on('turn.step', async function* ($, e, next) {
@@ -826,7 +827,7 @@ export const register: Register = on => {
       yield c
     }
   }).catch(async function* ($, e, next) {
-    fail($, 'turn.step')(next.error.message)
+    fail($, 'turn.step')(next.error.message ?? next.error.kind)
     return yield* next(e)
   })
 
@@ -915,5 +916,5 @@ export const register: Register = on => {
         ))}
       </Box>
     )
-  }).catch(($, e, next) => (fail($, 'band render')(next.error.message), next(e)))
+  }).catch(($, e, next) => (fail($, 'band render')(next.error.message ?? next.error.kind), next(e)))
 }
