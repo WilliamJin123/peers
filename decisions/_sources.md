@@ -13,7 +13,7 @@ Each design doc, with its cards or the reason it has none. `designs/2026-10-25-p
   - Claims one truth: claims-in-ledgers card (replaced). Claims review: no card, fixes. Claims race review, one task system: claim-file card. Many machines, close and sweep review, gone machines: each-machine card.
   - Office, second pass, looks and daylight: office card. Yard, sleepers, board and keys, film, film shots, caret face: no card, looks.
   - Live edits: live-edits card. Work board columns, testing column: board columns card.
-  - Recall: recall card. Short compaction: no card here, the compaction mod lives in engine (`packages/compaction`).
+  - Recall: recall card. Short compaction: no card here, the compaction mod lives in its own repo (`wren_automation/compaction`, github.com/WilliamJin123/compaction).
   - Gate failures stay with their session: side-worktree card (replaced). In place, no worktree: in-place card.
   - Co-holder close notes, broadcast notices: notes card. viewHint, custom board contract: board adapter card.
   - Coordination port, shadow, through mode, flush limit, shadow skips `run:` rows, Aerie phase 3 gate: coord card.
