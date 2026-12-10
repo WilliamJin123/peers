@@ -6,7 +6,7 @@ area: Git and checks
 replaces: []
 replaced_by: []
 covers: [lib/checks.mjs, bin/peers.mjs, lib/platform.mjs]
-verified: HEAD
+verified: acf7bfb
 sources: [WA-1654]
 ---
 ## Problem
