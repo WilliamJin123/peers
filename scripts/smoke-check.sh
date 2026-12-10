@@ -51,4 +51,11 @@ check 'fast check: typecheck runs' "$(echo "$out" | grep -c '^pnpm -s typecheck'
 check 'fast check: only the test that imports your file' "$(echo "$out" | grep '^ran:')" 'ran: -s vitest run test/a.test.ts'
 check 'fast check: it ran in one slot' "$(echo "$out" | grep -m1 '^slot:')" 'slot: 1'
 check 'check full: the gates script' "$(PATH="$T:$PATH" A check full | grep -c '^pnpm -s gates')" '1'
+# --status: the size, where it came from, and who holds a slot while a check runs
+echo "{\"checkLock\":\"$T/p.lock\",\"checkSlots\":3}" >"$HOME/.claude/peers/config.json"
+check 'slot --status: size from config' "$(A slot --status --json | grep -o '"slots":3,"from":"config checkSlots"')" '"slots":3,"from":"config checkSlots"'
+held=$(A slot -- "node $peers slot --status --json")
+check 'slot --status: a running check holds one slot' "$(echo "$held" | grep -o '"held":1')" '"held":1'
+check 'slot --status: the holder is named' "$(echo "$held" | grep -c '"by":"[0-9][0-9]:[0-9][0-9]:[0-9][0-9] [^"]*: node')" '1'
+check 'slot: the note goes when the check ends' "$(ls "$T"/p*.who 2>/dev/null | wc -l | tr -d ' ')" '0'
 [ "$fails" = 0 ] && echo "all ok" || { echo "$fails failed"; exit 1; }

@@ -22,7 +22,9 @@ One lock file queued every check on the machine. A repo with no `changed` mode r
 
 ## Choice
 
-`checkSlots` (config; default two files in the temp folder) are the pool. A fast check holds the first free slot, tried each second. A full gate (`peers slot --all`) takes every slot in order, so it waits out the light checks and never deadlocks. `PEERS_SLOT` or `CHECKS_LOCKED` set: a nested check runs without a second slot. `lib/platform.mjs` `lock` gives the command per OS (lockf, flock; Windows runs at once).
+The pool: a fast check holds the first free slot, tried each second. A full gate (`peers slot --all`) takes every slot in order, so it waits out the light checks and never deadlocks. `PEERS_SLOT` or `CHECKS_LOCKED` set: a nested check runs without a second slot. `lib/platform.mjs` `lock` gives the command per OS (lockf, flock; Windows runs at once).
+
+The pool's size is set per machine, in `~/.claude/peers/config.json`, never in a repo: env `PEERS_CHECK_SLOTS`, else `checkSlots` (a number), else sized from memory: (total GB − `checkReserveGB`, 6) ÷ `checkSlotGB` (4), at most one slot per 4 cores; 16 GB and 10 cores give 2. Memory sets it, as the OOM killer was the failure, not the CPU. Slot 1 is `checkLock` (default `peers-checks.lock` in the temp folder), slot N is `<name>.N.lock`; this Mac's `checkLock` is the old `/tmp/wren_automation-checks.lock`, so the stories runner still holds one slot. A list in `checkSlots` names the files outright. Each held slot has a note beside it (`<file>.who`: start time, repo, command) until the check ends; `peers slot --status [--json]` shows the size, its source and the holders, and the wait line names them.
 
 With no `scripts/gates.sh`, `peers check` runs the fast check: Biome on the session's files, the repo's `typecheck`, and the test files that import a changed file by a relative path (`directTests`). `peers check full` runs the package's `gates`. CI runs the full suite.
 

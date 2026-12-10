@@ -16,7 +16,7 @@ import { store } from '../lib/queue-files.mjs'
 import { slash, winOf } from '../lib/path.mjs'
 import { platform } from '../lib/platform.mjs'
 import { coordSync } from '../lib/coord-sync.mjs'
-import { fastCheck, inSlot, slotsOf } from '../lib/checks.mjs'
+import { BUSY, fastCheck, inSlot, slotCount, slotHolder, slotsOf } from '../lib/checks.mjs'
 import { fileURLToPath } from 'node:url'
 import { applyHunks, delta, keys, owner, parseDiff, statusPaths } from '../lib/lines.mjs'
 
@@ -1059,14 +1059,32 @@ switch (cmd) {
     // A shell line run in a checks slot: one free slot, or `--all` (a full gate) every slot. Exit: the line's.
     const all = argv.includes('--all')
     const at = argv.indexOf('--')
+    if (argv[1] === '--status') {
+      // the pool on this machine: its size and where that came from, each slot free or held and by what
+      const p = platform(process.platform)
+      const files = slotsOf(config)
+      const { from } = slotCount(config)
+      const held = f => new Promise(done => {
+        const [cmd, ...rest] = p.lock(f, ['true'], false)
+        spawn(cmd, rest, { stdio: 'ignore' }).on('close', c => done(c === BUSY)).on('error', () => done(false))
+      })
+      const slots = []
+      for (const f of files) slots.push({ file: f, held: await held(f), by: slotHolder(f) })
+      if (argv.includes('--json')) console.log(JSON.stringify({ slots: files.length, from, held: slots.filter(x => x.held).length, each: slots }))
+      else {
+        console.log(`${files.length} checks slot(s), ${from}`)
+        for (const [i, x] of slots.entries()) console.log(`  ${i + 1}  ${x.held ? `held${x.by ? `: ${x.by}` : ''}` : 'free'}  ${x.file}`)
+      }
+      process.exit(0)
+    }
     const args = at < 0 ? argv.slice(1).filter(a => a !== '--all') : argv.slice(at + 1)
     // one argument is a shell line; more are words, each kept whole
     const line = args.length === 1 ? args[0] : args.map(a => `'${a.replace(/'/g, `'\\''`)}'`).join(' ')
-    if (!line) die('peers slot [--all] -- <command>: runs it in a checks slot (config `checkSlots`)', 2)
+    if (!line) die('peers slot [--all] -- <command>: runs it in a checks slot; peers slot --status [--json]: the pool', 2)
     // already in a slot, or under the old one-lock gate (CHECKS_LOCKED): no second one, so no deadlock
     if (process.env.PEERS_SLOT || process.env.CHECKS_LOCKED) process.exit(await new Promise(done => spawn('sh', ['-c', line], { stdio: 'inherit' }).on('close', c => done(c ?? 1))))
     const opts = { stdio: 'inherit' }
-    process.exit(await inSlot(platform(process.platform), slotsOf(config), line, { all, opts, say: t => console.error(`peers slot: ${t}`) }))
+    process.exit(await inSlot(platform(process.platform), slotsOf(config), line, { all, opts, who: `${basename(process.cwd())}: ${line.slice(0, 70)}`, say: t => console.error(`peers slot: ${t}`) }))
   }
   case 'check': {
     // In place, on this session's files alone: the gate gets them in PEERS_FILES and checks only them and their
@@ -1096,7 +1114,7 @@ switch (cmd) {
     }
     const opts = { cwd: root, env: { ...process.env, PEERS_FILES: mine.join('\n') }, stdio: ['inherit', 'pipe', 'pipe'] }
     const r = fast
-      ? { status: await inSlot(platform(process.platform), slotsOf(config), cmd, { opts, tap, say: t => console.log(`peers check: ${t}`) }), ...got }
+      ? { status: await inSlot(platform(process.platform), slotsOf(config), cmd, { opts, tap, who: `${basename(root)}: peers check`, say: t => console.log(`peers check: ${t}`) }), ...got }
       : await new Promise(done => {
           const kid = spawn(cmd, { ...opts, shell: true })
           tap(kid)
