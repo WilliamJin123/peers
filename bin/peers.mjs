@@ -115,7 +115,7 @@ if (cmd === 'recall') {
 }
 
 // The work queue needs no repo: the mod runs `peers next` from any folder.
-const NO_REPO = new Set(['queue', 'serve', 'next', 'waiting', 'notes', 'notice', 'coord'])
+const NO_REPO = new Set(['queue', 'serve', 'next', 'waiting', 'notes', 'notice', 'coord', 'slot'])
 const root = (() => {
   try {
     return slash(git(['rev-parse', '--show-toplevel']).trim(), winOf(homedir()))
@@ -124,7 +124,8 @@ const root = (() => {
     die(`peers: ${process.cwd()} is not in a git repo. cd into the repo you work in.`)
   }
 })()
-// Ledger paths are relative to the root: run every git call from there.
+// Ledger paths are relative to the root: run every git call from there. `slot` runs where it was called.
+const called = process.cwd()
 if (root) process.chdir(root)
 const dir = join(homedir(), '.claude', 'peers', encodeURIComponent(root ?? '-'))
 const own = join(dir, `${session}.json`)
@@ -1082,9 +1083,9 @@ switch (cmd) {
     const line = args.length === 1 ? args[0] : args.map(a => `'${a.replace(/'/g, `'\\''`)}'`).join(' ')
     if (!line) die('peers slot [--all] -- <command>: runs it in a checks slot; peers slot --status [--json]: the pool', 2)
     // already in a slot, or under the old one-lock gate (CHECKS_LOCKED): no second one, so no deadlock
-    if (process.env.PEERS_SLOT || process.env.CHECKS_LOCKED) process.exit(await new Promise(done => spawn('sh', ['-c', line], { stdio: 'inherit' }).on('close', c => done(c ?? 1))))
-    const opts = { stdio: 'inherit' }
-    process.exit(await inSlot(platform(process.platform), slotsOf(config), line, { all, opts, who: `${basename(process.cwd())}: ${line.slice(0, 70)}`, say: t => console.error(`peers slot: ${t}`) }))
+    if (process.env.PEERS_SLOT || process.env.CHECKS_LOCKED) process.exit(await new Promise(done => spawn('sh', ['-c', line], { stdio: 'inherit', cwd: called }).on('close', c => done(c ?? 1))))
+    const opts = { stdio: 'inherit', cwd: called }
+    process.exit(await inSlot(platform(process.platform), slotsOf(config), line, { all, opts, who: `${basename(called)}: ${line.slice(0, 70)}`, say: t => console.error(`peers slot: ${t}`) }))
   }
   case 'check': {
     // In place, on this session's files alone: the gate gets them in PEERS_FILES and checks only them and their

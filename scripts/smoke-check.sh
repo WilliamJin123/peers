@@ -57,5 +57,7 @@ check 'slot --status: size from config' "$(A slot --status --json | grep -o '"sl
 held=$(A slot -- "node $peers slot --status --json")
 check 'slot --status: a running check holds one slot' "$(echo "$held" | grep -o '"held":1')" '"held":1'
 check 'slot --status: the holder is named' "$(echo "$held" | grep -c '"by":"[0-9][0-9]:[0-9][0-9]:[0-9][0-9] [^"]*: node')" '1'
+mkdir -p sub; check 'slot: runs in the folder it was called from' "$(cd sub && A slot -- 'basename "$PWD"')" 'sub'
+check 'slot: runs outside a git repo' "$(cd "$T" && A slot -- 'echo ran')" 'ran'
 check 'slot: the note goes when the check ends' "$(ls "$T"/p*.who 2>/dev/null | wc -l | tr -d ' ')" '0'
 [ "$fails" = 0 ] && echo "all ok" || { echo "$fails failed"; exit 1; }
