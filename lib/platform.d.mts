@@ -32,6 +32,8 @@ export interface Shims {
 }
 
 export interface Platform {
+  // argv run holding the lock file; wait false: exit 75 (EX_TEMPFAIL) at once when held. Windows: argv alone.
+  lock(file: string, argv: Argv, wait: boolean): Argv
   opener(url: string): Argv
   shims(home: string, bin: string): Shims
   hookCommand(home: string, agent: string): string

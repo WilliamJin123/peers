@@ -16,6 +16,7 @@ import { store } from '../lib/queue-files.mjs'
 import { slash, winOf } from '../lib/path.mjs'
 import { platform } from '../lib/platform.mjs'
 import { coordSync } from '../lib/coord-sync.mjs'
+import { fastCheck, inSlot, slotsOf } from '../lib/checks.mjs'
 import { fileURLToPath } from 'node:url'
 import { applyHunks, delta, keys, owner, parseDiff, statusPaths } from '../lib/lines.mjs'
 
@@ -23,7 +24,7 @@ const argv = process.argv.slice(2)
 // peers' own git calls, and the hooks it runs, skip the git shim
 process.env.PEERS_SHIM_OFF = '1'
 const cmd = argv[0]
-const usage = `peers status | diff [--who [file...]] | commit -m "msg" [--whole] [-- paths] | take <file...> | drop <file...> | check | ls | ready | held | notes [--json] | notice ["text" | rm <id>] | sweep | claim <task> | unclaim [task] | close [task] [-r reason] [--force] | reopen [task] [-r reason] | queue [add <id...> [--lane L] [--pin name] [--top|--after id] | rm <id...>] | serve [lane...] [--off] | next | waiting [--json] [--write] | coord [flush] | log [n] | files | view [--office] [match...] | tui [match...] | recall <words...> [--around uuid]
+const usage = `peers status | diff [--who [file...]] | commit -m "msg" [--whole] [-- paths] | take <file...> | drop <file...> | check [full] | slot [--all] -- <cmd> | ls | ready | held | notes [--json] | notice ["text" | rm <id>] | sweep | claim <task> | unclaim [task] | close [task] [-r reason] [--force] | reopen [task] [-r reason] | queue [add <id...> [--lane L] [--pin name] [--top|--after id] | rm <id...>] | serve [lane...] [--off] | next | waiting [--json] [--write] | coord [flush] | log [n] | files | view [--office] [match...] | tui [match...] | recall <words...> [--around uuid]
 Scope: the files this session edited (ledger kept by the peers mod). In a file a peer also edits, only your hunks
 (--whole takes the file as it is). held: who holds each task (from the ledgers). A session may hold several tasks: claim adds one and makes it current, close moves to the next (it needs the task when more than one is held), unclaim lets one go.
 reopen undoes a close: the task is held again, with the status it came from and the summary it had before (no task: the last one this session closed).
@@ -1054,29 +1055,54 @@ switch (cmd) {
     }
     break
   }
+  case 'slot': {
+    // A shell line run in a checks slot: one free slot, or `--all` (a full gate) every slot. Exit: the line's.
+    const all = argv.includes('--all')
+    const at = argv.indexOf('--')
+    const args = at < 0 ? argv.slice(1).filter(a => a !== '--all') : argv.slice(at + 1)
+    // one argument is a shell line; more are words, each kept whole
+    const line = args.length === 1 ? args[0] : args.map(a => `'${a.replace(/'/g, `'\\''`)}'`).join(' ')
+    if (!line) die('peers slot [--all] -- <command>: runs it in a checks slot (config `checkSlots`)', 2)
+    // already in a slot, or under the old one-lock gate (CHECKS_LOCKED): no second one, so no deadlock
+    if (process.env.PEERS_SLOT || process.env.CHECKS_LOCKED) process.exit(await new Promise(done => spawn('sh', ['-c', line], { stdio: 'inherit' }).on('close', c => done(c ?? 1))))
+    const opts = { stdio: 'inherit' }
+    process.exit(await inSlot(platform(process.platform), slotsOf(config), line, { all, opts, say: t => console.error(`peers slot: ${t}`) }))
+  }
   case 'check': {
     // In place, on this session's files alone: the gate gets them in PEERS_FILES and checks only them and their
     // packages. A failure names whose file it is; failures only in peers' files do not fail your check. CI judges the commit.
     const mine = mineDirty(l)
     const extra = argv.slice(1).filter(a => a !== '-v')
     const script = join(root, 'scripts', 'gates.sh')
-    // no gates.sh: the package's `gates` script, whole repo; owner tags still pass a peer-only failure
+    // no gates.sh: a fast check (Biome on your files, the typecheck, the tests that import them) in one checks
+    // slot; `full` runs the package's `gates` script, whole repo. Owner tags still pass a peer-only failure.
     let pkgGates = false
     try { pkgGates = !!JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts?.gates } catch {}
+    const full = extra[0] === 'full'
+    const fast = !config.check && !existsSync(script) && pkgGates && !full
+    const tracked = () => execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8', maxBuffer: 64 << 20 }).split('\n').filter(Boolean)
     const cmd = config.check ? [config.check, ...extra].join(' ')
       : existsSync(script) ? `bash scripts/gates.sh ${extra.length ? extra.join(' ') : 'changed'}`
-      : pkgGates ? ['pnpm -s gates', ...extra].join(' ') : null
+      : fast ? fastCheck(root, mine, tracked())
+      : pkgGates ? ['pnpm -s gates', ...extra.slice(full ? 1 : 0)].join(' ') : null
+    if (fast && !cmd) { console.log('peers check: nothing of yours to lint, typecheck or test'); process.exit(0) }
     if (!cmd) die('peers check: no gate here (set `check` in ~/.claude/peers/config.json, add scripts/gates.sh or a `gates` script in package.json)')
-    console.log(`peers check: ${mine.length} file${mine.length === 1 ? '' : 's'} of yours, peers' files left out`)
+    console.log(`peers check: ${mine.length} file${mine.length === 1 ? '' : 's'} of yours, peers' files left out${fast ? '; fast: CI runs the full suite (`peers check full` runs it here)' : ''}`)
     // Output streams through and is kept: its file:line marks say whose a failure is.
-    const r = await new Promise(done => {
-      const kid = spawn(cmd, { cwd: root, shell: true, env: { ...process.env, PEERS_FILES: mine.join('\n') }, stdio: ['inherit', 'pipe', 'pipe'] })
-      const got = { stdout: '', stderr: '' }
+    const got = { stdout: '', stderr: '' }
+    const tap = kid => {
       kid.stdout.on('data', d => (process.stdout.write(d), (got.stdout += d)))
       kid.stderr.on('data', d => (process.stderr.write(d), (got.stderr += d)))
-      kid.on('close', status => done({ ...got, status }))
-      kid.on('error', e => done({ ...got, stderr: got.stderr + e.message, status: 1 }))
-    })
+    }
+    const opts = { cwd: root, env: { ...process.env, PEERS_FILES: mine.join('\n') }, stdio: ['inherit', 'pipe', 'pipe'] }
+    const r = fast
+      ? { status: await inSlot(platform(process.platform), slotsOf(config), cmd, { opts, tap, say: t => console.log(`peers check: ${t}`) }), ...got }
+      : await new Promise(done => {
+          const kid = spawn(cmd, { ...opts, shell: true })
+          tap(kid)
+          kid.on('close', status => done({ ...got, status }))
+          kid.on('error', e => done({ ...got, stderr: got.stderr + e.message, status: 1 }))
+        })
     let status = r.status ?? 1
     if (status !== 0) {
       const out = `${r.stdout ?? ''}\n${r.stderr ?? ''}`.replace(/\x1b\[[0-9;]*m/g, '')

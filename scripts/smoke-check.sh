@@ -37,4 +37,18 @@ echo 'something broke' >"$T/fail"; A check >/dev/null; check 'check: a failure w
 echo 'src/c.ts:3:1 committed code' >"$T/fail"; A check >/dev/null; check 'check: a failure in committed code fails' "$?" '1'
 set -e
 check 'check: no worktree' "$(ls "$HOME/worktrees" 2>/dev/null | wc -l | tr -d ' ')" '0'
+# Fast check: no gates.sh, no config check, a `gates` script. It runs `typecheck` and the test that imports
+# your file, in a slot (PEERS_SLOT set inside); `full` runs `gates`.
+echo "{\"checkSlots\":[\"$T/s1.lock\",\"$T/s2.lock\"]}" >"$HOME/.claude/peers/config.json"
+mkdir -p node_modules/.bin test
+printf '#!/bin/sh\necho "vitest $*"\n' >node_modules/.bin/vitest && chmod +x node_modules/.bin/vitest
+printf '#!/bin/sh\necho "pnpm $*"\necho "slot: $PEERS_SLOT"\n[ "$2" = vitest ] && echo "ran: $*" ; exit 0\n' >"$T/pnpm" && chmod +x "$T/pnpm"
+echo '{"scripts":{"gates":"echo FULL","typecheck":"echo TC"}}' >package.json
+echo 'import { a } from "../src/a.js"' >test/a.test.ts && echo 'import { b } from "../src/b.js"' >test/b.test.ts
+git add package.json test && git commit -qm tests
+out=$(PATH="$T:$PATH" A check)
+check 'fast check: typecheck runs' "$(echo "$out" | grep -c '^pnpm -s typecheck')" '1'
+check 'fast check: only the test that imports your file' "$(echo "$out" | grep '^ran:')" 'ran: -s vitest run test/a.test.ts'
+check 'fast check: it ran in one slot' "$(echo "$out" | grep -m1 '^slot:')" 'slot: 1'
+check 'check full: the gates script' "$(PATH="$T:$PATH" A check full | grep -c '^pnpm -s gates')" '1'
 [ "$fails" = 0 ] && echo "all ok" || { echo "$fails failed"; exit 1; }

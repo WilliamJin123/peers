@@ -43,6 +43,7 @@ Each card in `decisions/` is one hard-to-change choice (an ADR). This page is th
 
 - **R-4 Scoped commit** Hunks owned by distinctive lines ([hunk attribution](how-it-works/hunk-attribution.md)); tree built in a private index from HEAD, `commit-tree`, CAS `update-ref` [hunk commits](decisions/2026-10-26-hunk-scoped-commit-private-index.md).
 - **R-5 Scoped gate** In place: the repo gate gets the session's files in `PEERS_FILES`; CI judges the pushed commit [in place](decisions/2026-11-11-check-in-place-own-files.md).
+- **R-5a Checks pool** Checks queue on N lock-file slots: a fast check (Biome, typecheck, the tests that import your files) holds one, a full gate all; the full suite is CI's [pool](decisions/2026-12-10-checks-pool-and-fast-check.md).
 
 ## Tasks
 
