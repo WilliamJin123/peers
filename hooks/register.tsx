@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { Register, RenderChildren } from 'claude-code'
 import type { Peer, Row, Span, ViewBody, ViewFocus, ViewFold, ViewIndex, ViewOrder } from '../types'
-import { BEAT_MS, MODS, core, dirOf, downText, holds, idOf, nameOf, peerLinesLost, quote, shortTicket } from '../lib/core.mjs'
+import { BEAT_MS, MODS, RULES, core, dirOf, downText, holds, idOf, nameOf, peerLinesLost, quote, shortTicket, titleOf } from '../lib/core.mjs'
 import { isAbs, slash, winOf } from '../lib/path.mjs'
 import { platform } from '../lib/platform.mjs'
 import { delta, editDelta } from '../lib/lines.mjs'
@@ -63,16 +63,12 @@ const k = ($: any) =>
     sleep: (ms: number) => $.clock.sleep(ms),
   })
 
-// An edit's title: the first sentence of what the model said before it, as plain text.
-const titleOf = (raw: string) => {
-  const line = raw.split('\n').map(x => x.trim()).filter(Boolean).pop() ?? ''
-  const plain = line.replace(/[*_`#>]/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim()
-  const first = /^(.+?[.!?])(\s|$)/.exec(plain)?.[1] ?? plain
-  return first.replace(/[:.]\s*$/, '').slice(0, 120).trim()
-}
 
 // This process's pid: its ~/.claude/sessions/<pid>.json holds the id the CLI, the server and peers use.
 let pid = 0
+// Inside pi's Claude Code child (pi-claude-bridge) the pi extension (pi/index.ts) is the peer: this mod stands down.
+let off = false
+const inPi = (v: string | undefined) => !!(v ?? '').trim() && !/^(0|false|no|off)$/i.test((v ?? '').trim())
 // /resume swaps that id; $.session.id() keeps the first. Follow the file (WA-936).
 const sync = async ($: any) => {
   if (!pid || !c) return
@@ -420,6 +416,8 @@ const openPane = async ($: any) => {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
+    off = inPi(await $.env.get('PI_CODING_AGENT').catch(() => undefined))
+    if (off) return next(e)
     // Windows may set USERPROFILE and no HOME.
     const raw = (await $.env.get('HOME')) || (await $.env.get('USERPROFILE')) || ''
     win = winOf(raw)
@@ -694,17 +692,20 @@ export const register: Register = on => {
 
   // A turn ends: the quiet time starts; the stream or the tick hands over the next task after it.
   on('turn.complete', async ($, e, next) => {
+    if (off) return next(e)
     const r = await next(e)
     void deliver($).catch(fail($, 'deliver'))
     return r
   }).catch(($, e, next) => (fail($, 'turn.complete')(next.error.message ?? next.error.kind), next(e)))
 
   on('session.end', async ($, e, next) => {
+    if (off) return next(e)
     await k($).end()
     return next(e)
   }).catch(($, e, next) => (fail($, 'session.end')(next.error.message ?? next.error.kind), next(e)))
 
   on('prompt.compose', async ($, e, next) => {
+    if (off) return next(e)
     const r = await next(e)
     return {
       sections: [
@@ -713,10 +714,8 @@ export const register: Register = on => {
           id: 'peers:rules',
           scope: 'session' as const,
           text:
-            'Peers: other Claude sessions edit this same checkout. Changes in files you did not touch are theirs: never mention, revert, stage or commit them. ' +
-            'Your files: `peers status`, `peers diff`, `peers commit -m "..."`. Check your work with `peers check` (the repo gate on your files only), never the gate on the shared tree. Next task: `peers ready`. Bind one with `peers claim <id>`; `peers close -r "..."` closes it. A session may hold several. Accept a hand-off: claim it at once. Do not edit task status by hand. ' +
-            'Before a group of edits, say in one line what they do, like a commit subject: peers shows it as their title. ' +
-            'Context lost to a compaction: the Recall tool (self-compact) searches this session\'s whole transcript; `around: <uuid>` shows that turn in full.',
+            RULES +
+            ' Context lost to a compaction: the Recall tool (self-compact) searches this session\'s whole transcript; `around: <uuid>` shows that turn in full.',
         },
       ],
     }
@@ -724,6 +723,7 @@ export const register: Register = on => {
 
   for (const tool of EDIT_TOOLS) {
     on('tool.call', { tool: tool as 'Edit' }, async ($, e: any, next) => {
+      if (off) return next(e)
       await sync($)
       const abs = await absolute($, e.file_path ?? e.notebook_path ?? '')
       const at = await k($).locate(abs)
@@ -763,6 +763,7 @@ export const register: Register = on => {
 
   // Any tool: the model reads a co-holder's close after the result.
   on('tool.call', async ($, e, next) => {
+    if (off) return next(e)
     const r: any = await next(e)
     if (!r || r.deny !== undefined) return r
     const notes = await closeNotes($).catch(() => [] as string[])
@@ -770,6 +771,7 @@ export const register: Register = on => {
   }).catch(($, e, next) => (fail($, 'notes')(next.error.message ?? next.error.kind), next(e)))
 
   on('tool.call', { tool: 'Read' }, async ($, e, next) => {
+    if (off) return next(e)
     const abs = await absolute($, e.file_path)
     const line = await peerLine($, abs, false)
     const r: any = await next(e)
@@ -778,6 +780,7 @@ export const register: Register = on => {
   }).catch(($, e, next) => (fail($, 'Read')(next.error.message ?? next.error.kind), next(e)))
 
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
+    if (off) return next(e)
     await sync($)
     const cmd = e.command
     const cwd = await $.session.cwd()
@@ -813,6 +816,7 @@ export const register: Register = on => {
 
   // The text the model writes before a tool call titles that call's edits. Every chunk passes on unchanged.
   on('turn.step', async function* ($, e, next) {
+    if (off) return yield* next(e)
     const it = next(e)
     let text = ''
     for (;;) {
@@ -832,6 +836,7 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    if (off) return next(e)
     const peers = await read($, peersAtom)
     if (e.props.hasSurvey || peers.length === 0) return next(e)
     const now = await $.clock.now()

@@ -96,6 +96,19 @@ Differences from Claude Code:
 
 Tested live on cursor-agent 2026.09.18. Codex is tested with fixtures from its hook docs only.
 
+### pi
+
+[pi](https://pi.dev) loads an extension, not hooks: add `~/.claude/mods/peers/pi/index.ts` (the live copy, `scripts/live.sh`) to `"extensions"` in `~/.pi/agent/settings.json`. It calls `handle` (`lib/hook.mjs`, adapter `lib/agents/pi.mjs`) in process on pi's `bash`, `edit` and `write` calls. Its sessions show as `pi-xxxx`.
+
+- The rules go into pi's prompt as one fixed section, `<peers>`. A section that changed each turn would cost pi-claude-bridge a full uncached import.
+- The text the model wrote before the call, back to the user's message, titles the edit.
+- Subagents (`@tintinweb/pi-subagents`) run in pi's process and load extensions too. The first session owns the peer id: a subagent's edits count as its owner's, as in Claude Code.
+- `peers` in pi's shell: the extension sets `PEERS_SESSION`.
+- Inside pi-claude-bridge's Claude Code child (`PI_CODING_AGENT` set), this mod stands down: the pi extension is the peer there.
+- As with Codex: an edit that drops a peer's lines is not stopped; a whole-file `write` is.
+
+Tested live on pi 1.10.0 with pi-claude-bridge 0.13.3: an edit, a `peers status`, the title, a subagent's edit.
+
 ## Use
 
 ```

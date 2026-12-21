@@ -41,6 +41,7 @@ tui: the same view full screen in any terminal (no agent session needed).
   shim --install puts the git shim first on PATH: an agent's git add, commit, stash, reset, checkout, restore, clean, switch and rm are checked as they run.
   doctor checks node, git, the shim, PATH, the server's version, the supervisor and the board.
 Other agents: peers install codex|cursor [--project] [--uninstall] adds the hooks; the agent runs peers hook <agent>.
+  pi: add <peers>/pi/index.ts to "extensions" in ~/.pi/agent/settings.json (in process, no hook config).
 Output: one summary line; -v lists each file, --json (status, take) prints one object. A file list may be - (read from stdin).
 Env: PEERS_SESSION overrides the session id.`
 
@@ -74,7 +75,8 @@ if (cmd === 'hook') {
 }
 if (cmd === 'install') {
   const { AGENTS, install } = await import('../lib/hook.mjs')
-  if (!AGENTS[argv[1]]) die(`peers install: one of ${Object.keys(AGENTS).join(', ')}`)
+  if (argv[1] === 'pi') die(`peers install: pi takes no hook config; add ${new URL('../pi/index.ts', import.meta.url).pathname} to "extensions" in ~/.pi/agent/settings.json`)
+  if (!AGENTS[argv[1]]?.install) die(`peers install: one of ${Object.keys(AGENTS).filter(a => AGENTS[a].install).join(', ')}`)
   let root
   if (argv.includes('--project')) root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim()
   const path = install(argv[1], { home: homedir(), root, remove: argv.includes('--uninstall') })
