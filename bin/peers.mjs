@@ -36,7 +36,7 @@ ledgers (ready runs it too). Tasks: Backlog.md by default (\`backlog\` on PATH),
 view: a live page (127.0.0.1:6421) of every session's uncommitted edits, each in its author's color; /peers-view shows it in a pane.
 tui: the same view full screen in any terminal (no agent session needed).
   match: only the repos it names. A path (., ../lander, ~/x) is that folder; a name is a repo name, part of one,
-  or a folder in the path (wren_automation = every repo in it). Same words in /peers-view <match...>.
+  or a folder in the path (Documents = every repo in it). Same words in /peers-view <match...>.
   view --install [--host <public host>] keeps it up (launchd, systemd or the Windows Startup folder); view --uninstall stops that.
   shim --install puts the git shim first on PATH: an agent's git add, commit, stash, reset, checkout, restore, clean, switch and rm are checked as they run.
   doctor checks node, git, the shim, PATH, the server's version, the supervisor and the board.
@@ -101,7 +101,7 @@ if (!session) die('peers: no session id. Run it from an agent session (Claude Co
 if (cmd === 'recall') {
   // moved to self-compact (its Recall tool, hooks/recall.mjs): run that copy, same argv and JSON
   const dirs = (process.env.CLAUDE_CODE_PLUGIN_DIRS ?? '').split(':').map(d => d.replace(/^~(?=\/|$)/, homedir()))
-  const script = [...dirs, join(homedir(), 'Documents', 'self-compact'), join(homedir(), 'Documents', 'wren_automation', 'self-compact')]
+  const script = [...dirs, join(homedir(), 'Documents', 'self-compact')]
     .map(d => join(d, 'hooks', 'recall.mjs')).find(f => existsSync(f))
   if (!script) die('peers recall moved to self-compact: use its Recall tool (hooks/recall.mjs not found)')
   const args = argv.slice(1)

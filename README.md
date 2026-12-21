@@ -140,7 +140,7 @@ peers tui wren ./lander     # only those repos (view and /peers-view take the sa
 
 Output is one summary line, like `git log --oneline`: `took 107 files (+40300 -1920 lines)`. `-v` lists each file; `--json` (status, take) prints one object for a script (0.18.0).
 
-A filter word is a path or a name. A path (`.`, `../lander`, `~/x`) shows the repo it is, the repos under it, or the repo that holds it. A name shows, by the first tier that matches: the repo of that name, a repo whose name holds it, a folder of that name in the repo's path, a folder whose name holds it. Case does not matter. So `wren` is the wren repo, `auto` is autobrowse and `wren_automation` is every repo in that folder. Several words add up. The top row shows the words and the repos they matched. When nothing matches, it lists the live repos. There is no config file: the repos come from the live ledgers (see Where the state lives).
+A filter word is a path or a name. A path (`.`, `../lander`, `~/x`) shows the repo it is, the repos under it, or the repo that holds it. A name shows, by the first tier that matches: the repo of that name, a repo whose name holds it, a folder of that name in the repo's path, a folder whose name holds it. Case does not matter. So `wren` is the wren repo, `auto` is autobrowse and `Documents` is every repo in that folder. Several words add up. The top row shows the words and the repos they matched. When nothing matches, it lists the live repos. There is no config file: the repos come from the live ledgers (see Where the state lives).
 
 `peers view` opens http://127.0.0.1:6421 (`PEERS_VIEW_PORT` to change). It shows the uncommitted edits in every repo with a live session, each line in its author's color; grey is a line no ledger holds.
 
