@@ -97,21 +97,15 @@ if (cmd === 'view') {
 }
 if (!session) die('peers: no session id. Run it from an agent session (Claude Code, or one with peers install), or set PEERS_SESSION.')
 if (cmd === 'recall') {
-  // read only, no repo needed: this session's transcript, compactions included (lib/recall.mjs)
-  const { recall, around } = await import('../lib/recall.mjs')
-  const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d)
-  const flags = new Set(['--regex', '--no-subagents', '--no-results'])
-  const valued = new Set(['--limit', '--width', '--session', '--around', '-n', '--source'])
-  const terms = argv.slice(1).filter((a, i, all) => !flags.has(a) && !valued.has(a) && !valued.has(all[i - 1]))
-  const sid = opt('--session', session)
-  if (!sid) die('peers recall: no session id; pass --session <id>')
-  const out = opt('--around')
-    ? await around({ home: homedir(), session: sid, uuid: opt('--around'), n: Number(opt('-n', 2)), source: opt('--source', 'main') })
-    : terms.length
-      ? await recall({ home: homedir(), session: sid, terms, regex: argv.includes('--regex'), limit: Number(opt('--limit', 20)), width: Number(opt('--width', 600)), subagents: !argv.includes('--no-subagents'), results: !argv.includes('--no-results') })
-      : die('peers recall <words...> [--regex] [--limit n] [--width n] [--session id] | --around <uuid> [-n k] [--source subagent:<id>]')
-  console.log(JSON.stringify(out, null, 1))
-  process.exit(out.error ? 1 : 0)
+  // moved to self-compact (its Recall tool, hooks/recall.mjs): run that copy, same argv and JSON
+  const dirs = (process.env.CLAUDE_CODE_PLUGIN_DIRS ?? '').split(':').map(d => d.replace(/^~(?=\/|$)/, homedir()))
+  const script = [...dirs, join(homedir(), 'Documents', 'self-compact'), join(homedir(), 'Documents', 'wren_automation', 'self-compact')]
+    .map(d => join(d, 'hooks', 'recall.mjs')).find(f => existsSync(f))
+  if (!script) die('peers recall moved to self-compact: use its Recall tool (hooks/recall.mjs not found)')
+  const args = argv.slice(1)
+  if (session && !args.includes('--session')) args.push('--session', session)
+  const r = spawnSync(process.execPath, [script, ...args], { stdio: 'inherit' })
+  process.exit(r.status ?? 1)
 }
 
 // The work queue needs no repo: the mod runs `peers next` from any folder.

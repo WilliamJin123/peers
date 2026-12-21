@@ -31,7 +31,7 @@ Each card in `decisions/` is one hard-to-change choice (an ADR). This page is th
 - **AQ-20 Partitioning** By session: one claim file per session [claim file](decisions/2026-11-08-claim-file-per-session.md); each hunk belongs to the session that wrote its lines [hunk commits](decisions/2026-10-26-hunk-scoped-commit-private-index.md). One machine, one checkout; no shards.
 - **R-6 Session identity** Claude Code's running-session list gives id, name and liveness; the mod follows it across `/resume` [session identity](decisions/2026-10-28-session-id-from-running-list.md).
 - **R-7 Platform layer** One object per OS behind a typed contract; a test holds every OS to every key [platform](decisions/2026-10-27-platform-object-per-os.md).
-- **R-8 Transcript recall** Streamed regex scan of the session's JSONL and tool results, no index [recall](decisions/2026-11-10-recall-streamed-scan.md).
+- **R-8 Transcript recall** Moved to self-compact on 2026-12-20 (its Recall tool, `hooks/recall.mjs`); `peers recall` runs that copy. Was: streamed regex scan, no index [recall](decisions/2026-11-10-recall-streamed-scan.md).
 
 ## Attribution
 

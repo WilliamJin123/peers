@@ -1,11 +1,11 @@
 ---
 title: "Transcript recall: streamed regex scan, no index"
-status: current
+status: moved
 date: 2026-11-10
 area: Runtime
 replaces: []
 replaced_by: []
-covers: [lib/recall.mjs]
+covers: []
 verified: 9592ed7
 sources: [designs/2026-10-25-peers.md]
 ---
@@ -26,3 +26,7 @@ After a compaction a session must find exact earlier detail (ids, paths, errors)
 ## When to switch
 
 "B is the next step if ranking matters."
+
+## Moved
+
+2026-12-20: to self-compact, `hooks/recall.mjs`, same design. The Recall tool runs it there; `peers recall` runs that copy (William, 12-20: recall belongs with compaction).
