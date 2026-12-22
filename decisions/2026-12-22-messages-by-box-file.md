@@ -6,7 +6,7 @@ area: Tasks
 replaces: []
 replaced_by: []
 covers: [lib/mail.mjs, lib/mail-files.mjs, pi/duties.ts, hooks/register.tsx]
-verified: WORKTREE
+verified: 05e36c9
 sources: []
 ---
 ## Problem
