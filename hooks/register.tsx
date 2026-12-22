@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { Register, RenderChildren } from 'claude-code'
 import type { Peer, Row, Span, ViewBody, ViewFocus, ViewFold, ViewIndex, ViewOrder } from '../types'
-import { BEAT_MS, MODS, RULES, core, dirOf, downText, holds, idOf, nameOf, peerLinesLost, quote, shortTicket, titleOf } from '../lib/core.mjs'
+import { BEAT_MS, MODS, RULES, core, dirOf, downText, holds, idOf, lostText, peerLinesLost, shortTicket, titleOf } from '../lib/core.mjs'
 import { isAbs, slash, winOf } from '../lib/path.mjs'
 import { platform } from '../lib/platform.mjs'
 import { delta, editDelta } from '../lib/lines.mjs'
@@ -82,29 +82,8 @@ const sync = async ($: any) => {
 
 const absolute = async ($: any, p: string) => ((p = slash(p, win)), isAbs(p) ? p : `${slash(await $.session.cwd(), win)}/${p}`)
 
-// One line, only when a peer touched this file after we last read it.
-const peerLine = async ($: any, abs: string, forEdit: boolean): Promise<string | null> => {
-  const root = await k($).rootOf(dirOf(abs))
-  if (!root || !abs.startsWith(root + '/')) return null
-  const rel = abs.slice(root.length + 1)
-  const since = Math.max(seen.get(abs) ?? 0, told.get(abs) ?? 0)
-  const lines: string[] = []
-  let newest = 0
-  const now = await $.clock.now()
-  for (const p of (await k($).peersOf(root)) as Ledger[]) {
-    const e = p.files[rel]
-    if (!e || e.last <= since) continue
-    newest = Math.max(newest, e.last)
-    const commit = p.commits.find(c => c.at >= e.last && c.files.includes(rel))
-    const state = commit ? `committed ${commit.sha.slice(0, 7)}` : 'uncommitted'
-    // What they said the edits do: the titles peers records with each edit.
-    const said = [...new Set((e.edits ?? []).filter(x => x.at > since && x.t).map(x => x.t))].slice(-3)
-    lines.push(`${nameOf(p)} edited it ${ago(now - e.last)} ago (${state})${said.length ? `: ${said.map(t => `"${t}"`).join(', ')}` : ''}`)
-  }
-  if (lines.length === 0) return null
-  const tail = forEdit ? ' Re-read before you edit. Keep their lines.' : ' Their lines are not yours: leave them.'
-  return `peers: ${lines.join('; ')}.${tail}`
-}
+// One line, only when a peer touched this file after we last read it (lib/core.mjs peerLine).
+const peerLine = ($: any, abs: string, forEdit: boolean): Promise<string | null> => k($).peerLine(abs, Math.max(seen.get(abs) ?? 0, told.get(abs) ?? 0), forEdit)
 
 // Attach the line to the result, errors included (an Edit refused for a stale
 // read is the usual case), and only then remember that it was told.
@@ -754,10 +733,7 @@ export const register: Register = on => {
         // The band shows this edit now, not at the next tick.
         void refreshPeers($).catch(fail($, 'band'))
       }
-      const warn = lost.length
-        ? `peers: this edit removed uncommitted lines of ${lost.map(x => `${nameOf(x.peer)} (${quote(x.lines)})`).join(', ')}. Put them back unless you agreed this with them.`
-        : null
-      return withContext(abs, withContext('', r, warn), line)
+      return withContext(abs, withContext('', r, lostText(lost)), line)
     }).catch(($, e, next) => (fail($, tool)(next.error.message ?? next.error.kind), next(e)))
   }
 

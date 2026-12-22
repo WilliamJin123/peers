@@ -98,17 +98,22 @@ Tested live on cursor-agent 2026.09.18. Codex is tested with fixtures from its h
 
 ### pi
 
-[pi](https://pi.dev) loads an extension, not hooks: add `~/.claude/mods/peers/pi/index.ts` (the live copy, `scripts/live.sh`) to `"extensions"` in `~/.pi/agent/settings.json`. It calls `handle` (`lib/hook.mjs`, adapter `lib/agents/pi.mjs`) in process on pi's `bash`, `edit` and `write` calls. Its sessions show by their `/name`, else as `pi-xxxx` (the end of the id: pi's ids start with the clock).
+[pi](https://pi.dev) loads an extension, not hooks: add `~/.claude/mods/peers/pi/index.ts` (the live copy, `scripts/live.sh`) to `"extensions"` in `~/.pi/agent/settings.json`. It calls `handle` (`lib/hook.mjs`, adapter `lib/agents/pi.mjs`) in process on pi's `bash`, `edit`, `write` and `read` calls. Its sessions show by their `/name`, else as `pi-xxxx` (the end of the id: pi's ids start with the clock).
 
-- **The band.** Above the editor, a row per other session: name, task, open files, lines, age, files you both changed, what it does. A row never wraps: a narrow terminal drops columns, then cuts with `…`. Click it (pi's fullscreen mode) or type `/peers` to fold it to one line and to open it again: `[−]` and `[+]`, as in Claude Code. `/peers off` hides it. New sessions start with your last choice. `"bandRows"` in `~/.claude/peers/config.json` sets the row count (1 to 9, default 5); `"band": false` hides it. It reads the `peers view` server; with none up there is no band.
+- **The band.** Above the editor, a row per other session: name, task, open files, lines, age, files you both changed, what it does. A row never wraps: a narrow terminal drops columns, then cuts with `…`. A click on a name opens the view on that session. A click elsewhere, or `/peers`, folds the band to one line and opens it again (`[−]`, `[+]`). `/peers off` hides it. New sessions start with your last choice. In `~/.claude/peers/config.json`, `"bandRows"` sets the row count (1 to 9, default 5) and `"band": false` hides it. Clicks need pi's fullscreen mode, its default.
+- **The view.** `/peers-view` opens the pane of Claude Code: the list, a box per session (`v`), a file's document or diff, live. Again, or Escape, closes it. `/peers-view wren` shows only the repos those words match. It sits at the right of the chat in a terminal of 130 columns or more, else on the whole screen; `w` switches. `tab` gives the keys to the chat, a click takes them back. `?` lists the keys. `"piView": { "sideFrom": 130, "sideWidth": 50 }` in the config sets where the side starts (columns) and its share (percent).
+- **State.** A pi session shows as working, idle or waiting on you, by its `/name`, in every view. A question tool and a dialog count as waiting. It is kept in `~/.claude/peers-run/agents/<pid>.json`.
+- **Notes.** A `read` or an `edit` of a file a peer changed since this session read it says who, when and why. An `edit` that takes out a peer's uncommitted lines goes through with a warning. A co-holder's close and a `peers notice` come as a message of their own.
+- **Work queue.** `peers serve`, pins and `peers next` work as in Claude Code: an idle session gets its next task by itself. A pin takes the `/name`.
+- **Ends.** A pi that crashed leaves the views at the next pass of the view server or the next pi start; a resumed session comes back with its files.
+- **Updates.** `/reload` takes the new code, `lib/*.mjs` too (`pi/fresh.ts`; Node alone keeps an old module). It needs Node 22.15; before that, restart pi.
 - The rules go into pi's prompt as one fixed section, `<peers>`. A section that changed each turn would cost pi-claude-bridge a full uncached import.
 - The text the model wrote before the call, back to the user's message, titles the edit.
 - Subagents (`@tintinweb/pi-subagents`) run in pi's process and load extensions too. The first session owns the peer id: a subagent's edits count as its owner's, as in Claude Code.
 - `peers` in pi's shell: the extension sets `PEERS_SESSION`.
 - Inside pi-claude-bridge's Claude Code child (`PI_CODING_AGENT` set), this mod stands down: the pi extension is the peer there.
-- As with Codex: an edit that drops a peer's lines is not stopped; a whole-file `write` is.
 
-Tested live on pi 1.10.0 with pi-claude-bridge 0.13.3: an edit, a `peers status`, the title, a subagent's edit.
+Tested live on pi 1.11.0 with pi-claude-bridge 0.13.3.
 
 ## Use
 
