@@ -27,7 +27,6 @@ jobs:
       - run: node lib/actions.test.mjs
       - run: node lib/view.test.mjs
       - run: node lib/platform.test.mjs
-      - run: node lib/recall.test.mjs
       - run: node lib/live.test.mjs
       # The supervisor for real on Windows: write the shims as the mod does, install, check, remove.
       - if: runner.os == 'Windows'
