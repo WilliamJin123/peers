@@ -13,6 +13,8 @@ import { awayLines, claimsOf, fromLedgers, heldLines, holderName, holdersOf, pla
 import { claimsSync, configSync, downSync, namesSync, runningSync, statusSync } from '../lib/io.mjs'
 import { LANE, deliveryId, labelsOf, pick, place, queueLines, quiet, same as sameTask } from '../lib/queue.mjs'
 import { store } from '../lib/queue-files.mjs'
+import { findTarget, fromText, mailText, refuse } from '../lib/mail.mjs'
+import { mailbox, targetsSync } from '../lib/mail-files.mjs'
 import { slash, winOf } from '../lib/path.mjs'
 import { platform } from '../lib/platform.mjs'
 import { coordSync } from '../lib/coord-sync.mjs'
@@ -24,12 +26,14 @@ const argv = process.argv.slice(2)
 // peers' own git calls, and the hooks it runs, skip the git shim
 process.env.PEERS_SHIM_OFF = '1'
 const cmd = argv[0]
-const usage = `peers status | diff [--who [file...]] | commit -m "msg" [--whole] [-- paths] | take <file...> | drop <file...> | check [full] | slot [--all] -- <cmd> | ls | ready | held | notes [--json] | notice ["text" | rm <id>] | sweep | claim <task> | unclaim [task] | close [task] [-r reason] [--force] | reopen [task] [-r reason] | queue [add <id...> [--lane L] [--pin name] [--top|--after id] | rm <id...>] | serve [lane...] [--off] | next | waiting [--json] [--write] | coord [flush] | log [n] | files | view [--office] [match...] | tui [match...] | recall <words...> [--around uuid]
+const usage = `peers status | diff [--who [file...]] | commit -m "msg" [--whole] [-- paths] | take <file...> | drop <file...> | check [full] | slot [--all] -- <cmd> | ls | ready | held | notes [--json] | notice ["text" | rm <id>] | send [<session> "text" | <session> -] | inbox [--json] | sweep | claim <task> | unclaim [task] | close [task] [-r reason] [--force] | reopen [task] [-r reason] | queue [add <id...> [--lane L] [--pin name] [--top|--after id] | rm <id...>] | serve [lane...] [--off] | next | waiting [--json] [--write] | coord [flush] | log [n] | files | view [--office] [match...] | tui [match...] | recall <words...> [--around uuid]
 Scope: the files this session edited (ledger kept by the peers mod). In a file a peer also edits, only your hunks
 (--whole takes the file as it is). held: who holds each task (from the ledgers). A session may hold several tasks: claim adds one and makes it current, close moves to the next (it needs the task when more than one is held), unclaim lets one go.
 reopen undoes a close: the task is held again, with the status it came from and the summary it had before (no task: the last one this session closed).
 Work queue: queue add puts tasks in order, by lane or pinned to a session (/rename name); a session that ran serve gets the next one
 by itself when idle and holding none (the peers mod submits it); next takes one now.
+send: a message to one session, Claude Code or pi, by its name or id (- reads the text from stdin). A busy one reads it after its current
+tool call, an idle one starts a turn. Alone it lists the sessions. inbox: the messages this session got. notice goes to every session.
 waiting: the board's tasks that wait on a person (config statuses.waiting); --write keeps them and the testing column (statuses.testing) for the view.
 sweep: the board's In Progress, held to the
 ledgers (ready runs it too). Tasks: Backlog.md by default (\`backlog\` on PATH), or Jira, GitHub Issues or your own module: README, Task boards.
@@ -58,7 +62,7 @@ const flagsOf = a => {
   }
   return out
 }
-if (!['hook', 'notice', 'recall'].includes(cmd) && flagsOf(argv).some(x => x === '-h' || x === '--help')) die(usage, 0)
+if (!['hook', 'notice', 'recall', 'send'].includes(cmd) && flagsOf(argv).some(x => x === '-h' || x === '--help')) die(usage, 0)
 if (cmd === 'hook') {
   const { handle } = await import('../lib/hook.mjs')
   let input = ''
@@ -111,7 +115,7 @@ if (cmd === 'recall') {
 }
 
 // The work queue needs no repo: the mod runs `peers next` from any folder.
-const NO_REPO = new Set(['queue', 'serve', 'next', 'waiting', 'notes', 'notice', 'coord', 'slot'])
+const NO_REPO = new Set(['queue', 'serve', 'next', 'waiting', 'notes', 'notice', 'send', 'inbox', 'coord', 'slot'])
 const root = (() => {
   try {
     return slash(git(['rev-parse', '--show-toplevel']).trim(), winOf(homedir()))
@@ -1207,7 +1211,51 @@ switch (cmd) {
     console.log(asJson ? JSON.stringify(out) : out.map(x => x.text).join('\n') || 'no notes')
     break
   }
-  // A message every session sees once, after its next tool result: a board switch, a new rule. Not for one session (SendMessage).
+  // One message to one session (lib/mail.mjs). Its own mod or extension delivers it.
+  case 'send': {
+    const box = mailbox(homedir())
+    const all = targetsSync(homedir())
+    const others = all.filter(t => t.session !== session)
+    const self = all.find(t => t.session === session)
+    const row = t => `  ${t.name ? `${t.name}  (${t.id})` : t.id}  ${[t.agent === 'pi' ? 'pi' : 'Claude Code', t.status, t.dir, t.ready ? null : 'older peers: gets it after a reload'].filter(Boolean).join(', ')}`
+    const list = ts => ts.map(row).join('\n') || '  no other live session'
+    const [who, ...words] = argv.slice(1).filter(a => a !== '--json')
+    if (!who || who === '--help' || who === '-h') {
+      console.log(asJson ? JSON.stringify(others) : `peers send <name or id> "text" (or - for stdin).${self ? ` You are ${fromText({ name: self.name, by: self.id })}.` : ''} Sessions:\n${list(others)}`)
+      break
+    }
+    const { hit, many } = findTarget(others, who)
+    if (many) die(`peers send: "${who}" fits more than one session. Use the id:\n${list(many)}`)
+    if (!hit) die(`peers send: no live session "${who}". Sessions:\n${list(others)}`)
+    const text = (words.length === 1 && words[0] === '-' ? readFileSync(0, 'utf8') : words.join(' ')).trim()
+    const now = Date.now()
+    const no = refuse(text, [...box.unread(hit.session), ...box.told(hit.session)].filter(m => m.from === session).map(m => m.at), now)
+    if (no) die(`peers send: not sent: ${no}`)
+    const m = { id: `m${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, from: session, by: self?.id ?? holderName({ session }, new Map()), name: self?.name ?? null, to: hit.session, text, at: now }
+    box.send(m)
+    // A short wait: most messages arrive within one look at the box, and the sender then knows.
+    let there = false
+    for (let i = 0; hit.ready && i < 20 && !(there = box.isTold(m)); i++) await new Promise(r => setTimeout(r, 250))
+    const to = hit.name ?? hit.id
+    const say = there ? `${to} has it` : !hit.ready ? `it waits: ${to} runs an older peers and gets it after a reload` : hit.status === 'idle' ? `not read yet: ${to} is idle and starts on it next, or waits if its user stopped it` : `it waits: ${to} ${hit.status === 'waits on the user' ? hit.status : 'is busy'} and reads it after its current step`
+    console.log(asJson ? JSON.stringify({ ...m, told: there, ready: hit.ready }) : `sent ${m.id}: ${say}`)
+    break
+  }
+  // --json: the unread ones as the receiver's model gets them; --told <id...>: it has them.
+  case 'inbox': {
+    const box = mailbox(homedir())
+    if (argv[1] === '--told') {
+      box.tell(session, argv.slice(2))
+      break
+    }
+    const unread = box.unread(session)
+    if (asJson) console.log(JSON.stringify(unread.map(m => ({ id: m.id, text: mailText(m) }))))
+    else
+      console.log([...box.told(session).map(m => ['   ', m]), ...unread.map(m => ['new', m])].slice(-20)
+        .map(([k, m]) => `${k} ${m.id}  ${new Date(m.at).toISOString().slice(0, 16)}  ${fromText(m)}: ${m.text}`).join('\n') || 'no messages')
+    break
+  }
+  // A message every session sees once, after its next tool result: a board switch, a new rule. For one session: send.
   case 'notice': {
     const text = argv.slice(1).filter(a => !FLAGS.has(a)).join(' ').trim()
     const all = readNotices()

@@ -5,12 +5,14 @@
 import "./fresh.ts";
 import { homedir } from "node:os";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { Box, Text } from "@earendil-works/pi-tui";
 import { RULES } from "../lib/core.mjs";
 import { handle } from "../lib/hook.mjs";
 import { configSync } from "../lib/io.mjs";
+import { fromText, previewText, SEND_RULE } from "../lib/mail.mjs";
 import { terms } from "../lib/rows.mjs";
 import { band } from "./band.ts";
-import { duties } from "./duties.ts";
+import { duties, MAIL_TYPE } from "./duties.ts";
 import { type Kept, type OpenPane, openPane, type Size } from "./pane.ts";
 import { Feed } from "./server.ts";
 
@@ -68,6 +70,19 @@ export default function peers(pi: ExtensionAPI) {
 		},
 	});
 	const row = band(pi, feed, view);
+	// A message from another session: who sent it and how it starts; expanded, the whole text.
+	pi.registerMessageRenderer(MAIL_TYPE, (message, { expanded, outputPad }, theme) => {
+		const list = (message.details as { messages?: { name: string | null; by: string; text: string }[] } | undefined)?.messages;
+		if (!list?.length) return undefined;
+		const clean = (s: string) => s.replace(/\t/g, "  ").replace(/[\x00-\x09\x0b-\x1f\x7f-\x9f]/g, "");
+		const box = new Box(outputPad, 0, (t) => theme.bg("customMessageBg", t));
+		for (const m of list) {
+			const head = `Message from ${fromText(m)}`;
+			const rest = expanded ? `\n${m.text}` : previewText(m, 300).slice(head.length);
+			box.addChild(new Text(theme.fg("customMessageLabel", `\x1b[1m${clean(head)}\x1b[22m`) + clean(rest), 0, 0));
+		}
+		return box;
+	});
 	const send = async (ctx: ExtensionContext | undefined, e: Record<string, unknown>) => {
 		try {
 			return (await handle("pi", { session_id: owner ? id : (g.__peersPiOwner ?? id), session_name: owner ? pi.getSessionName() : undefined, ...e }, { home, pid: process.pid, mem })) as { out: { block?: boolean; reason?: string; context?: string } };
@@ -116,7 +131,7 @@ export default function peers(pi: ExtensionAPI) {
 	// One fixed section: a prompt that changes each turn costs the bridge a full uncached import.
 	pi.on("before_agent_start", async (e) => {
 		e.systemPromptOptions.sections ??= {};
-		e.systemPromptOptions.sections.peers = RULES;
+		e.systemPromptOptions.sections.peers = `${RULES} ${SEND_RULE}`;
 	});
 
 	pi.on("tool_call", async (e, ctx) => {

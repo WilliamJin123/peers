@@ -1,12 +1,15 @@
 // What a session owes the others while it runs, as the Claude Code mod does (hooks/register.tsx): its state for the
-// views, the notes others left for it, its next task from the work queue, and the coord store's lease.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// views, the notes and messages others left for it, its next task from the work queue, and the coord store's lease.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { setState } from "../lib/hook.mjs";
+import { boxOf, MAIL_MS, mailText } from "../lib/mail.mjs";
+import { mailbox } from "../lib/mail-files.mjs";
 import { mayTake, promptOf } from "../lib/queue.mjs";
 import { CLI } from "./server.ts";
 
+export const MAIL_TYPE = "peers-message";
 const NOTES_MS = 30_000;
 const QUEUE_MS = 15_000;
 const COORD_MS = 60_000; // the store's lease is at least 3 of these
@@ -28,7 +31,7 @@ export const duties = (pi: ExtensionAPI, home: string, id: () => string) => {
 		const r = await pi.exec("node", [CLI, ...args], { timeout: 15_000, cwd: home });
 		return JSON.parse(r.stdout.trim().split("\n").pop() || "null");
 	};
-	const state = (s: { status?: "busy" | "idle"; waitingFor?: string | null }) => {
+	const state = (s: { status?: "busy" | "idle"; waitingFor?: string | null; mail?: true; cwd?: string }) => {
 		try {
 			if (id()) setState(home, process.pid, s);
 		} catch {} // the views show less; the turn goes on
@@ -73,6 +76,32 @@ export const duties = (pi: ExtensionAPI, home: string, id: () => string) => {
 		if (list.length) pi.sendMessage({ customType: "peers", content: list.map((n) => n.text).join("\n"), display: true }, { deliverAs: "steer" });
 	};
 
+	// Messages from other sessions (`peers send`): a busy session reads one after its current tool calls, an idle one
+	// starts a turn. A message is told once it is in the transcript: one that Escape threw out of pi's queue goes again.
+	const mail = mailbox(home);
+	const sent = new Map<string, number>();
+	const messages = async (ctx: ExtensionContext) => {
+		if (!id() || !existsSync(boxOf(home, id()))) return;
+		const unread = mail.unread(id());
+		if (!unread.length) return;
+		const branch = ctx.sessionManager.getBranch() as any[];
+		const there = new Set(branch.filter((e) => e.type === "custom_message" && e.customType === MAIL_TYPE).flatMap((e) => e.details?.messages ?? []).map((m: any) => m.id));
+		const told = unread.filter((m) => there.has(m.id)).map((m) => m.id);
+		if (told.length) mail.tell(id(), told);
+		const idle = ctx.isIdle();
+		// The person pressed Escape: nothing starts a turn before they write again.
+		if (idle && branch.findLast((e) => e.type === "message")?.message?.stopReason === "aborted") return;
+		const due = unread.filter((m) => !there.has(m.id) && (!sent.has(m.id) || (idle && !ctx.hasPendingMessages() && Date.now() - sent.get(m.id)! > 10_000)));
+		if (!due.length) return;
+		for (const m of due) sent.set(m.id, Date.now());
+		// In one: pi takes queued messages into a run one request at a time.
+		pi.sendMessage({ customType: MAIL_TYPE, content: due.map(mailText).join("\n\n"), display: true, details: { messages: due } }, { deliverAs: "steer", triggerTurn: true });
+	};
+
+	// Held or thrown-out messages go in with the run's first request, in order.
+	pi.on("agent_settled", async () => sent.clear());
+	pi.on("agent_start", async (_e, ctx) => void messages(ctx).catch(() => {}));
+
 	// The work queue: idle, quiet, no task held, an empty box, and an item for this session. The CLI takes it under the lock
 	// and checks the quiet time again.
 	let busy = false;
@@ -109,7 +138,8 @@ export const duties = (pi: ExtensionAPI, home: string, id: () => string) => {
 	};
 	return {
 		start(ctx: ExtensionContext) {
-			state({ status: ctx.isIdle() ? "idle" : "busy", waitingFor: null });
+			state({ status: ctx.isIdle() ? "idle" : "busy", waitingFor: null, mail: true, cwd: ctx.cwd });
+			every(MAIL_MS, () => messages(ctx));
 			every(QUEUE_MS, () => deliver(ctx));
 			every(COORD_MS, async () => id() && json(`${home}/.claude/peers/config.json`)?.coord && pi.exec("node", [CLI, "coord", "kick"], { timeout: 15_000, cwd: home }));
 		},

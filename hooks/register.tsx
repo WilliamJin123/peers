@@ -5,6 +5,7 @@ import { BEAT_MS, MODS, RULES, core, dirOf, downText, holds, idOf, lostText, pee
 import { isAbs, slash, winOf } from '../lib/path.mjs'
 import { platform } from '../lib/platform.mjs'
 import { delta, editDelta } from '../lib/lines.mjs'
+import { SEND_RULE, boxOf, mailText, previewText } from '../lib/mail.mjs'
 import { mayTake, promptOf, quiet } from '../lib/queue.mjs'
 import { ADD, DEL, HELP, ago, boxCols, boxWindow, boxes, cast, fit, colorRule, docRow, fileHead, gapText, gaps, helpRows, hunkHead, listRows, onlyQuery, terms } from '../lib/rows.mjs'
 
@@ -261,6 +262,64 @@ const closeNotes = async ($: any): Promise<string[]> => {
   if (notes.length) await $.store.set(key, [...told, ...notes.map(n => n.key)].slice(-200))
   return notes.map(n => n.text)
 }
+// Messages from other sessions (`peers send`, lib/mail.mjs), Claude Code or pi. A busy session gets one with its next tool
+// result, an idle one as a prompt of its own. `taken`: ids on their way, so the two paths never tell one twice.
+type Mail = { id: string; by: string; name: string | null; text: string; at: number }
+const taken = new Set<string>()
+const subs = new Set<string>() // tool_use_ids of subagents: a message is for the main conversation
+let mailing = false
+let mailNot = 0 // no new try before this: the person stopped the turn, and a prompt is refused until they write
+let sendRule = false
+const unread = async ($: any): Promise<Mail[]> => {
+  if (!session || !home) return []
+  const dir = boxOf(home, session)
+  let files: string[] = []
+  try {
+    files = (await $.fs.list(dir)).map((f: any) => String(f.name)).filter((n: string) => n.endsWith('.json') && !taken.has(n.slice(0, -5)))
+  } catch {} // no message yet: no box
+  if (!files.length) return []
+  // The person's own switch for messages between sessions holds here too.
+  const inbound = await Promise.resolve($.settings.read({ key: 'crossSessionInbound' })).catch(() => null)
+  if (inbound === 'refuse' || inbound === 'hold') return []
+  const all = (await Promise.all(files.map(n => readJ($, `${dir}/${n}`)))).filter(m => m?.id && typeof m.text === 'string') as Mail[]
+  return all.filter(m => !taken.has(m.id)).sort((a, b) => a.at - b.at)
+}
+const mailNotes = async ($: any): Promise<string[]> => {
+  const list = await unread($)
+  if (!list.length) return []
+  for (const m of list) taken.add(m.id)
+  for (const m of list) $.ui.toast(previewText(m))
+  await peersCli($, ['inbox', '--told', ...list.map(m => m.id)]).catch(fail($, 'mail'))
+  return list.map(mailText)
+}
+const mailWake = async ($: any) => {
+  if (mailing || (await $.clock.now()) < mailNot) return
+  mailing = true
+  try {
+    if (!(await unread($)).length) return
+    await sync($)
+    const me = pid ? await readJ($, `${home}/.claude/sessions/${pid}.json`) : null
+    if (!quiet(me && { status: me.status, waitingFor: me.waitingFor, statusAt: me.statusUpdatedAt }, await $.clock.now(), 0)) return
+    const list = await unread($)
+    if (!list.length) return
+    const ids = list.map(m => m.id)
+    for (const id of ids) taken.add(id)
+    let res: any
+    try {
+      res = await $.prompt.submit({ text: list.map(mailText).join('\n\n') })
+    } catch (err) {
+      res = { drop: String((err as any)?.message ?? err) }
+    }
+    if (res && 'drop' in res && res.drop) {
+      for (const id of ids) taken.delete(id)
+      mailNot = (await $.clock.now()) + 30_000
+      return
+    }
+    await peersCli($, ['inbox', '--told', ...ids])
+  } finally {
+    mailing = false
+  }
+}
 // Shadow coord store (WA-1370): renews this machine's leases through a detached flush, at most every 60 s, only when
 // config names a store. Lease ≥ 3× this.
 let coordAt = 0
@@ -421,6 +480,13 @@ export const register: Register = on => {
         beatAt = 0
         await beat($)
       } catch {}
+    // The rule on `peers send` joins the prompt of a session that starts with it, and stays. A session that was open when
+    // the mod reloaded keeps its prompt: a changed one would cost it its whole prompt cache.
+    try {
+      const began = (await readJ($, `${home}/.claude/sessions/${pid}.json`))?.startedAt ?? 0
+      sendRule = !!(await $.store.get(`sendRule:${session}`)) || (await $.clock.now()) - began < 60_000
+      if (sendRule) await $.store.set(`sendRule:${session}`, true)
+    } catch {}
     cwdRoot = await k($).rootOf(slash(e.cwd, win))
     // Write around: a session's ledger is first written by its first edit or claim, never empty at start.
     if (cwdRoot) {
@@ -449,6 +515,7 @@ export const register: Register = on => {
     // Every 2 s with no stream, else every 30 s; the stream's events drive both band and pane. The beat runs every tick.
     $.clock.every(2000, () => {
       void beat($).catch(fail($, 'beat'))
+      void mailWake($).catch(fail($, 'mail'))
       if (!due('band')) return undefined
       void deliver($).catch(fail($, 'deliver'))
       void coordKick($).catch(fail($, 'coord'))
@@ -694,6 +761,7 @@ export const register: Register = on => {
           scope: 'session' as const,
           text:
             RULES +
+            (sendRule ? ` ${SEND_RULE}` : '') +
             ' Context lost to a compaction: the Recall tool (self-compact) searches this session\'s whole transcript; `around: <uuid>` shows that turn in full.',
         },
       ],
@@ -743,6 +811,7 @@ export const register: Register = on => {
     const r: any = await next(e)
     if (!r || r.deny !== undefined) return r
     const notes = await closeNotes($).catch(() => [] as string[])
+    if (!subs.delete((e as any).tool_use_id ?? '')) notes.push(...(await mailNotes($).catch(() => [] as string[])))
     return notes.length ? { ...r, context: [...(r.context ?? []), ...notes] } : r
   }).catch(($, e, next) => (fail($, 'notes')(next.error.message ?? next.error.kind), next(e)))
 
@@ -799,6 +868,10 @@ export const register: Register = on => {
       const r = await it.next()
       if (r.done) return r.value
       const c: any = r.value
+      if (c.kind === 'tool' && (e as any).agentId) {
+        subs.add(c.id)
+        if (subs.size > 500) subs.delete(subs.values().next().value as string)
+      }
       if (c.kind === 'text') text += c.text
       else if (c.kind === 'tool' && text.trim()) {
         said.set(c.id, text)

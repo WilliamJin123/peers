@@ -1,6 +1,6 @@
 # peers architecture
 
-Many agent sessions (Claude Code, Codex, Cursor) in one git checkout, with no worktrees and no merges.
+Many agent sessions (Claude Code, Codex, Cursor, pi) in one git checkout, with no worktrees and no merges.
 
 - **Capture:** a Claude Code mod and hook adapters for other agents record each session's edits in its own ledger. Bash writes are attributed from an mtime snapshot.
 - **CLI:** `peers` scopes git to one session's hunks (status, diff, commit, check) and drives tasks (claim, close, queue) on the board through adapters.
@@ -54,6 +54,7 @@ Each card in `decisions/` is one hard-to-change choice (an ADR). This page is th
 - **AQ-9 Idempotent retries** Queue delivery id checked against the transcript after a reload [queue](decisions/2026-11-11-work-queue-file-pull-submit.md); board writes computed from a fresh read [machines](decisions/2026-11-08-each-machine-writes-own-holders.md); through-mode takes carry a key [coord port](decisions/2026-11-13-coord-port-postgres-through.md).
 - **R-9 Board adapters** One JS interface per tracker (Backlog.md default, Jira, GitHub Issues, custom) held to a contract suite [board adapter](decisions/2026-10-27-board-adapter.md).
 - **R-10 Cross-session notes** Pulled by each mod after a tool result, never pushed as a message [notes](decisions/2026-11-12-notes-pulled-after-tool-result.md).
+- **R-10a Messages to one session** A file in the receiver's box; its own mod or pi extension delivers it, at least once, and wakes an idle session [box file](decisions/2026-12-22-messages-by-box-file.md).
 
 ## Views
 
