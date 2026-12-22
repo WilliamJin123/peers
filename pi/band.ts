@@ -49,6 +49,7 @@ export const band = (pi: ExtensionAPI) => {
 	let max = 5;
 	let list: ReturnType<typeof others> = [];
 	let draw: (() => void) | undefined;
+	let failed = false;
 	let stream: ClientRequest | undefined;
 	let timers: NodeJS.Timeout[] = [];
 	let reading: NodeJS.Timeout | undefined;
@@ -77,8 +78,16 @@ export const band = (pi: ExtensionAPI) => {
 			ctx.ui.setWidget(KEY, (tui, theme) => {
 				draw = () => tui.requestRender();
 				return {
-					render: (width: number) =>
-						bandMarked(list, { now: Date.now(), width: width - 1, max, wide: mode === "rows" }).map((r: Span[]) => ` ${r.map((x) => paint(theme, x)).join("")}`),
+					// A throw in a render ends pi: the band goes away instead, and says so once.
+					render: (width: number) => {
+						try {
+							return bandMarked(list, { now: Date.now(), width: width - 1, max, wide: mode === "rows" }).map((r: Span[]) => ` ${r.map((x) => paint(theme, x)).join("")}`);
+						} catch (err) {
+							if (!failed) ctx?.ui.notify(`peers: the band stopped (${String((err as Error)?.message ?? err).slice(0, 120)})`, "warning");
+							failed = true;
+							return [];
+						}
+					},
 					// Fullscreen mode only: in regular mode the terminal has the mouse.
 					handleMouse: (e: TuiMouseEvent) => {
 						if (e.type !== "click" || e.button !== "left") return undefined;

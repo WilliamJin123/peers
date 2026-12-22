@@ -2,6 +2,7 @@
 // (lib/hook.mjs `handle`, adapter lib/agents/pi.mjs), in process. Load: pi settings.json "extensions".
 // Subagents (tintinweb/pi-subagents) load extensions too and run in this process: the first session owns the
 // peer id, and a subagent's edits count as its owner's, as in Claude Code.
+import "./fresh.ts";
 import { homedir } from "node:os";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { RULES } from "../lib/core.mjs";
