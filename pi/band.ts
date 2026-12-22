@@ -1,12 +1,15 @@
 // The other sessions, above pi's editor: a row each, cut with … at the edge, never wrapped (lib/rows.mjs bandRows).
 // It reads the `peers view` server: /events?sig=1 says when anything changed, /api/index has the state.
-// No server: no band, and it looks again every 10 s. Rows, one line or off: /peers. Row count: "bandRows" in
-// ~/.claude/peers/config.json; "band": false there hides it, as in Claude Code.
-import { readFileSync } from "node:fs";
+// No server: no band, and it looks again every 10 s. A click on it or /peers folds it to one line and back; the last
+// choice is kept for new sessions (STATE). Row count: "bandRows" in ~/.claude/peers/config.json; "band": false there
+// hides it, as in Claude Code.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { get, type ClientRequest } from "node:http";
 import { homedir } from "node:os";
+import { dirname } from "node:path";
 import type { ExtensionAPI, ExtensionContext, Theme } from "@earendil-works/pi-coding-agent";
-import { bandRows, others } from "../lib/rows.mjs";
+import type { TuiMouseEvent } from "@earendil-works/pi-tui";
+import { bandMarked, others } from "../lib/rows.mjs";
 
 const PORT = Number(process.env.PEERS_VIEW_PORT) || 6421;
 const KEY = "peers";
@@ -17,6 +20,15 @@ const MODES = ["rows", "line", "off"] as const;
 type Mode = (typeof MODES)[number];
 type Span = { s: string; color?: string; bold?: boolean; dim?: boolean };
 
+const STATE = `${homedir()}/.claude/peers/pi-band`;
+const kept = (): Mode => {
+	try {
+		const m = readFileSync(STATE, "utf8").trim() as Mode;
+		return MODES.includes(m) ? m : "rows";
+	} catch {
+		return "rows";
+	}
+};
 const conf = (): { band?: boolean; bandRows?: number } => {
 	try {
 		return JSON.parse(readFileSync(`${homedir()}/.claude/peers/config.json`, "utf8"));
@@ -41,6 +53,14 @@ export const band = (pi: ExtensionAPI) => {
 	let timers: NodeJS.Timeout[] = [];
 	let reading: NodeJS.Timeout | undefined;
 
+	const set = (m: Mode) => {
+		mode = m;
+		try {
+			mkdirSync(dirname(STATE), { recursive: true });
+			writeFileSync(STATE, m);
+		} catch {} // not kept: this session still has it
+		place();
+	};
 	const later = (fn: () => void, ms: number) => {
 		const t = setTimeout(fn, ms);
 		t.unref();
@@ -58,7 +78,13 @@ export const band = (pi: ExtensionAPI) => {
 				draw = () => tui.requestRender();
 				return {
 					render: (width: number) =>
-						bandRows(list, { now: Date.now(), width: width - 1, max, wide: mode === "rows" }).map((r: Span[]) => ` ${r.map((x) => paint(theme, x)).join("")}`),
+						bandMarked(list, { now: Date.now(), width: width - 1, max, wide: mode === "rows" }).map((r: Span[]) => ` ${r.map((x) => paint(theme, x)).join("")}`),
+					// Fullscreen mode only: in regular mode the terminal has the mouse.
+					handleMouse: (e: TuiMouseEvent) => {
+						if (e.type !== "click" || e.button !== "left") return undefined;
+						set(mode === "rows" ? "line" : "rows");
+						return { handled: true };
+					},
 					invalidate() {},
 				};
 			});
@@ -107,13 +133,12 @@ export const band = (pi: ExtensionAPI) => {
 	};
 
 	pi.registerCommand("peers", {
-		description: "The other sessions above the editor: rows, one line, or off",
+		description: "Fold the other sessions to one line, or open them; off hides them",
 		getArgumentCompletions: (p) => MODES.filter((m) => m.startsWith(p)).map((m) => ({ value: m, label: m })),
 		handler: async (args, c) => {
 			const want = args.trim() as Mode;
-			mode = MODES.includes(want) ? want : (MODES[(MODES.indexOf(mode) + 1) % MODES.length] as Mode);
+			set(MODES.includes(want) ? want : mode === "rows" ? "line" : "rows");
 			if (mode === "off" || !list.length) c.ui.notify(mode === "off" ? "peers: hidden. /peers shows it again" : "peers: no other session has open files or a task", "info");
-			place();
 		},
 	});
 
@@ -122,6 +147,7 @@ export const band = (pi: ExtensionAPI) => {
 			if (stream) this.hide();
 			ctx = c;
 			me = id;
+			mode = kept();
 			listen();
 			const age = setInterval(() => draw?.(), AGE_MS);
 			age.unref();
