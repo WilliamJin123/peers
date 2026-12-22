@@ -16,7 +16,7 @@ import { store } from '../lib/queue-files.mjs'
 import { slash, winOf } from '../lib/path.mjs'
 import { platform } from '../lib/platform.mjs'
 import { coordSync } from '../lib/coord-sync.mjs'
-import { BUSY, fastCheck, inSlot, slotCount, slotHolder, slotsOf } from '../lib/checks.mjs'
+import { BUSY, fastCheck, inSlot, queueOf, slotCount, slotHolder, slotsOf } from '../lib/checks.mjs'
 import { fileURLToPath } from 'node:url'
 import { applyHunks, delta, keys, owner, parseDiff, statusPaths } from '../lib/lines.mjs'
 
@@ -1067,10 +1067,11 @@ switch (cmd) {
       })
       const slots = []
       for (const f of files) slots.push({ file: f, held: await held(f), by: slotHolder(f) })
-      if (argv.includes('--json')) console.log(JSON.stringify({ slots: files.length, from, held: slots.filter(x => x.held).length, each: slots }))
+      if (argv.includes('--json')) console.log(JSON.stringify({ slots: files.length, from, held: slots.filter(x => x.held).length, each: slots, waiting: queueOf(files) }))
       else {
         console.log(`${files.length} checks slot(s), ${from}`)
         for (const [i, x] of slots.entries()) console.log(`  ${i + 1}  ${x.held ? `held${x.by ? `: ${x.by}` : ''}` : 'free'}  ${x.file}`)
+        for (const x of queueOf(files)) console.log(`  waits ${Math.round((Date.now() - x.at) / 60_000)} min${x.all ? ', wants every slot' : ''}: ${x.who}`)
       }
       process.exit(0)
     }

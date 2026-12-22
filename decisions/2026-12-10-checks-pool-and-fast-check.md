@@ -31,3 +31,5 @@ With no `scripts/gates.sh`, `peers check` runs the fast check: Biome on the sess
 ## When to switch
 
 Memory, not CPU, is the cap: two typechecks of about 3 GB each fit in 16 GB. If two slots swap the machine, set one slot. If CI catches a break the fast check missed (a test two imports away) more than about once a week, add transitive tests under a file-count cap.
+
+2026-12-22 (WA-1849): the pool got a queue. Before, a full gate waited in the kernel's lock queue and single jobs tried once a second, so a loop of full gates took every slot again and again, and a single job waited 18 minutes. Now each waiting job holds a ticket file (`<slot 1>.queue/`), and jobs start in the order they came. The locks still decide who runs, so a job from an older version is safe: it only skips the line. `peers slot --status` lists who waits.
