@@ -169,7 +169,7 @@ test('the band shows one line, and [+] opens a row per peer', async ($, on) => {
   mock.clock(on, { now: 65_000 })
   // A peer the ledgers gave: the band reads it from state.
   const PEERS = [{ session: S1, name: 'launch', ticket: 'WA-901', files: 3, shared: 1, last: 5_000, adds: 4, dels: 2, doing: 'Move the launch to Monday', sharedFiles: ['plan.md'] }]
-  on('ui.focus', () => ({}))
+  on('ui.focus', { plugin: '*' }, () => ({}))
   on('http.fetch', () => ({ value: { status: 200, ok: true, headers: {}, text: JSON.stringify(INDEX) } }))
   const opens: any[] = []
   on('ui.open', (_, e) => {

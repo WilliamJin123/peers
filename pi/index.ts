@@ -6,6 +6,7 @@ import { homedir } from "node:os";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { RULES } from "../lib/core.mjs";
 import { handle } from "../lib/hook.mjs";
+import { band } from "./band.ts";
 
 const TOOLS = new Set(["bash", "edit", "write"]);
 const g = globalThis as { __peersPiOwner?: string };
@@ -36,9 +37,10 @@ export default function peers(pi: ExtensionAPI) {
 	let id = "";
 	let owner = false;
 	let warned = false;
+	const row = band(pi);
 	const send = async (ctx: ExtensionContext | undefined, e: Record<string, unknown>) => {
 		try {
-			return (await handle("pi", { session_id: owner ? id : (g.__peersPiOwner ?? id), ...e }, { home, pid: process.pid })) as { out: { block?: boolean; reason?: string; context?: string } };
+			return (await handle("pi", { session_id: owner ? id : (g.__peersPiOwner ?? id), session_name: owner ? pi.getSessionName() : undefined, ...e }, { home, pid: process.pid })) as { out: { block?: boolean; reason?: string; context?: string } };
 		} catch (err) {
 			// peers never stops a tool: say it once, then run without it.
 			if (!warned && ctx?.hasUI) ctx.ui.notify(`peers: ${String((err as Error)?.message ?? err).slice(0, 200)}`, "warning");
@@ -55,10 +57,16 @@ export default function peers(pi: ExtensionAPI) {
 		// `peers` in pi's shell: the CLI reads PEERS_SESSION first (bash gets process.env).
 		process.env.PEERS_SESSION = `pi_${id}`;
 		await send(ctx, { hook_event_name: "start", cwd: ctx.cwd });
+		if (ctx.hasUI) row.show(ctx, `pi_${id}`);
+	});
+	// /name: the other sessions show the new one.
+	pi.on("session_info_changed", async (_e, ctx) => {
+		if (owner) await send(ctx, { hook_event_name: "start", cwd: ctx.cwd });
 	});
 
 	// A reload keeps the session; /new, /resume, /fork and quit end it.
 	pi.on("session_shutdown", async (e) => {
+		if (owner) row.hide();
 		if (!owner || e.reason === "reload") return;
 		await send(undefined, { hook_event_name: "end" });
 		g.__peersPiOwner = undefined;
