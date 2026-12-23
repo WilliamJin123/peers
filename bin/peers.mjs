@@ -1258,6 +1258,7 @@ switch (cmd) {
   // A message every session sees once, after its next tool result: a board switch, a new rule. For one session: send.
   case 'notice': {
     const text = argv.slice(1).filter(a => !FLAGS.has(a)).join(' ').trim()
+    if (argv.length === 2 && ['--help', '-h'].includes(argv[1])) die('peers notice lists them; peers notice "text" tells every session once; peers notice rm <id> takes one back', 0)
     const all = readNotices()
     if (!text) {
       console.log(asJson ? JSON.stringify(all) : all.map(n => `${n.id}  ${new Date(n.at).toISOString().slice(0, 16)}  ${n.by}: ${n.text}`).join('\n') || 'no notices')
