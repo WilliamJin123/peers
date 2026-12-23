@@ -1126,10 +1126,11 @@ switch (cmd) {
       kid.stderr.on('data', d => (process.stderr.write(d), (got.stderr += d)))
     }
     const opts = { cwd: root, env: { ...process.env, PEERS_FILES: mine.join('\n') }, stdio: ['inherit', 'pipe', 'pipe'] }
-    // `slotRunner`: each check goes through it. The files in the command change on each run, so the key does not name them.
+    // `slotRunner`: each check goes through it. The files in the command change on each run, so the key names the steps instead.
     const runner = runnerOf(config, t => console.error(`peers check: ${t}`))
     const label = `${basename(root)}: peers check`
-    const ran = runner && await viaRunner(runner, runnerArgs(runner, [cmd], { key: ['peers check', ...extra].join(' '), label }), { opts, tap })
+    const steps = fast ? [...cmd.matchAll(/echo '==> ([a-z]+)/g)].map(m => m[1]) : [] // a lint alone must not teach the size of a typecheck
+    const ran = runner && await viaRunner(runner, runnerArgs(runner, [cmd], { key: ['peers check', ...extra, ...steps].join(' '), label }), { opts, tap })
     const r = ran != null ? { status: ran, ...got }
       : fast ? { status: await inSlot(platform(process.platform), slotsOf(config), cmd, { opts, tap, who: label, say: t => console.log(`peers check: ${t}`) }), ...got }
       : await new Promise(done => {
