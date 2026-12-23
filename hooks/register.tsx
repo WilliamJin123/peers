@@ -829,8 +829,7 @@ export const register: Register = on => {
     await sync($)
     const cmd = e.command
     const cwd = await $.session.cwd()
-    const list: string[] = await k($).commandRoots(cmd, cwd)
-    if (cwdRoot && !list.includes(cwdRoot)) list.push(cwdRoot)
+    const { reach, roots: list } = await k($).scope(cmd, cwd, cwdRoot ? [cwdRoot] : [])
     const snap = await k($).before(list)
     const deny = await k($).guard(cmd, cwd, snap)
     if (deny) return { deny }
@@ -838,7 +837,7 @@ export const register: Register = on => {
     snap.at = await $.clock.now()
     snap.cmd = cmd
     snap.cwd = cwd
-    snap.reach = await k($).reach(cmd, cwd)
+    snap.reach = reach
     await k($).begin(snap)
     let r: any
     try {
