@@ -80,6 +80,7 @@ export const duties = (pi: ExtensionAPI, home: string, id: () => string) => {
 	// starts a turn. A message is told once it is in the transcript: one that Escape threw out of pi's queue goes again.
 	const mail = mailbox(home);
 	const sent = new Map<string, number>();
+	let running = false; // a run of the model: without one, a pi that is not idle is compacting or summarizing
 	const messages = async (ctx: ExtensionContext) => {
 		if (!id() || !existsSync(boxOf(home, id()))) return;
 		const unread = mail.unread(id());
@@ -89,6 +90,9 @@ export const duties = (pi: ExtensionAPI, home: string, id: () => string) => {
 		const told = unread.filter((m) => there.has(m.id)).map((m) => m.id);
 		if (told.length) mail.tell(id(), told);
 		const idle = ctx.isIdle();
+		// /compact or a /tree summary: a send now starts a turn in the middle of it. Read from pi each time, not kept from
+		// its events: a /tree summary that fails or is cancelled has none, and a kept hold would never end.
+		if (!idle && !running) return;
 		// The person pressed Escape: nothing starts a turn before they write again.
 		if (idle && branch.findLast((e) => e.type === "message")?.message?.stopReason === "aborted") return;
 		const due = unread.filter((m) => !there.has(m.id) && (!sent.has(m.id) || (idle && !ctx.hasPendingMessages() && Date.now() - sent.get(m.id)! > 10_000)));
@@ -99,8 +103,14 @@ export const duties = (pi: ExtensionAPI, home: string, id: () => string) => {
 	};
 
 	// Held or thrown-out messages go in with the run's first request, in order.
-	pi.on("agent_settled", async () => sent.clear());
-	pi.on("agent_start", async (_e, ctx) => void messages(ctx).catch(() => {}));
+	pi.on("agent_settled", async () => {
+		running = false;
+		sent.clear();
+	});
+	pi.on("agent_start", async (_e, ctx) => {
+		running = true;
+		void messages(ctx).catch(() => {});
+	});
 
 	// The work queue: idle, quiet, no task held, an empty box, and an item for this session. The CLI takes it under the lock
 	// and checks the quiet time again.
