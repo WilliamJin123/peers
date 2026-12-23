@@ -85,7 +85,7 @@ export default function peers(pi: ExtensionAPI) {
 	});
 	const send = async (ctx: ExtensionContext | undefined, e: Record<string, unknown>) => {
 		try {
-			return (await handle("pi", { session_id: owner ? id : (g.__peersPiOwner ?? id), session_name: owner ? pi.getSessionName() : undefined, ...e }, { home, pid: process.pid, mem })) as { out: { block?: boolean; reason?: string; context?: string } };
+			return (await handle("pi", { session_id: owner ? id : (g.__peersPiOwner ?? id), session_name: owner ? pi.getSessionName() : undefined, ...e }, { home, pid: process.pid, mem })) as { out: { block?: boolean; reason?: string; context?: string }; whole?: unknown[]; since?: number };
 		} catch (err) {
 			// peers never stops a tool: say it once, then run without it.
 			if (!warned && ctx?.hasUI) ctx.ui.notify(`peers: ${String((err as Error)?.message ?? err).slice(0, 200)}`, "warning");
@@ -96,6 +96,8 @@ export default function peers(pi: ExtensionAPI) {
 
 	pi.on("session_start", async (_e, ctx) => {
 		id = ctx.sessionManager.getSessionId();
+		// Any extension may listen: this session's shell commands report the files they change (pi-harness /rewind does).
+		pi.events.emit("file-changes:on", { session: id });
 		owner = !g.__peersPiOwner || g.__peersPiOwner === id;
 		if (!owner) return;
 		g.__peersPiOwner = id;
@@ -143,6 +145,7 @@ export default function peers(pi: ExtensionAPI) {
 	pi.on("tool_result", async (e, ctx) => {
 		if (!TOOLS.has(e.toolName)) return;
 		const r = await send(ctx, { hook_event_name: "post", cwd: ctx.cwd, tool_use_id: e.toolCallId, tool_name: e.toolName, tool_input: e.input, is_error: e.isError });
+		if (r.whole) pi.events.emit("file-changes", { session: id, callId: e.parentToolCallId ?? e.toolCallId, part: e.toolCallId, since: r.since, files: r.whole });
 		if (r.out.context) return { content: [...e.content, { type: "text" as const, text: r.out.context }] };
 	});
 }

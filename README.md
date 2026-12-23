@@ -109,6 +109,7 @@ Tested live on cursor-agent 2026.09.18. Codex is tested with fixtures from its h
 - **Messages.** `peers send` works both ways between pi and Claude Code. A session open before 0.62.0 needs `/reload`; its messages wait till then. Claude Code's `crossSessionInbound` set to `refuse` or `hold` stops delivery to that session.
 - **Work queue.** `peers serve`, pins and `peers next` work as in Claude Code: an idle session gets its next task by itself. A pin takes the `/name`.
 - **Ends.** A pi that crashed leaves the views at the next pass of the view server or the next pi start; a resumed session comes back with its files.
+- **File changes for other extensions.** After a shell command, peers emits `file-changes` on pi's event bus: `{ session, callId, part, since, files }`, each file `{ path, before, after, exec }` with `null` for no such file, or `{ path, missed: true }` when a side is not known (a binary, over 512 KB before, not UTF-8, another session wrote in it meanwhile). `file-changes:on` says at the start that they will come. pi-harness's `/rewind` puts files back with it.
 - **Updates.** `/reload` takes the new code, `lib/*.mjs` too (`pi/fresh.ts`; Node alone keeps an old module). It needs Node 22.15; before that, restart pi.
 - The rules go into pi's prompt as one fixed section, `<peers>`. A section that changed each turn would cost pi-claude-bridge a full uncached import.
 - The text the model wrote before the call, back to the user's message, titles the edit.
