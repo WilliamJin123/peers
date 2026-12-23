@@ -19,6 +19,7 @@ import { slash, winOf } from '../lib/path.mjs'
 import { platform } from '../lib/platform.mjs'
 import { coordSync } from '../lib/coord-sync.mjs'
 import { BUSY, fastCheck, inSlot, queueOf, slotCount, slotHolder, slotsOf } from '../lib/checks.mjs'
+import { becomeRunner, runnerArgs, runnerOf, slotArgs, statusArgs, viaRunner } from '../lib/runner.mjs'
 import { fileURLToPath } from 'node:url'
 import { applyHunks, delta, keys, owner, parseDiff, statusPaths } from '../lib/lines.mjs'
 
@@ -26,7 +27,7 @@ const argv = process.argv.slice(2)
 // peers' own git calls, and the hooks it runs, skip the git shim
 process.env.PEERS_SHIM_OFF = '1'
 const cmd = argv[0]
-const usage = `peers status | diff [--who [file...]] | commit -m "msg" [--whole] [-- paths] | take <file...> | drop <file...> | check [full] | slot [--all] -- <cmd> | ls | ready | held | notes [--json] | notice ["text" | rm <id>] | send [<session> "text" | <session> -] | inbox [--json] | sweep | claim <task> | unclaim [task] | close [task] [-r reason] [--force] | reopen [task] [-r reason] | queue [add <id...> [--lane L] [--pin name] [--top|--after id] | rm <id...>] | serve [lane...] [--off] | next | waiting [--json] [--write] | coord [flush] | log [n] | files | view [--office] [match...] | tui [match...] | recall <words...> [--around uuid]
+const usage = `peers status | diff [--who [file...]] | commit -m "msg" [--whole] [-- paths] | take <file...> | drop <file...> | check [full] | slot [--all] [--fast] [--mem 2G] -- <cmd> | ls | ready | held | notes [--json] | notice ["text" | rm <id>] | send [<session> "text" | <session> -] | inbox [--json] | sweep | claim <task> | unclaim [task] | close [task] [-r reason] [--force] | reopen [task] [-r reason] | queue [add <id...> [--lane L] [--pin name] [--top|--after id] | rm <id...>] | serve [lane...] [--off] | next | waiting [--json] [--write] | coord [flush] | log [n] | files | view [--office] [match...] | tui [match...] | recall <words...> [--around uuid]
 Scope: the files this session edited (ledger kept by the peers mod). In a file a peer also edits, only your hunks
 (--whole takes the file as it is). held: who holds each task (from the ledgers). A session may hold several tasks: claim adds one and makes it current, close moves to the next (it needs the task when more than one is held), unclaim lets one go.
 reopen undoes a close: the task is held again, with the status it came from and the summary it had before (no task: the last one this session closed).
@@ -1058,9 +1059,15 @@ switch (cmd) {
   }
   case 'slot': {
     // A shell line run in a checks slot: one free slot, or `--all` (a full gate) every slot. Exit: the line's.
-    const all = argv.includes('--all')
+    // With `slotRunner` in the config, that program decides when it runs (lib/runner.mjs); not found: the slots here.
+    const asked = config.slotRunner == null ? null : slotArgs(argv.slice(1))
+    const inside = process.env.PEERS_SLOT || process.env.CHECKS_LOCKED
+    const status = argv[1] === '--status'
+    const runner = inside && !status ? null : runnerOf(config, t => console.error(`peers slot: ${t}`))
+    const all = asked?.all ?? argv.includes('--all')
     const at = argv.indexOf('--')
-    if (argv[1] === '--status') {
+    if (status && runner) process.exit((await becomeRunner(runner, statusArgs(runner, asJson), called)) ?? 1)
+    if (status) {
       // the pool on this machine: its size and where that came from, each slot free or held and by what
       const p = platform(process.platform)
       const files = slotsOf(config)
@@ -1079,12 +1086,16 @@ switch (cmd) {
       }
       process.exit(0)
     }
-    const args = at < 0 ? argv.slice(1).filter(a => a !== '--all') : argv.slice(at + 1)
+    const args = asked?.words ?? (at < 0 ? argv.slice(1).filter(a => a !== '--all') : argv.slice(at + 1))
     // one argument is a shell line; more are words, each kept whole
     const line = args.length === 1 ? args[0] : args.map(a => `'${a.replace(/'/g, `'\\''`)}'`).join(' ')
     if (!line) die('peers slot [--all] -- <command>: runs it in a checks slot; peers slot --status [--json]: the pool', 2)
     // already in a slot, or under the old one-lock gate (CHECKS_LOCKED): no second one, so no deadlock
-    if (process.env.PEERS_SLOT || process.env.CHECKS_LOCKED) process.exit(await new Promise(done => spawn('sh', ['-c', line], { stdio: 'inherit', cwd: called }).on('close', c => done(c ?? 1))))
+    if (inside) process.exit(await new Promise(done => spawn('sh', ['-c', line], { stdio: 'inherit', cwd: called }).on('close', c => done(c ?? 1))))
+    if (runner) {
+      const code = await becomeRunner(runner, runnerArgs(runner, args, { ...asked, label: `${basename(called)}: ${args.join(' ').slice(0, 200)}` }), called)
+      if (code !== null) process.exit(code)
+    }
     const opts = { stdio: 'inherit', cwd: called }
     process.exit(await inSlot(platform(process.platform), slotsOf(config), line, { all, opts, who: `${basename(called)}: ${line.slice(0, 70)}`, say: t => console.error(`peers slot: ${t}`) }))
   }
@@ -1115,8 +1126,12 @@ switch (cmd) {
       kid.stderr.on('data', d => (process.stderr.write(d), (got.stderr += d)))
     }
     const opts = { cwd: root, env: { ...process.env, PEERS_FILES: mine.join('\n') }, stdio: ['inherit', 'pipe', 'pipe'] }
-    const r = fast
-      ? { status: await inSlot(platform(process.platform), slotsOf(config), cmd, { opts, tap, who: `${basename(root)}: peers check`, say: t => console.log(`peers check: ${t}`) }), ...got }
+    // `slotRunner`: each check goes through it. The files in the command change on each run, so the key does not name them.
+    const runner = runnerOf(config, t => console.error(`peers check: ${t}`))
+    const label = `${basename(root)}: peers check`
+    const ran = runner && await viaRunner(runner, runnerArgs(runner, [cmd], { key: ['peers check', ...extra].join(' '), label }), { opts, tap })
+    const r = ran != null ? { status: ran, ...got }
+      : fast ? { status: await inSlot(platform(process.platform), slotsOf(config), cmd, { opts, tap, who: label, say: t => console.log(`peers check: ${t}`) }), ...got }
       : await new Promise(done => {
           const kid = spawn(cmd, { ...opts, shell: true })
           tap(kid)

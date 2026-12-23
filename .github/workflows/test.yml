@@ -16,6 +16,7 @@ jobs:
       - run: git config --global user.email t@t && git config --global user.name t
       - run: node lib/core.test.mjs
       - run: node lib/checks.test.mjs
+      - run: node lib/runner.test.mjs
       - run: sh scripts/smoke-check.sh
         if: runner.os != 'Windows'
       - run: node lib/tui.test.mjs

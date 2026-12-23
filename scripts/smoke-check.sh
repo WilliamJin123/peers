@@ -1,6 +1,7 @@
 #!/bin/sh
 # peers check end to end: the real CLI on a throwaway HOME. The gate runs in place with this session's files in
 # PEERS_FILES; a failure only in a peer's file does not fail the check; one in yours, or with no file named, does.
+# PEERS_SLOT_RUNNER='["my-balancer","run"]' runs all of it with that `slotRunner`, and leaves out what only the pool has.
 set -e
 peers="$(cd "$(dirname "$0")/.." && pwd)/bin/peers.mjs"
 T=$(mktemp -d)
@@ -16,7 +17,8 @@ printf 'files: %s\n' "\$(printf '%s' "\$PEERS_FILES" | tr '\n' ' ')"
 [ -s "$T/fail" ] || exit 0
 cat "$T/fail"; exit 1
 G
-echo "{\"check\":\"sh $T/gate.sh\"}" >"$HOME/.claude/peers/config.json"
+runner="${PEERS_SLOT_RUNNER:+,\"slotRunner\":$PEERS_SLOT_RUNNER}"
+echo "{\"check\":\"sh $T/gate.sh\"$runner}" >"$HOME/.claude/peers/config.json"
 cd "$T/r" && git init -q && echo 'const first = the original line of a' >src/a.ts && echo 'const second = the original line of b' >src/b.ts && git add . && git commit -qm init
 fails=0
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got [$2], want [$3]"; fails=$((fails + 1)); fi; }
@@ -39,7 +41,7 @@ set -e
 check 'check: no worktree' "$(ls "$HOME/worktrees" 2>/dev/null | wc -l | tr -d ' ')" '0'
 # Fast check: no gates.sh, no config check, a `gates` script. It runs `typecheck` and the test that imports
 # your file, in a slot (PEERS_SLOT set inside); `full` runs `gates`.
-echo "{\"checkSlots\":[\"$T/s1.lock\",\"$T/s2.lock\"]}" >"$HOME/.claude/peers/config.json"
+echo "{\"checkSlots\":[\"$T/s1.lock\",\"$T/s2.lock\"]$runner}" >"$HOME/.claude/peers/config.json"
 mkdir -p node_modules/.bin test
 printf '#!/bin/sh\necho "vitest $*"\n' >node_modules/.bin/vitest && chmod +x node_modules/.bin/vitest
 printf '#!/bin/sh\necho "pnpm $*"\necho "slot: $PEERS_SLOT"\n[ "$2" = vitest ] && echo "ran: $*" ; exit 0\n' >"$T/pnpm" && chmod +x "$T/pnpm"
@@ -52,11 +54,13 @@ check 'fast check: only the test that imports your file' "$(echo "$out" | grep '
 check 'fast check: it ran in one slot' "$(echo "$out" | grep -m1 '^slot:')" 'slot: 1'
 check 'check full: the gates script' "$(PATH="$T:$PATH" A check full | grep -c '^pnpm -s gates')" '1'
 # --status: the size, where it came from, and who holds a slot while a check runs
-echo "{\"checkLock\":\"$T/p.lock\",\"checkSlots\":3}" >"$HOME/.claude/peers/config.json"
+echo "{\"checkLock\":\"$T/p.lock\",\"checkSlots\":3$runner}" >"$HOME/.claude/peers/config.json"
+if [ -z "$PEERS_SLOT_RUNNER" ]; then
 check 'slot --status: size from config' "$(A slot --status --json | grep -o '"slots":3,"from":"config checkSlots"')" '"slots":3,"from":"config checkSlots"'
 held=$(A slot -- "node $peers slot --status --json")
 check 'slot --status: a running check holds one slot' "$(echo "$held" | grep -o '"held":1')" '"held":1'
 check 'slot --status: the holder is named' "$(echo "$held" | grep -c '"by":"[0-9][0-9]:[0-9][0-9]:[0-9][0-9] [^"]*: node')" '1'
+fi
 mkdir -p sub; check 'slot: runs in the folder it was called from' "$(cd sub && A slot -- 'basename "$PWD"')" 'sub'
 check 'slot: runs outside a git repo' "$(cd "$T" && A slot -- 'echo ran')" 'ran'
 check 'slot: the note goes when the check ends' "$(ls "$T"/p*.who 2>/dev/null | wc -l | tr -d ' ')" '0'
