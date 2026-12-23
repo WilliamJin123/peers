@@ -5,9 +5,9 @@ date: 2026-12-10
 area: Git and checks
 replaces: []
 replaced_by: []
-covers: [lib/checks.mjs, bin/peers.mjs, lib/platform.mjs]
+covers: [lib/checks.mjs, lib/runner.mjs, bin/peers.mjs, lib/platform.mjs]
 verified: acf7bfb
-sources: [WA-1654]
+sources: [WA-1654, WA-1849, WA-1874]
 ---
 ## Problem
 
@@ -33,3 +33,5 @@ With no `scripts/gates.sh`, `peers check` runs the fast check: Biome on the sess
 Memory, not CPU, is the cap: two typechecks of about 3 GB each fit in 16 GB. If two slots swap the machine, set one slot. If CI catches a break the fast check missed (a test two imports away) more than about once a week, add transitive tests under a file-count cap.
 
 2026-12-22 (WA-1849): the pool got a queue. Before, a full gate waited in the kernel's lock queue and single jobs tried once a second, so a loop of full gates took every slot again and again, and a single job waited 18 minutes. Now each waiting job holds a ticket file (`<slot 1>.queue/`), and jobs start in the order they came. The locks still decide who runs, so a job from an older version is safe: it only skips the line. `peers slot --status` lists who waits.
+
+2026-12-22 (WA-1874): equal slots do not fit unequal jobs. A 15 s type check waited up to 9.5 minutes behind renders, and one job used 4.7 GB of a 4 GB slot, as nobody measures. A pool that measures needs OS calls Node does not have, and it serves jobs that are not checks, so it is another program. Config `slotRunner` names it, and `lib/runner.mjs` is the whole contract. The options were to put sizes in this pool (stated by hand, so wrong), to make peers need the program (peers runs on three OSes), or a port with this pool as the default (picked). Not set: nothing changes. Not found: one warning, then this pool, as a check must never fail because the balancer is gone. `peers slot` becomes the program (`process.execve`), so no node process (12 MB) waits beside a job. `peers check` stays beside it, to read whose file failed.
