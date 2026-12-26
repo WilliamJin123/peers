@@ -5,7 +5,7 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir, hostname, userInfo } from 'node:os'
-import { basename, join } from 'node:path'
+import { basename, join, relative, resolve } from 'node:path'
 import { actions } from '../lib/actions.mjs'
 import { CLAIMS, compact, downName, downSelfText, holding, isLive, joinEntry, nameOf, overlay } from '../lib/core.mjs'
 import { boardOf, statusesOf } from '../lib/board.mjs'
@@ -21,7 +21,7 @@ import { coordSync } from '../lib/coord-sync.mjs'
 import { BUSY, fastCheck, inSlot, queueOf, slotCount, slotHolder, slotsOf } from '../lib/checks.mjs'
 import { becomeRunner, runnerArgs, runnerOf, slotArgs, statusArgs, viaRunner } from '../lib/runner.mjs'
 import { fileURLToPath } from 'node:url'
-import { applyHunks, delta, keys, owner, parseDiff, statusPaths } from '../lib/lines.mjs'
+import { applyHunks, change, keys, nearOf, owner, parseDiff, placeHunks, statusPaths } from '../lib/lines.mjs'
 
 const argv = process.argv.slice(2)
 // peers' own git calls, and the hooks it runs, skip the git shim
@@ -148,13 +148,21 @@ const act = actions(NO_REPO.has(cmd) ? join(CLAIMS(homedir()), 'outbox', `${sess
 const FLAGS = new Set(['-v', '--verbose', '--json'])
 const verbose = argv.includes('-v') || argv.includes('--verbose')
 const asJson = argv.includes('--json')
+// A path arg names what is there from the folder the command ran in, as in git; else it is from the root, as peers prints it.
+function fromCalled(p) {
+  const win = winOf(root)
+  if (slash(called, win) === root) return p
+  const rel = slash(relative(root, resolve(called, p)), win)
+  if (!rel || rel === '..' || rel.startsWith('../')) return p
+  return existsSync(join(root, rel)) || [...dirtySet()].some(f => f === rel || f.startsWith(`${rel}/`)) ? rel : p
+}
 // Paths from args; `-` reads more from stdin, one per line: `git diff --name-only | peers take -`.
 function pathsOf(list) {
   const out = []
   for (const a of list) {
     if (FLAGS.has(a)) continue
     if (a === '-') out.push(...readFileSync(0, 'utf8').split('\n').map(s => s.trim()).filter(Boolean))
-    else out.push(a)
+    else out.push(fromCalled(a))
   }
   return out.map(p => slash(p, winOf(p)).replace(/^\.\//, ''))
 }
@@ -540,7 +548,7 @@ const buildTree = (mine, head, env, live, notes, all = false) => {
     }
     const take = [...s.mine, ...s.mixed]
     if (s.theirs.length) notes.push(`${f}: left ${s.theirs.length} hunk(s) of ${s.who.join(', ')} uncommitted`)
-    if (s.none.length) notes.push(`${f}: left ${s.none.length} hunk(s) no session recorded (peers take ${f}, or --whole)`)
+    if (s.none.length) notes.push(`${f}: left ${s.none.length} hunk(s) with no clear owner, at line ${s.none.map(h => h.c).join(', ')}: yours? See peers diff --who ${f}; peers take ${f} or --whole adds them, with the lines of ${s.who.join(', ')}`)
     if (s.mixed.length) notes.push(`${f}: ${s.mixed.length} hunk(s) mix your lines with ${s.who.join(', ')}'s; committed whole`)
     if (!take.length) continue
     const blob = git(['hash-object', '-w', '--stdin'], { input: applyHunks(git(['show', `${head}:${f}`]), take) }).trim()
@@ -677,13 +685,18 @@ function textOf(f) {
   if (st.isSymbolicLink()) return readlinkSync(f)
   return st.isFile() ? readFileSync(f, 'utf8') : ''
 }
-const liveOf = f => ({
-  ...delta(spawnSync('git', ['show', `HEAD:${f}`], { encoding: 'utf8' }).stdout ?? '', textOf(f)),
-  at: Number(spawnSync('git', ['log', '-1', '--format=%ct', 'HEAD', '--', f], { encoding: 'utf8' }).stdout?.trim()) * 1000 || 0,
-})
+const headOf = f => spawnSync('git', ['show', `HEAD:${f}`], { encoding: 'utf8', maxBuffer: 1 << 28 }).stdout ?? ''
+const liveOf = f => {
+  const [head, now] = [headOf(f), textOf(f)]
+  return {
+    ...change(head, now),
+    near: nearOf(head, now),
+    at: Number(spawnSync('git', ['log', '-1', '--format=%ct', 'HEAD', '--', f], { encoding: 'utf8' }).stdout?.trim()) * 1000 || 0,
+  }
+}
 function lineSets(f, peers) {
-  const mine = { added: new Set(l.files[f]?.added ?? []), removed: new Set(l.files[f]?.removed ?? []) }
-  const theirs = { added: new Set(), removed: new Set(), who: [], blind: false }
+  const mine = { added: new Set(l.files[f]?.added ?? []), removed: new Set(l.files[f]?.removed ?? []), near: new Set(l.files[f]?.near ?? []) }
+  const theirs = { added: new Set(), removed: new Set(), near: new Set(), who: [], blind: false }
   let live
   for (const p of peers) {
     const e = p.files[f]
@@ -693,6 +706,7 @@ function lineSets(f, peers) {
     if (!e.added?.length && !e.removed?.length) theirs.blind = true
     for (const k of e.added ?? []) theirs.added.add(k)
     for (const k of e.removed ?? []) theirs.removed.add(k)
+    for (const k of e.near ?? []) theirs.near.add(k)
   }
   // A session with its mod down may have edited any file here: a hunk with no recorded line of ours stays out.
   if (downHere.length) {
@@ -707,14 +721,24 @@ function split(f, live) {
   const { mine, theirs } = lineSets(f, live)
   if (!theirs.who.length) return { whole: true }
   // No line of ours at all: the file is the peers' (a command only brushed it), unless --whole.
-  const none = !mine.added.size && !mine.removed.size
+  const none = !mine.added.size && !mine.removed.size && !mine.near.size
   const d = parseDiff(git(['diff', '-U0', '--no-color', '--no-ext-diff', '--no-renames', 'HEAD', '--', f]))
   const cut = !d.binary && d.hunks.length && !d.hunks.some(h => h.noEol) && d.head.every(x => !/^(new|deleted) file/.test(x))
   if (!cut) return { whole: true, who: theirs.who, uncut: true, none }
   // A peer with no line data: hunks holding our lines are ours, the rest theirs.
   const by = { mine: [], theirs: [], mixed: [], none: [] }
+  placeHunks(d.hunks, headOf(f), textOf(f))
   for (const h of d.hunks) by[owner(h, mine, theirs, theirs.blind)].push(h)
   return { whole: false, who: theirs.who, head: d.head, ...by }
+}
+// The files the merge in progress brings in; none when there is no merge.
+function mergeFiles() {
+  const p = git(['rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD']).trim()
+  const out = new Set()
+  for (const sha of existsSync(p) ? readFileSync(p, 'utf8').split('\n').filter(Boolean) : [])
+    // With no common ancestor the merge can touch each file that differs.
+    for (const f of [`HEAD...${sha}`, `HEAD..${sha}`].map(x => spawnSync('git', ['diff', '--name-only', '--no-renames', '-z', x], { encoding: 'utf8', maxBuffer: 1 << 28 })).find(x => x.status === 0)?.stdout.split('\0').filter(Boolean) ?? []) out.add(f)
+  return out
 }
 // The ticket's commits as they stand at close: by trailer, reachable from HEAD, in each repo this session has a ledger in.
 // A sha kept at commit dies in a squash or a rebase (WA-970, WA-975); the trailer survives them.
@@ -819,7 +843,7 @@ switch (cmd) {
       const added = [...(d ? keys(d.hunks.flatMap(h => h.plus).join('\n')) : keys(textOf(f)))]
       const removed = [...(d ? keys(d.hunks.flatMap(h => h.minus).join('\n')) : [])]
       const e = (l.files[f] ??= { first: now })
-      Object.assign(e, { from: now, last: now, named: true, added, removed })
+      Object.assign(e, { from: now, last: now, took: now, named: true, added, removed, near: liveOf(f).near })
       took.push({ file: f, added: added.length, removed: removed.length })
     }
     if (took.length) {
@@ -831,7 +855,7 @@ switch (cmd) {
       if (verbose) for (const t of took) console.log(`${t.file}: +${t.added} -${t.removed} lines, now yours`)
       const sum = (k) => took.reduce((n, t) => n + t[k], 0)
       if (took.length) console.log(`took ${took.length} file${took.length === 1 ? '' : 's'} (+${sum('added')} -${sum('removed')} lines)`)
-      if (skipped.length) process.stderr.write(`skipped ${skipped.length}, no uncommitted change (paths are from the repo root): ${few(skipped)}\n`)
+      if (skipped.length) process.stderr.write(`skipped ${skipped.length}, no uncommitted change (paths are from this folder or the repo root): ${few(skipped)}\n`)
     }
     if (!took.length) process.exitCode = 1
     break
@@ -965,6 +989,10 @@ switch (cmd) {
       if (left.length) process.stderr.write(`left out, a peer holds them (peers take <file>, or --whole): ${few(left, 5)}\n`)
     }
     if (!mine.length) die(only ? `none of ${only.join(', ')} is an uncommitted file of yours (peers status)` : 'nothing of yours to commit (edited in this same command? the ledger lands after it ends: run peers commit on its own)')
+    // A merge stops with its result uncommitted: a commit of those files on HEAD alone would lose the other parent.
+    const merging = mergeFiles()
+    const merged = mine.filter(f => merging.has(f))
+    if (merged.length) die(`peers commit: a merge is in progress and these files are part of it: ${few(merged, 5)}. Nothing committed: peers makes no merge commit. Finish it with git: git add -- <the files you resolved>, look for a peer's staged files (git diff --cached --name-only), git commit. Your files outside the merge: peers commit -m "..." -- <file>.`)
     // The subject names another task of the bound one's kind (`(WA-1010)` while WA-1012 is bound): the trailer follows the subject.
     // Only `KEY-12` ids: a GitHub `(#12)` in a subject is a PR number.
     const pre = bound?.match(/^([A-Za-z]+-)\d+$/)?.[1]
@@ -975,21 +1003,14 @@ switch (cmd) {
     let body = [msg, '', ...tickets.map(t => `Ticket: ${t}`)].join('\n')
     // --no-verify before `--` only: after it, the word is a path.
     const verify = !argv.slice(0, dash > 0 ? dash : undefined).includes('--no-verify')
-    // commit-msg as `git commit` runs it: on a file it may rewrite; a fail commits nothing.
-    if (verify) {
-      const mf = git(['rev-parse', '--path-format=absolute', '--git-path', `peers-${session}.msg`]).trim()
-      writeFileSync(mf, `${body}\n`)
-      const h = spawnSync('git', ['hook', 'run', '--ignore-missing', 'commit-msg', '--', mf], { stdio: 'inherit' })
-      body = readFileSync(mf, 'utf8').replace(/\n$/, '')
-      rmSync(mf, { force: true })
-      if (h.status !== 0) die(`peers commit: the commit-msg hook failed (exit ${h.status ?? h.signal}); nothing committed. Fix it, or --no-verify to skip it.`)
-    }
     // A private index built from HEAD: a peer's staged files never ride along, and the
     // update-ref below lands only if HEAD did not move under us.
     const index = git(['rev-parse', '--path-format=absolute', '--git-path', `peers-${session}.index`]).trim()
     const env = { ...process.env, GIT_INDEX_FILE: index }
     process.on('exit', () => rmSync(index, { force: true }))
+    let worded = false // commit-msg ran
     let checked = '' // the tree pre-commit last passed: a retry on a moved HEAD runs it again only for a new tree
+    const headNow = () => spawnSync('git', ['rev-parse', '-q', '--verify', 'HEAD'], { encoding: 'utf8' }).stdout?.trim() ?? ''
     let sha
     let notes
     let at
@@ -999,7 +1020,7 @@ switch (cmd) {
       at = Date.now()
       const live = peers()
       // no commit yet: build on the empty tree, and the commit is the root
-      const head = spawnSync('git', ['rev-parse', '-q', '--verify', 'HEAD'], { encoding: 'utf8' }).stdout?.trim() ?? ''
+      const head = headNow()
       const base = head || EMPTY_TREE
       const { files } = buildTree(mine, base, env, live, notes, argv.includes('--whole'))
       let tree = git(['write-tree'], { env }).trim()
@@ -1007,8 +1028,22 @@ switch (cmd) {
       // pre-commit as `git commit` runs it: on the private index (GIT_INDEX_FILE); a hook that stages a fix changes the tree.
       if (verify && tree !== checked) {
         const h = spawnSync('git', ['hook', 'run', '--ignore-missing', 'pre-commit'], { stdio: 'inherit', env })
+        // HEAD moved while it ran: `git diff --cached` showed it the peer's commit too. Build and ask again.
+        if (h.status !== 0 && attempt < 5 && head !== headNow()) continue
         if (h.status !== 0) die(`peers commit: the pre-commit hook failed (exit ${h.status ?? h.signal}); nothing committed. Fix it, or --no-verify to skip it.`)
         tree = checked = git(['write-tree'], { env }).trim()
+      }
+      // commit-msg as `git commit` runs it: after pre-commit, on the same index and a file it may rewrite; a fail commits nothing.
+      if (verify && !worded) {
+        const mf = git(['rev-parse', '--path-format=absolute', '--git-path', `peers-${session}.msg`]).trim()
+        writeFileSync(mf, `${body}\n`)
+        const h = spawnSync('git', ['hook', 'run', '--ignore-missing', 'commit-msg', '--', mf], { stdio: 'inherit', env })
+        const text = readFileSync(mf, 'utf8').replace(/\n$/, '')
+        rmSync(mf, { force: true })
+        if (h.status !== 0 && attempt < 5 && head !== headNow()) continue
+        if (h.status !== 0) die(`peers commit: the commit-msg hook failed (exit ${h.status ?? h.signal}); nothing committed. Fix it, or --no-verify to skip it.`)
+        body = text
+        worded = true
       }
       const commit = git(['commit-tree', tree, ...(head ? ['-p', head] : []), '-F', '-'], { input: body }).trim()
       try {
@@ -1034,6 +1069,10 @@ switch (cmd) {
       const minus = d ? keys(d.hunks.flatMap(h => h.minus).join('\n')) : new Set()
       e.added = (e.added ?? []).filter(k => plus.has(k))
       e.removed = (e.removed ?? []).filter(k => minus.has(k))
+      if (e.near) {
+        const near = new Set(liveOf(f).near)
+        e.near = e.near.filter(k => near.has(k))
+      }
     }
     // An edit's line keys find its hunk's title while the hunk is uncommitted. Once committed they only fill
     // the ledger (whole lines, rewritten on each edit): keep the time and title, drop the keys.
