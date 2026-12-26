@@ -36,6 +36,8 @@ jobs:
       - run: node lib/view.test.mjs
       - run: node lib/platform.test.mjs
       - run: node lib/live.test.mjs
+      - run: node lib/guard.test.mjs
+      - run: node lib/git-guard.test.mjs
       # The supervisor for real on Windows: write the shims as the mod does, install, check, remove.
       - if: runner.os == 'Windows'
         shell: bash

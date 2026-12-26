@@ -23,8 +23,8 @@ Each guard acts only when a live peer has uncommitted edits in the files the act
 
 | Action | Denied when it reaches a peer's uncommitted file |
 |---|---|
-| Staging | `git add -A`, `.`, `-u` or a folder; `git commit -a` |
-| Discards | `git stash`, `reset --hard`, `checkout`/`restore` of `.` or a peer's path, `clean -f`, `git rm` |
+| Staging | `git add -A`, `.`, `-u` or a folder; `git commit -a`, `git commit <path>` with a peer's lines in it |
+| Discards | `git stash`, `reset --hard`, a `reset` past another session's commit (with the git shim on), `checkout`/`restore` of `.` or a peer's path, `clean -f`, `git rm` |
 | Branch switch | `git switch`, `git checkout <branch>`: it changes every session's files. `switch -c` and `checkout -b` pass |
 | Formatters that write | `biome --write`, `prettier --write`, `eslint --fix`, `ruff format`, `cargo fmt` and others on `.`, a folder or no path; `pnpm lint:fix`, `format`, `fmt`. Run them on your files: `biome check --write $(peers files)` |
 | Write | a whole-file Write that drops a peer's uncommitted lines. Use Edit |
