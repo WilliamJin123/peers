@@ -13,7 +13,7 @@ export const MAIL_TYPE = "peers-message";
 const NOTES_MS = 30_000;
 const QUEUE_MS = 15_000;
 const COORD_MS = 60_000; // the store's lease is at least 3 of these
-const NOTICE_MS = 7 * 864e5;
+const NOTICE_MS = 2 * 864e5;
 const ASKS = /^ask|question/i; // a question tool: the turn waits on the person
 
 const json = (path: string): any => {

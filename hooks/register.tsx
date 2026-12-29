@@ -249,9 +249,9 @@ const closeNotes = async ($: any): Promise<string[]> => {
   const held = [claim?.ticket, ...(claim?.also ?? []).map((a: any) => a.ticket)].filter(Boolean)
   const key = `closeTold:${session}`
   const told: string[] = ((await $.store.get(key)) as string[] | undefined) ?? []
-  // broadcast notices (`peers notice`), 7 days
+  // broadcast notices (`peers notice`), 2 days
   const notices = ((await readJ($, `${dir}/notices.json`)) ?? []) as { id: string; at: number }[]
-  let fresh = notices.some(n => n.at > now - 7 * 864e5 && !told.includes(`notice:${n.id}`))
+  let fresh = notices.some(n => n.at > now - 2 * 864e5 && !told.includes(`notice:${n.id}`))
   if (!held.length && !fresh) return []
   for (const t of held)
     for (const x of (await readJ($, `${dir}/closing/${encodeURIComponent(t)}.json`)) ?? [])

@@ -20,7 +20,7 @@ A task's last holder did not know its co-holder had closed (WA-1358). A board sw
 
 ## Choice
 
-One note per item, appended to a tool result as context. Told keys live in the mod's store, so a reload does not repeat them. A notice lasts 7 days.
+One note per item, appended to a tool result as context. Told keys live in the mod's store, so a reload does not repeat them. A notice lasts 2 days (7 until 2026-12-29: old ones cost every new session tokens).
 
 ## When to switch
 

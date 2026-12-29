@@ -321,7 +321,7 @@ const nextClaim = me => {
 }
 // A close while others hold the task: the session's part is done, the last holder out closes it.
 // `closing/<ticket>.json` = [{ session, name, reason, at }], written under the lock.
-const NOTICE_DAYS = 7
+const NOTICE_DAYS = 2
 const noticesPath = join(claimDir, 'notices.json')
 const readNotices = () => {
   try {
@@ -1261,7 +1261,7 @@ switch (cmd) {
           text: `peers: ${x.name ?? x.session.slice(0, 8)} closed its part of ${t} (${x.reason}). ${rest.length ? `${rest.join(', ')} and you still hold it; it goes Done when the last holder closes.` : `You are the last holder: \`peers close ${t}\` when your part is done, and it goes Done.`}`,
         })
       }
-    // broadcast notices (`peers notice`): every session, once each, for 7 days
+    // broadcast notices (`peers notice`): every session, once each, for NOTICE_DAYS
     for (const n of readNotices()) if (n.at > Date.now() - NOTICE_DAYS * 864e5) out.push({ key: `notice:${n.id}`, text: `peers notice from ${n.by}: ${n.text}` })
     console.log(asJson ? JSON.stringify(out) : out.map(x => x.text).join('\n') || 'no notes')
     break
