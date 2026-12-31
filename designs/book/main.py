@@ -8,8 +8,8 @@ from board import arrow, choices, done, mark, promises, shape, text, top
 
 here = 'Architecture/Peers/Main diagram'
 T = top(here, 'peers: many agents edit one git checkout at the same time', 'No worktrees and no merges. For one developer who runs several agents. Each part shows only what it promises.',
- ('It must', '1. know which session wrote which lines\n2. commit only my lines of a shared file\n3. stop a command that reaches a peer\'s work\n4. give tasks out, one holder for each\n5. show every edit live, and carry messages'),
- ('It must hold', '- a commit lands only on the HEAD it was built on\n- a hunk with no line of mine is never mine\n- a peer\'s staged files never ride along\n- a damaged ledger is never replaced\n- a task goes back only when nobody holds it'),
+ ('It must', '1. know which session wrote which lines\n2. commit my hunks of a shared file\n3. stop a command that reaches a peer\'s work\n4. give a queued task to one session\n5. show every edit live, and carry messages'),
+ ('It must hold', '- a commit lands only on the HEAD it was built on\n- a hunk with only a peer\'s lines stays out\n- a peer\'s staged files never ride along\n- a damaged ledger is never replaced\n- a task a live session holds is not requeued'),
  ('Entities', 'Session   a running agent chat\nLedger    what one session edited in one repo\nLine key  the text of a line: it names the owner\nAct       a shell command that runs now\nClaim     the tasks a session holds\nMessage   from one session to another'),
  ('Load', '17 sessions in the last week, 6 live now,\nover 23 repos\n3,673 commits by sessions since Oct 25\nmost ledgers are 4 KB, the largest 4 MB\nan edit costs about 10 ms')) + 60
 
@@ -20,12 +20,12 @@ shape('cc', 'agent', 90, W + 40, 'Claude Code'); shape('pi', 'agent', 90, W + 21
 shape('hook', 'webhook', 370, W + 200, 'hooks'); arrow('cc', 'hook'); arrow('pi', 'hook'); arrow('cx', 'hook')
 text(330, W + 20, 'Before and after each\ntool call. In the agent\'s\nown process, or a new\none for each event.', 18)
 end = promises('work', 640, W, 'What a session does', 'No service in the middle: files, and git.', [
- ('edit', 'an edit', 'the tool names the file and the text', 'those lines are in my ledger'),
- ('may', 'a command', 'it reaches no file a peer still holds', 'it runs. Else: denied, and by whom'),
+ ('edit', 'an edit', 'a full write drops no line of a peer', 'those lines are in my ledger'),
+ ('may', 'a command', 'no git or format act on a peer\'s file', 'it runs. Else: denied, and by whom'),
  ('aft', 'after it', 'some files changed', 'each file has one owner, or none'),
- ('com', 'a commit', 'HEAD is the one I built on', 'my lines only. Else build it again'),
+ ('com', 'a commit', 'HEAD is the one I built on', 'my hunks. Else build it again'),
  ('claim', 'a claim', 'I have the board lock', 'I hold it, and the board says so'),
- ('chk', 'a check', 'a slot is free, first come first', 'the gate ran on my files only')], w=1080, a=230, b=660)
+ ('chk', 'a check', 'a small one waits for a free slot', 'the gate got the list of my files')], w=1080, a=230, b=660)
 arrow('hook', 'work'); mark('C', 616, W + 120)
 shape('led', 'files', 1920, W + 30, 'ledgers', width=150); arrow('edit', 'led'); text(1880, W + 185, 'One file for each session\nand repo. Anyone reads it,\none session writes it.', 18); mark('B', 2070, W + 10)
 shape('git', 'repo', 2300, W + 230, 'the checkout'); arrow('com', 'git'); mark('A', 2400, W + 200)
@@ -39,7 +39,7 @@ M = T + 720
 text(50, M, 'What a person sees', 26); text(1530, M, 'One session tells another', 26)
 shape('watch', 'event', 90, M + 110, 'a file changed'); shape('view', 'server', 420, M + 100, 'view server'); shape('sig', 'socket', 740, M + 100, 'state hash'); shape('ui', 'window', 1080, M + 90, 'the views', width=210, height=120)
 arrow('watch', 'view'); arrow('view', 'sig'); arrow('sig', 'ui', 'then it reads'); mark('D', 500, M + 70)
-text(50, M + 270, 'Or 60 s passed.', 18); text(340, M + 270, 'One for this Mac, so git\nruns once for all views.', 18); text(680, M + 270, 'Pushed over one open\nconnection. Small.', 18); text(1040, M + 270, 'The band in each chat, a\nlist page, a terminal, a\n3D office.', 18)
+text(50, M + 270, 'Or 60 s passed.', 18); text(340, M + 270, 'One for this Mac. Only the\nband in Claude Code still\nruns git itself.', 18); text(680, M + 270, 'Pushed over one open\nconnection. The page gets\nthe whole state.', 18); text(1040, M + 270, 'The band in each chat, a\nlist page, a terminal, a\n3D office.', 18)
 shape('sa', 'agent', 1560, M + 100, 'session A'); shape('mb', 'message', 1870, M + 110, 'B\'s box'); shape('sb', 'agent', 2230, M + 100, 'session B'); arrow('sa', 'mb', 'send'); arrow('mb', 'sb', '2 s')
 text(1530, M + 270, 'At most 20 in 10 min\nto one session.', 18); text(1830, M + 270, 'A folder: new/, then told/.\nIt waits there until B reads.', 18); text(2200, M + 270, 'After its next tool call.\nAn idle one is woken.', 18)
 
@@ -49,5 +49,5 @@ choices(y + 70, [
  ('How do many agents work in one repo?', 'one shared checkout. Each session notes its own lines', 'no merge, no install for each, and they see each other\'s work', 'every write needs an owner. A wrong guess puts a line in the wrong commit', 'a worktree for each session: a merge and an install each time', 'wrong owners cost more time than merges would (my view)'),
  ('Where is "who wrote what"?', 'one JSON file for each session and repo', 'no service, and no lock between sessions', 'the whole file is written at each edit', ['an event log: each reader must fold it', 'a broker: one more thing that must run'], 'owners go wrong again'),
  ('Warn, or block?', 'block, and only when the command reaches a peer\'s unfinished file', 'no work is lost to a warning nobody reads', 'a parser mistake stops a harmless command', 'warn: git add -A still takes the peer\'s files', 'the parser cannot read it: a small git in front of git checks it as it runs'),
- ('How do the views stay live?', 'one local server. It pushes a hash, and the view reads the rest', 'git runs once, not once for each view', 'when it is down the page is gone, and the band is slower', ['each chat runs git: load went to 500 to 900', 'a store fed by events: a second truth'])])
+ ('How do the views stay live?', 'one local server. It pushes a hash, and the view reads the rest', 'git runs once for the page, the terminal, the office and pi', 'when it is down those are gone. The band in Claude Code runs its own git', ['each chat runs git: load went to 500 to 900', 'a store fed by events: a second truth'])])
 done()

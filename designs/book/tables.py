@@ -58,10 +58,10 @@ head(Y, 'Settings', 'In ~/.claude/peers/config.json. The right side is fixed in 
 a = table(0, Y + 100, [330, 260, 620], [
  ('board', 'backlog', 'or github, jira, a file of your own'),
  ('queueQuietSec', '60', 'A session is idle this long before it gets work'),
- ('remoteTtlDays', '7', 'A silent machine loses its tasks after this'),
+ ('remoteTtlDays', '7', 'A task this long with no change leaves its machine'),
  ('check', 'none', 'What peers check runs'),
  ('slotRunner', 'none, membalance', 'Another program decides when checks run'),
- ('coord, coordMode', 'off, shadow', 'A shared store, for several machines'),
+ ('coord, coordMode', 'off', 'A shared store, for several machines'),
  ('statuses, lint', 'To Do, Done ...', 'The names of the columns, and rules for them')], ('name', 'default, here', 'what it does'))
 table(1340, Y + 100, [430, 200, 640], [
  ('a session counts as live', '12 h', 'After its last write'),
@@ -76,21 +76,21 @@ Y = a + 60
 head(Y, 'When something fails')
 a = table(0, Y + 70, [430, 780], [
  ('Our hook throws', 'The command runs, with no guard'),
- ('The plugin is unloaded', 'After 2 min its files count as unowned'),
- ('A ledger is half written', '5 reads, 15 ms apart, then the last good one'),
+ ('The plugin is unloaded', 'New edits have no owner. What it held, it holds'),
+ ('A ledger is half written', '5 reads, then the last good one. A commit sees none'),
  ('A peer commits first', 'Build again on the new HEAD, 5 times'),
  ('The pre-commit hook says no', 'Nothing is committed')], ('what', 'then'))
 table(1340, Y + 70, [430, 840], [
  ('The board is down: claim', 'My old claim comes back, and it fails'),
  ('The board is down: close', 'I still hold the task'),
  ('The board is down: a note', 'The commit stands, the note waits'),
- ('The view server dies', 'The band reads the files itself, every 2 s'),
- ('A session dies with a task', '2 h, then the head of the queue')], ('what', 'then'))
+ ('The view server dies', 'The page and the band of pi are gone. Claude Code: every 2 s'),
+ ('A session dies with a task', 'After 2 h the next ready or sweep frees it')], ('what', 'then'))
 
 Y = a + 60
 head(Y, 'More choices')
 a = choices(Y + 70, [
- ('Where is "who holds this task"?', 'one claim file for each session, under one lock', 'it works with no board, and one program writes it', 'one machine only. The lock is held in a board call', ['in the ledgers: two writers lost updates', 'a log of claims: more parts, same result'], 'two machines take from one queue: the shared store'),
+ ('Where is "who holds this task"?', 'one claim file for each session, under one lock', 'it works with no board. Only a /resume writes past the lock', 'one machine only. The lock is held in a board call', ['in the ledgers: two writers lost updates', 'a log of claims: more parts, same result'], 'two machines take from one queue: the shared store'),
  ('How do several machines share a board?', 'each writes only its own holder marks', 'nothing new to run. A lost write heals at the next sweep', 'slow to agree. A dead machine keeps a task for 7 days', ['a push to git for each claim', 'leases on the board: constant writes', 'a hosted store: one more service'], 'two machines take the same task more than once a month (my view)'),
  ('How do I test only my work, in a shared folder?', 'run the gate in place, with the list of my files', 'no second checkout', 'a break that needs the work of both shows only in CI', ['a worktree beside it: 3.2 GB, and installs', 'only CI: no check here'], 'CI finds such a break every week (my view)'),
  ('Many checks on one Mac?', 'a few slots and a line. A small check by default', 'the memory has a limit, and first come is first served', 'one slot for a small job and for a big one', ['one lock: one session blocks all', 'type checkers that stay up: 2 GB for each repo'], 'CI finds more than one missed break a week')])
@@ -102,15 +102,16 @@ a = table(0, Y + 100, [620, 1300], [
  ('Two waiters break one stale lock', 'The second can remove the new lock of the first. Rename it away first, then look whose it was'),
  ('Five note tries, no wait between', 'Five commands in one outage use them up, and the note never reaches the board'),
  ('A message to a busy Claude Code session', 'It is marked as told before the model has it. A crash there loses it'),
- ('Each shell command reads all ledgers', 'And runs git status twice. The cost grows with sessions times commands')], ('what', 'why it matters'))
+ ('Each command that writes runs git', 'git status before and after, and it reads the ledgers. The cost grows with sessions times commands'),
+ ('The band in Claude Code runs its own git', 'One edit makes every open session run git status. The view server has the answer already')], ('what', 'why it matters'))
 
 answers(a + 60,
  ('Whose line is it', [
   ('Two commits in one second', 'Both build on the HEAD they read. Git lets one swap through. The other fails, builds again on the new HEAD and tries again, 5 times. With a slow hook and many sessions the tries run out: that commit fails, and nothing is lost.'),
-  ('Fifty sessions', 'Shell commands. Each one runs git status before and after, and reads every ledger of the repo. Then the one lock, which is held in board calls. The views cost the least: one server runs git for all.'),
+  ('Fifty sessions', 'Git. Each shell command that may write runs git status before and after, and the band of every Claude Code session runs it after each edit. Then the one lock, which is held in board calls.'),
   ('Text, not numbers', 'A peer who adds a line above moves every number below. The text stays. The price: short and repeated lines need a near mark.')]),
  ('Guard, claims, queue', [
-  ('The board is down for an hour', 'Edits, the guard and commits work. A claim fails, a close keeps the task. Notes wait in the outbox, but have only 5 tries.'),
-  ('One task, done twice', 'Not on one machine. The take is under one lock, and a task that anyone holds leaves the queue. The prompt has an id, so a reload does not enter it twice. Two machines with no shared store can: only the marks on the board show it.'),
+  ('The board is down for an hour', 'Edits, the guard and commits work, and the queue still gives tasks out. A claim by hand fails, a close keeps the task. Notes wait in the outbox, but have only 5 tries.'),
+  ('One task, done twice', 'Not by the queue. The take is under one lock, and a task that a live session holds is not queued again. By hand, yes: peers claim lets two sessions hold one task, and says so. Two machines with no shared store can too.'),
   ('Two waiters, one stale lock', 'Both see it is stale. The first removes it and takes a new one. The second then removes that new one, and both are in.')]))
 done()

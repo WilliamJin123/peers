@@ -16,7 +16,7 @@ A = Y + 150
 entity('L', 0, A, 'Ledger', 'key: repo + session', 'agent, started, updated', 'files: path -> File entry', 'commits: mine', width=340)
 entity('F', 0, A + 200, 'File entry', 'last: when I edited it', 'added: line keys', 'removed: line keys', 'near: marks', width=340); arrow('L', 'F')
 r1, b1 = box('ed', 460, A - 20, 'an edit tool runs', 'before, after = the two texts\nadded   += keys(after) - keys(before)\nremoved += keys(before) - keys(after)\nwrite my ledger', width=500); dot(1, r1 - 30, A - 44); arrow('ed', 'F')
-text(460, b1 + 30, 'A key is the line, trimmed: 4 letters or more. A } has\nnone, and some lines repeat. Those get a near mark: a\nhash of the line and the first keyed line above or below.', 18)
+text(460, b1 + 30, 'A key is the line with its indent: 4 signs or more. A }\nhas none, and some lines repeat. Those get a near mark: a\nhash of the line and the first keyed line above or below.', 18)
 text(1080, A - 20, 'A peer still holds a file when', 24)
 text(1080, A + 26, '1. it edited the file, and did not commit it since\n2. one of its lines is still not in HEAD\n3. I do not claim that same line', 20)
 text(1080, A + 126, 'No field says "held". Each reader works it out from\nthe ledger and HEAD. So a commit by any way, or an\nundo, lets go of the file, and nothing goes stale.', 18)
@@ -25,7 +25,7 @@ table(1720, A + 26, [360, 140, 340], [
  ('+ const limit = 20', 'A', 'only A has the key'),
  ('+ if (n > limit) {', 'B', 'only B has the key'),
  ('+ }', 'B', 'near mark: under B\'s line'),
- ('- return n', 'both', 'a mixed hunk'),
+ ('- return n', 'both', 'counts for neither'),
  ('+ log(n)', 'nobody', 'a person typed it')], ('line', 'owner', 'why'))
 
 # 2. shell
@@ -34,12 +34,12 @@ head(Y, '2. A shell command: which files did it write?', 'An edit tool names its
 B = Y + 150
 r2, b2 = box('bf', 0, B, 'before', 'snap = git status: the time and\n  text of each dirty file\nwrite my act: this command runs,\n  from now, in these places,\n  naming these files', width=430)
 r3, b3 = box('rn', 530, B + 40, 'the command runs', 'minutes, maybe', width=250)
-r4, b4 = box('af', 880, B, 'after', 'for f in files with a new time:\n  if mine(f):\n    lines = old text against new\n    lines -= lines of peers who\n             wrote in this time\n    into my ledger', width=430); arrow('bf', 'rn'); arrow('rn', 'af'); mark('A', r4 - 30, B - 24); dot(2, r2 - 30, B - 24)
+r4, b4 = box('af', 880, B, 'after', 'for f in files with a new time:\n  if mine(f):\n    lines = old text against new\n    not named by me? lines -= what\n      peers wrote in this time\n    into my ledger', width=430); arrow('bf', 'rn'); arrow('rn', 'af'); mark('A', r4 - 30, B - 24); dot(2, r2 - 30, B - 24)
 text(0, max(b2, b4) + 40, 'mine(f): the first line that fits decides', 24)
 C = max(b2, b4) + 90
 end = table(0, C, [760, 560], [
  ('its time is from before my command (2 s of slack)', 'no: git moved it, not a write'),
- ('a peer\'s ledger says: I wrote it at that time', 'no, unless my command names the file'),
+ ('a peer\'s ledger says: I wrote it at that time', 'no. If I name it too: the shorter act wins'),
  ('my command names the file, or it is my tool\'s own file', 'yes, whatever else runs'),
  ('a peer\'s command runs too, and names the file', 'no'),
  ('a peer\'s command runs too, in a deeper folder', 'no: the deeper place wins'),
@@ -48,9 +48,9 @@ end = table(0, C, [760, 560], [
 yc = choice('A', 1430, B, 'How does a shell write get an owner?', 'a snapshot before and after, then name, place and time', 'no root rights, and the same on every system', 'a guess. A script that names nothing can be given to the wrong session', ['trace the writes of each process: root on a Mac', 'one command at a time in a repo: no parallel work'], 'peers take is needed several times a week (my view)', width=720)
 text(1430, yc + 40, 'It dies in the middle', 24)
 yt = table(1430, yc + 86, [330, 620], [
- ('after its act is written', 'peers leave it unnamed files for 15 min'),
- ('the plugin is gone, 2 min', 'its files belong to nobody until named'),
- ('while the ledger is written', 'my record is skipped. Peers use the last good one')], ('when', 'then'))
+ ('after its act is written', '15 min: files it names, or deeper ones, are its'),
+ ('the plugin is gone, 2 min', 'new edits have no owner. What it held, it holds'),
+ ('while the ledger is written', 'peers use the last good one. A commit sees none')], ('when', 'then'))
 text(1430, yt + 20, 'A wrong guess is fixed by hand: peers take <file>, or\npeers drop <file>.', 18)
 
 # 3. commit
@@ -63,10 +63,10 @@ for i, (k, t, d) in enumerate(S):
     if i: arrow(S[i - 1][0], k)
 dot(3, 740, D - 24); dot(4, 1590, D - 24); mark('B', 315, D - 24)
 arrow('s4', 's1', 'HEAD moved: build again, 5 times at most', via=[(1447, D + 260), (172, D + 260)])
-yb = choice('B', 2210, D - 20, 'How does one session commit its part?', 'keys for each line, an own index, and a swap of HEAD', 'staged and unfinished work of peers stays out, with no lock', 'a mixed hunk goes in whole. A moved line can lose its owner', 'git apply with some hunks left out: later lines landed in the wrong place', 'two sessions often edit lines next to each other (my view)')
+yb = choice('B', 2210, D - 20, 'How does one session commit its part?', 'keys for each line, an own index, and a swap of HEAD', 'staged and unfinished work of peers stays out, with no lock', 'a mixed hunk, a new file and a binary go in whole. A moved line can lose its owner', 'git apply with some hunks left out: later lines landed in the wrong place', 'two sessions often edit lines next to each other (my view)')
 G = D + 330
 text(0, G, 'Which files go in', 24)
-text(0, G + 46, '1. it is dirty and in my ledger\n2. I still hold it\n3. my last edit is under 24 h old, or I name it\n4. a named file that a live peer holds stays out\n5. a file no peer holds goes in whole, also the\n   lines a person typed\n6. no merge is open on it', 20)
+text(0, G + 46, '1. it is dirty, and in my ledger or named\n2. I still hold it\n3. my last edit is under 24 h old, or I name it\n4. a named file that only a live peer holds stays out\n5. a file no peer holds goes in whole, also the\n   lines a person typed\n6. one file in an open merge stops it all', 20)
 text(760, G, 'It dies ...', 24)
 table(760, G + 46, [390, 900], [
  ('before the swap', 'nothing happened. Loose objects stay in git'),
