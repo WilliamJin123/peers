@@ -11,7 +11,7 @@ T = top(here, 'peers: many agents edit one git checkout at the same time', 'No w
  ('It must', '1. know which session wrote which lines\n2. commit my hunks of a shared file\n3. stop a command that reaches a peer\'s work\n4. give a queued task to one session\n5. show every edit live, and carry messages'),
  ('It must hold', '- a commit lands only on the HEAD it was built on\n- a hunk with only a peer\'s lines stays out\n- a peer\'s staged files never ride along\n- a damaged ledger is never replaced\n- a task a live session holds is not requeued'),
  ('Entities', 'Session   a running agent chat\nLedger    what one session edited in one repo\nLine key  the text of a line: it names the owner\nAct       a shell command that runs now\nClaim     the tasks a session holds\nMessage   from one session to another'),
- ('Load', '17 sessions in the last week, 6 live now,\nover 23 repos\n3,673 commits by sessions since Oct 25\nmost ledgers are 4 KB, the largest 4 MB\nan edit costs about 10 ms')) + 60
+ ('Load', '17 sessions in the last week, 23 repos\nin one repo, in one hour: 7 at most\ntwo or more in one: 26 of the last 30 days\n3,673 commits by sessions since Oct 25\nmost ledgers are 4 KB, the largest 4 MB\nan edit costs about 10 ms')) + 60
 
 shape('mac', 'zone', 0, T, 'This Mac', width=2560, height=1130)
 shape('out', 'zone', 2700, T, 'Outside', width=440, height=1130)
@@ -21,7 +21,7 @@ shape('hook', 'webhook', 370, W + 200, 'hooks'); arrow('cc', 'hook'); arrow('pi'
 text(330, W + 20, 'Before and after each\ntool call. In the agent\'s\nown process, or a new\none for each event.', 18)
 end = promises('work', 640, W, 'What a session does', 'No service in the middle: files, and git.', [
  ('edit', 'an edit', 'a full write drops no line of a peer', 'those lines are in my ledger'),
- ('may', 'a command', 'no git or format act on a peer\'s file', 'it runs. Else: denied, and by whom'),
+ ('may', 'a command', 'no add, stash or format of a peer\'s file', 'it runs. Else: denied, and by whom'),
  ('aft', 'after it', 'some files changed', 'each file has one owner, or none'),
  ('com', 'a commit', 'HEAD is the one I built on', 'my hunks. Else build it again'),
  ('claim', 'a claim', 'I have the board lock', 'I hold it, and the board says so'),
@@ -46,8 +46,8 @@ text(1530, M + 270, 'At most 20 in 10 min\nto one session.', 18); text(1830, M +
 y = T + 1190
 text(0, y, 'Choices', 32)
 choices(y + 70, [
- ('How do many agents work in one repo?', 'one shared checkout. Each session notes its own lines', 'no merge, no install for each, and they see each other\'s work', 'every write needs an owner. A wrong guess puts a line in the wrong commit', 'a worktree for each session: a merge and an install each time', 'wrong owners cost more time than merges would (my view)'),
- ('Where is "who wrote what"?', 'one JSON file for each session and repo', 'no service, and no lock between sessions', 'the whole file is written at each edit', ['an event log: each reader must fold it', 'a broker: one more thing that must run'], 'two writers of one ledger lose edits: then an event log (my view)'),
- ('Warn, or block?', 'block, and only when the command reaches a peer\'s unfinished file', 'no work is lost to a warning nobody reads', 'a parser mistake stops a harmless command', 'warn: git add -A still takes the peer\'s files', 'it stops harmless commands more often than it saves work (my view)'),
+ ('How do many agents work in one repo?', 'one shared checkout. Each session notes its own lines', 'no merge, no install for each, and they see each other\'s work', 'every write needs an owner. A wrong guess puts a line in the wrong commit', 'a worktree for each session: its own install, 3.2 GB, and a merge at the end. A clash shows late', 'peers take fixes more than 5 wrong owners a week. Counted since Dec 31 (my view)'),
+ ('Where is "who wrote what"?', 'one JSON file for each session and repo', 'no service, and no lock between sessions', 'the whole file is written at each edit', ['an event log: each reader must fold it', 'a broker: one more thing that must run'], 'an edit is lost between the plugin and the peers command: first a lock for each ledger, then an event log (my view)'),
+ ('Warn, or block?', 'block, and only when the command reaches a peer\'s unfinished file', 'no work is lost to a warning nobody reads', 'a parser mistake stops a harmless command. And sed -i or rm on a peer\'s file still runs', 'warn: git add -A still takes the peer\'s files', 'it stops harmless commands more often than it saves work (my view)'),
  ('How do the views stay live?', 'one local server. It pushes a hash, and the view reads the rest', 'git runs once for the page, the terminal, the office and pi', 'when it is down those are gone. The band in Claude Code runs its own git', ['each chat runs git: the load average went to 500 to 900', 'a store fed by events: a second truth'])])
 done()

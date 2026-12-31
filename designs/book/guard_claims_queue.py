@@ -20,7 +20,7 @@ r3, b3 = box('den', 970, A + 170, 'yes: nothing runs', 'the model reads which fi
 text(1430, A - 20, 'A second look, as git runs', 24)
 shape('sh', 'terminal', 1440, A + 50, 'a git of ours'); shape('rg', 'repo', 1800, A + 40, 'the real git'); arrow('sh', 'rg', 'allowed')
 text(1430, A + 200, 'A script can hide git from the parser. So a\nsmall git comes first on PATH: it sees the real\nwords and the real folder. 7 ms a call, 240 ms\nwhen it must check.', 18)
-text(1430, A + 305, 'Not covered: merge, rebase, pull and stash pop,\nand sed -i or rm on a file of a peer: that one\nruns, then warns (not for rm of a new file).', 18)
+text(1430, A + 305, 'Not covered: sed -i or rm on a file of a peer. It\nruns, then warns (not for rm of a new file).\nmerge, rebase, pull: git itself does not write\nover an open file. An autostash would: stopped.', 18)
 ya = choice('A', 2010, A - 20, 'Our check itself breaks. Then what?', 'the command runs', 'a bug in peers never stops all agents', 'for that time nothing guards the files of a peer', 'deny when unsure: one bad release and nobody can work (my view)', mine=True)
 
 # 2. queue
@@ -39,13 +39,13 @@ end = table(0, Q + 46, [520, 840], [
  ('after the claim, before the queue is written', 'the task is in both. Next time anyone looks, a held task leaves the queue'),
  ('after the take, before the prompt', 'told is false: the next look enters it'),
  ('after the prompt, before told', 'the id is in the chat, so it is only marked'),
- ('with the task in hand', 'after 2 h, the next peers ready or sweep puts it at the head of the queue')], ('when', 'then'))
+ ('with the task in hand', 'after 2 h, the next peers ready or sweep puts it first in the queue.\nIts prompt then says who had it, and the commits so far')], ('when', 'then'))
 
 # 3. lock and outbox
 Y = max(end, yb) + 60
 head(Y, '3. One lock, and an outbox', 'A task board can be slow, or down. Work goes on.')
 C = Y + 150
-r6, b6 = box('lk', 0, C - 20, 'the lock', 'mkdir .lock: only one can make it\nwrite my process number in it\nstale if that process is dead,\n  or it is over 10 min old\nstale: rename it, take a new one', width=430); dot(4, r6 - 30, C - 44)
+r6, b6 = box('lk', 0, C - 20, 'the lock', 'mkdir .lock: only one can make it\nwrite my process number in it\nstale if that process is dead,\n  or it is over 10 min old\nstale: rename it, take a new one\nbefore each write: is it still mine?', width=430); dot(4, r6 - 30, C - 44)
 r7, b7 = box('ob', 530, C - 20, 'the outbox', 'log "send": the note, with an id\ncall the board\nlog "sent"\nno "sent": the next commit or\n  claim tries again, 5 in all', width=440); dot(5, r7 - 30, C - 44); mark('C', 506, C - 44)
 text(1060, C - 20, 'Which way does a write go?', 24)
 tb = table(1060, C + 26, [300, 520], [

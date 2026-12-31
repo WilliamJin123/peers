@@ -960,13 +960,15 @@ switch (cmd) {
       const d = untracked ? null : parseDiff(git(['diff', '-U0', '--no-color', '--no-ext-diff', 'HEAD', '--', f]))
       const added = [...(d ? keys(d.hunks.flatMap(h => h.plus).join('\n')) : keys(textOf(f)))]
       const removed = [...(d ? keys(d.hunks.flatMap(h => h.minus).join('\n')) : [])]
+      const was = l.files[f], had = new Set([...(was?.added ?? []), ...(was?.removed ?? [])])
       const e = (l.files[f] ??= { first: now })
       Object.assign(e, { from: now, last: now, took: now, named: true, added, removed, near: liveOf(f).near })
-      took.push({ file: f, added: added.length, removed: removed.length })
+      took.push({ file: f, added: added.length, removed: removed.length, fixed: !was || [...added, ...removed].some(k => !had.has(k)) })
     }
     if (took.length) {
       save(l)
-      act.log('take', { files: took.map(t => t.file) })
+      // fixed: files with a line this session did not hold yet, so how often the owner was wrong
+      act.log('take', { files: took.map(t => t.file), fixed: took.filter(t => t.fixed).length })
     }
     if (asJson) console.log(JSON.stringify({ took, skipped }))
     else {

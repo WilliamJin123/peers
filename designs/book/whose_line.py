@@ -45,13 +45,13 @@ end = table(0, C, [760, 560], [
  ('a peer\'s command runs too, in a deeper folder', 'no: the deeper place wins'),
  ('the same depth', 'the one that started later wins'),
  ('no peer\'s command runs', 'yes')], ('about the file', 'is it mine?'))
-yc = choice('A', 1430, B, 'How does a shell write get an owner?', 'a snapshot before and after, then name, place and time', 'no root rights, and the same on every system', 'a guess. A script that names nothing can be given to the wrong session', ['trace the writes of each process: root on a Mac', 'one command at a time in a repo: no parallel work'], 'peers take is needed several times a week (my view)', width=720)
+yc = choice('A', 1430, B, 'How does a shell write get an owner?', 'a snapshot before and after, then name, place and time', 'no root rights, and the same on every system', 'a guess. A script that names nothing can be given to the wrong session', ['trace the writes of each process: root on a Mac', 'one command at a time in a repo: no parallel work'], 'peers take fixes more than 5 wrong owners a week (my view)', width=720)
 text(1430, yc + 40, 'It dies in the middle', 24)
 yt = table(1430, yc + 86, [330, 620], [
  ('after its act is written', '15 min: files it names, or deeper ones, are its'),
  ('the plugin is gone, 2 min', 'new edits have no owner. What it held, it holds'),
  ('while the ledger is written', 'peers use the last good one. A commit stops')], ('when', 'then'))
-text(1430, yt + 20, 'A wrong guess is fixed by hand: peers take <file>, or\npeers drop <file>.', 18)
+text(1430, yt + 20, 'A wrong guess is fixed by hand: peers take <file>, or peers drop\n<file>. In 30 days: 1,242 takes, for 14,207 files. How many were\nneeded nobody knows: the log says it only since Dec 31.', 18)
 
 # 3. commit
 Y = max(end, yt + 60) + 80
@@ -76,7 +76,7 @@ table(760, G + 46, [390, 900], [
 
 Y = max(G + 330, yb) + 40
 head(Y, '4. Patterns')
-P = [('Single writer', 'One ledger for each session and repo. Everyone may\nread it, so no lock is needed between sessions.', 'lib/core.mjs'),
+P = [('Single writer', 'One session writes a ledger, all may read it: no lock\nbetween sessions. Inside one session two programs write\nit, the plugin and the peers command: "Weak today".', 'lib/core.mjs'),
  ('Presence record', 'My act says "I am running here". Another session uses\nit to leave my files alone.', 'setAct, lib/core.mjs'),
  ('Private workspace', 'GIT_INDEX_FILE gives each commit its own index. The\nshared one is never read for a commit.', 'commit, bin/peers.mjs'),
  ('Compare and swap', 'Build on the HEAD you read, move it only if it is still\nthere, else build again. No lock is held.', 'bin/peers.mjs')]
