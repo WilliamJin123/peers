@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+# Devboard page "Architecture/Peers/Guard, claims, queue": how a harmful command is stopped, how a task gets one holder, and how a prompt and a message arrive once
+# redraw: ~/.agents/skills/excalidraw-skill/scripts/redraw.sh designs/book/guard_claims_queue.py "Architecture/Peers/Guard, claims, queue"
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path.home() / '.agents/skills/excalidraw-skill/scripts'))
+from board import arrow, box, choice, done, dot, gate, head, mark, patterns, shape, table, text, top
+
+here = 'Architecture/Peers/Guard, claims, queue'
+top(here, 'peers: guard, claims, queue', 'Sessions do not talk to each other to agree. They read the same files. A black dot is a pattern, listed at the end.')
+
+# 1. guard
+Y = 150
+head(Y, '1. The guard: may this command run?', 'git add -A, git stash or a formatter would stage, throw away or rewrite work that a peer has not finished.')
+A = Y + 150
+r1, b1 = box('sc', 0, A - 20, 'read the command', 'hits = scan(text)\neach: what it does, to which files\ncheckout of a branch: the whole tree\nan unknown $VAR: the whole tree', width=430); dot(1, r1 - 30, A - 44)
+gate('g', 640, A + 60, 'does it hurt?', '1. it stages, discards, switches\n   branch, formats, or runs the gate\n2. a live peer edited a file it reaches\n3. that file is not committed\n4. the peer still holds it', 18); arrow('sc', 'g')
+r2, b2 = box('run', 970, A - 20, 'no: it runs', 'then a warning, when it did\ntouch a peer\'s file', width=370); arrow('g', 'run')
+r3, b3 = box('den', 970, A + 170, 'yes: nothing runs', 'the model reads which files,\nwhose they are, and what to\ndo in its place', width=370); arrow('g', 'den', via=[(870, A + 80), (900, A + 160)]); mark('A', r3 - 30, A + 146)
+text(1430, A - 20, 'A second look, as git runs', 24)
+shape('sh', 'terminal', 1440, A + 50, 'a git of ours'); shape('rg', 'repo', 1800, A + 40, 'the real git'); arrow('sh', 'rg', 'allowed')
+text(1430, A + 200, 'A script can hide git from the parser. So a\nsmall git comes first on PATH: it sees the real\nwords and the real folder. 7 ms for each call.', 18)
+text(1430, A + 290, 'Not covered: merge, rebase, pull and stash pop,\nand sed -i or rm on a file of a peer: that one\nruns, and the session is warned.', 18)
+ya = choice('A', 2010, A - 20, 'Our check itself breaks. Then what?', 'the command runs', 'a bug in peers never stops all agents', 'for that time nothing guards the files of a peer', 'deny when unsure: one bad release and nobody can work (my view)', mine=True)
+
+# 2. queue
+Y = max(b1, b3, A + 400, ya) + 60
+head(Y, '2. The queue: a task reaches one free session', 'The session takes the task itself. Nobody pushes: only the session knows if it is busy, or if he is typing in it.')
+B = Y + 150
+shape('q', 'queue', 20, B + 30, 'queue.json'); text(0, B + 140, 'In order. Each has a\nlane, or a pinned name.', 18)
+gate('fr', 420, B + 60, 'am I free?', '1. I hold no task\n2. idle for 60 s, no question open\n3. the prompt box is empty\n4. pinned to me, or in my lane', 18); arrow('q', 'fr')
+r4, b4 = box('tk', 670, B - 20, 'peers next --auto', 'with the lock:\n  if I hold one not told: that one\n  item = the first I may take,\n         and nobody holds\n  write my claim: told = false\n  write the queue without it\nthen: the board says In Progress', width=440); dot(2, r4 - 30, B - 44); arrow('fr', 'tk')
+r5, b5 = box('sub', 1210, B - 20, 'the plugin', 'if its id is in the chat: skip\nsubmit it as a prompt, with\n  its id in it\npeers next --told id', width=380); dot(3, r5 - 30, B - 44); arrow('tk', 'sub'); mark('B', 1186, B - 44)
+shape('do', 'agent', 1740, B + 20, 'the work'); arrow('sub', 'do')
+yb = choice('B', 2010, B - 20, 'Who gives a task to a session?', 'its own plugin pulls it, and enters it as a prompt', 'it comes only when the session is free. The chat itself is the receipt', 'an agent with no plugin runs peers next by hand', ['send it a message: no way to know it arrived', 'put it in the box: a person must press a key'], 'tasks must reach agents with no plugin (my view)')
+Q = max(b4, B + 260) + 30
+text(0, Q, 'It dies ...', 24)
+end = table(0, Q + 46, [520, 840], [
+ ('after the claim, before the queue is written', 'the task is in both. Next time anyone looks, a held task leaves the queue'),
+ ('after the take, before the prompt', 'told is false: the next look enters it'),
+ ('after the prompt, before told', 'the id is in the chat, so it is only marked'),
+ ('with the task in hand', '2 h later a sweep puts it at the head of the queue')], ('when', 'then'))
+
+# 3. lock and outbox
+Y = max(end, yb) + 60
+head(Y, '3. One lock, and an outbox', 'A task board can be slow, or down. Work goes on.')
+C = Y + 150
+r6, b6 = box('lk', 0, C - 20, 'the lock', 'mkdir .lock: only one can make it\nwrite my process number in it\nstale if that process is dead,\n  or it is over 10 min old', width=430); dot(4, r6 - 30, C - 44)
+r7, b7 = box('ob', 530, C - 20, 'the outbox', 'log "send": the note, with an id\ncall the board\nlog "sent"\nno "sent": the next command of\n  this session tries again, 5 in all', width=440); dot(5, r7 - 30, C - 44); mark('C', 506, C - 44)
+text(1060, C - 20, 'Which way does a write go?', 24)
+tb = table(1060, C + 26, [300, 520], [
+ ('claim, close', 'to the board, with the lock held'),
+ ('a commit note, next', 'by the outbox, after the lock'),
+ ('sweep', 'reads the board and the claims, and\nwrites what differs')], ('what', 'how'))
+yc = choice('C', 2010, C - 20, 'The board does not answer. What then?', 'claim and close wait for it. Notes go in an outbox', 'nobody works on a task the board does not know', 'one slow call holds the lock for all. It stops after 30 s', 'all by the outbox: a claim can clash with another machine and nobody sees it (my view)', mine=True)
+
+# 4. messages
+Y = max(b6, b7, tb, yc) + 60
+head(Y, '4. A message from one session to another')
+D = Y + 110
+S = [('m1', 'send', 'write a temp file, then\nrename it into new/ of B'), ('m2', 'B looks, every 2 s', 'idle: it is woken. Busy:\nafter its next tool call'), ('m3', 'tell the model', 'the text is added to the\nresult of that tool'), ('m4', 'told/', 'kept there for 30 days')]
+for i, (k, t, d) in enumerate(S):
+    x = i * 430; box(k, x, D, t, d, width=345, height=135)
+    if i: arrow(S[i - 1][0], k)
+text(0, D + 165, 'At least once for pi, and for an idle session. A busy Claude Code session moves the file to told/ a moment before the result arrives: a crash there loses it.', 20)
+
+Y = D + 250
+head(Y, '5. Patterns')
+P = [('Two checks, one rule', 'The parser gives a clear "no" early. The one at git\ncannot be fooled by quoting.', 'lib/guard.mjs, bin/git-guard.mjs'),
+ ('Pull, not push', 'The worker takes when it is free. Nothing must know\nwho is alive.', 'lib/queue.mjs'),
+ ('Delivery receipt', 'The prompt holds an id. Look for it in the chat before\nyou enter it again.', 'deliver, hooks/register.tsx'),
+ ('Lock with a dead owner', 'A lock names its process, so a crash does not block\neveryone for ever.', 'withLock, bin/peers.mjs'),
+ ('Outbox', 'Log the call before you make it. A crash sends it\nagain, never zero times.', 'lib/actions.mjs')]
+Y = patterns(Y + 80, P) + 20
+head(Y, '6. Ask yourself', 'The answers are at the end of Tables.')
+text(0, Y + 90, '1. The task board is down for an hour. What still works?\n2. Can one queued task be done twice?\n3. Two waiters see the same stale lock. What can go wrong?', 22)
+done()
