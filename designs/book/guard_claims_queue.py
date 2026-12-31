@@ -29,7 +29,7 @@ head(Y, '2. The queue: a task reaches one free session', 'The session takes the 
 B = Y + 150
 shape('q', 'queue', 20, B + 30, 'queue.json'); text(0, B + 140, 'In order. Each has a\nlane, or a pinned name.', 18)
 gate('fr', 420, B + 60, 'am I free?', '1. I hold no task\n2. idle for 60 s, no question open\n3. the prompt box is empty\n4. pinned to me, or in my lane', 18); arrow('q', 'fr')
-r4, b4 = box('tk', 670, B - 20, 'peers next --auto', 'with the lock:\n  if I hold one not told: that one\n  item = the first I may take,\n         and nobody holds\n  write my claim: told = false\n  write the queue without it\nthen: the board says In Progress', width=440); dot(2, r4 - 30, B - 44); arrow('fr', 'tk')
+r4, b4 = box('tk', 670, B - 20, 'peers next --auto', 'with the lock:\n  if I hold one not told: that one\n  item = the first I may take,\n         and nobody holds\n  write my claim: told = false\n  write the queue without it\nthen: Done on the board? the next one\nthe board says In Progress', width=440); dot(2, r4 - 30, B - 44); arrow('fr', 'tk')
 r5, b5 = box('sub', 1210, B - 20, 'the plugin', 'if its id is in the chat: skip\nsubmit it as a prompt, with\n  its id in it\npeers next --told id', width=380); dot(3, r5 - 30, B - 44); arrow('tk', 'sub'); mark('B', 1186, B - 44)
 shape('do', 'agent', 1740, B + 20, 'the work'); arrow('sub', 'do')
 yb = choice('B', 2010, B - 20, 'Who gives a task to a session?', 'its own plugin pulls it, and enters it as a prompt', 'it comes only when the session is free. The chat itself is the receipt', 'an agent with no plugin runs peers next by hand', ['send it a message: no way to know it arrived', 'put it in the box: a person must press a key'], 'tasks must reach agents with no plugin (my view)')

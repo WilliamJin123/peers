@@ -18,7 +18,7 @@ a = table(0, Y + 70, [230, 330, 640], [
  ('To Do, queued', 'claimed', 'peers claim, by hand'),
  ('claimed', 'done in part', 'closed, but another session holds it too'),
  ('claimed', 'Done', 'the last holder closed it'),
- ('claimed', 'To Do or queued', 'unclaim, or the holder is dead for 2 h'),
+ ('claimed', 'To Do or queued', 'the last holder lets go, or is dead for 2 h'),
  ('Done', 'claimed', 'peers reopen')], ('a task: from', 'to', 'when'))
 table(1340, Y + 70, [250, 250, 760], [
  ('a file', 'held', 'I edited it, or peers take'),
@@ -102,6 +102,8 @@ a = table(0, Y + 100, [620, 1300], [
  ('Two waiters break one stale lock', 'The second can remove the new lock of the first. Rename it away first, then look whose it was'),
  ('Five note tries, no wait between', 'Five commands in one outage use them up, and the note never reaches the board'),
  ('A message to a busy Claude Code session', 'It is marked as told before the model has it. A crash there loses it'),
+ ('One ledger, two writers', 'The plugin and the peers command share no lock. An edit in the few ms between a read and a write can be lost'),
+ ('Backlog.md 2 breaks claims', 'It wants a code before a held task changes its holder. This Mac has 1.55.3: do not upgrade yet'),
  ('Each command that writes runs git', 'git status before and after, and it reads the ledgers. The cost grows with sessions times commands'),
  ('The band in Claude Code runs its own git', 'One edit makes every open session run git status. The view server has the answer already')], ('what', 'why it matters'))
 
