@@ -14,7 +14,7 @@ Line-level provenance plus a partial commit (as `git add -p`, done by code). The
 ## How it works here
 
 1. **Line key.** `key()` in `lib/lines.mjs` trims the right side. A line under 4 characters, or with no letter or digit, has no key: a `}` or a blank line could be anyone's. Such a line, and one the file has twice, gets two marks (`nearOf()`, ledger field `near`): a hash with the keyed line above it, and one with the keyed line below. A line over 300 characters keys as its first 280 plus an FNV-1a hash of the whole.
-2. **Record.** A tool edit records `editDelta()`: the Edit's strings widened to whole lines, then the keys added and removed. `merge()` keeps the last 2000 keys per file (`CAP`).
+2. **Record.** A tool edit records `editDelta()`: the whole lines the Edit changed (with `replace_all`, at every place), as keys added and removed. `merge()` keeps the last 2000 keys per file (`CAP`).
 3. **Hold.** A peer holds a file while its recorded lines still differ from HEAD ([holding](../decisions/2026-10-29-held-while-lines-differ-from-head.md)). Only held files get split.
 4. **Split.** `split()` in `bin/peers.mjs` runs `git diff -U0 HEAD -- <file>` and scores each hunk with `owner()`. A plus line scores against added keys, a minus line against removed keys. A line no side or both sides hold by key goes by its marks; a mark at two places in the file, or on both sides, counts for neither.
 5. **Verdict.** Any peer line: `theirs`, or `mixed` when ours are there too. Only our lines: `mine`. No recorded line: `none`. A hunk with none of our lines is never `mine`. A hunk ours by marks alone is `mine` only when every line of it is.

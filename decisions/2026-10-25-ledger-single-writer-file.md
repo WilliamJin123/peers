@@ -22,7 +22,7 @@ Every edit hook writes a ledger, and every peer and view reads all of them. Para
 
 ## Choice
 
-`~/.claude/peers/<repo>/<session>.json`, one writer, so no cross-process lock. Writes queue per file inside a session; node writes go to a temp file, then rename. A ledger that exists but will not parse is TORN and never overwritten. Past 1 MiB, clean files' entries drop; past 3 MiB, the biggest entries lose line keys and hold the whole file. State never leaves the machine: it holds code lines.
+`~/.claude/peers/<repo>/<session>.json`, written by one session only: its mod, and the `peers` command it runs. They share no lock: the command reads the file again right before it writes, and merges. A gap of a few ms is left. Writes queue per file inside a session; node writes go to a temp file, then rename. A ledger that exists but will not parse is TORN and never overwritten. Past 1 MiB, clean files' entries drop; past 3 MiB, the biggest entries lose line keys and hold the whole file. State never leaves the machine: it holds code lines.
 
 ## When to switch
 

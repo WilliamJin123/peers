@@ -24,6 +24,7 @@ jobs:
       - run: node lib/board.contract.test.mjs
       - run: node lib/claims.test.mjs
       - run: node lib/queue.test.mjs
+      - run: node lib/peers-cli.test.mjs
       - run: node lib/mail.test.mjs
       - run: node lib/ago.test.mjs
       - run: node lib/diff-rows.test.mjs

@@ -119,7 +119,7 @@ export type Board = {
    * back: the status to put back (the claim's `from`), default ready; only while the task is still In Progress. */
   release?(id: string, queue?: boolean, expire?: string[], back?: string): boolean | Promise<boolean>
   // given when left out
-  /** False: the board's tool is not installed; calls do nothing. Default true. */
+  /** False: no board here (its tool is not installed); calls do nothing. Throws when the board fails. Default true. */
   on?(): boolean
   /** Unchecked items: close waits for them. Default []. */
   open?(id: string): string[] | Promise<string[]>

@@ -201,21 +201,33 @@ function load() {
   return readOwn() ?? { v: 1, session, root, started: now, updated: now, files: {}, commits: [] }
 }
 // The mod records this session's edits while a command runs (a parallel tool call): its newer entries and commits stay.
-// gone: files `drop` took out, not merged back.
-function save(l, gone = []) {
+// gone: the entries `drop` took out: only lines recorded since come back.
+function save(l, gone = {}) {
+  // Before the read: git status takes long, and an edit the mod records while it runs must be in the read.
+  const at = Date.now()
+  const open = dirtySet()
   const disk = readOwn()
   for (const [f, e] of Object.entries(disk?.files ?? {})) {
-    if (gone.includes(f)) continue
+    if (e.last >= at) open.add(f)
+    if (gone[f]) {
+      if (e.last > gone[f].last) l.files[f] = since(gone[f], e)
+      continue
+    }
     if (!l.files[f] || e.last > l.files[f].last) l.files[f] = l.files[f] ? joinEntry(l.files[f], e) : e
   }
   for (const c of disk?.commits ?? []) if (!l.commits.some(x => x.sha === c.sha)) l.commits.push(c)
   l.commits.sort((a, b) => a.at - b.at)
-  compact(l, dirtySet())
+  compact(l, open)
   l.updated = Date.now()
   mkdirSync(dir, { recursive: true })
   const tmp = `${own}.${process.pid}.tmp`
   writeFileSync(tmp, JSON.stringify(l))
   renameSync(tmp, own)
+}
+// What e, a later state of the entry `was`, records on top of it.
+function since(was, e) {
+  const more = k => (e[k] ?? []).filter(x => !was[k]?.includes(x))
+  return { ...e, first: e.last, added: more('added'), removed: more('removed'), near: more('near'), edits: (e.edits ?? []).filter(x => x.at > was.last) }
 }
 // A peer's ledger caught mid-write (the mod has no rename) parses on a retry; dropped, the peer's lines go unseen.
 function readParsed(path) {
@@ -260,6 +272,14 @@ const board = await boardOf(config, join(homedir(), '.claude', 'peers'), who).ca
   }
   return { name: String(config.board), on: () => true, ready: no, claim: no, note: no, open: no, openHint: () => '', close: no }
 })
+// A board that fails is not "no board": true, and the call itself says why.
+const boardOn = () => {
+  try {
+    return board.on()
+  } catch {
+    return true
+  }
+}
 // A board call that fails warns and never undoes the git work around it.
 const tryBoard = async (what, f) => {
   try {
@@ -318,6 +338,14 @@ const nextClaim = me => {
   if (!n) return dropClaim(me.session), null
   writeClaim({ ...me, ticket: n.ticket, title: n.title ?? null, claimed: n.claimed ?? me.claimed, queued: n.queued, updated: Date.now(), also: rest.length ? rest : undefined })
   return n.ticket
+}
+// me with t, a task it holds, as its current one (the old one is next); null when it does not hold t.
+const currentOf = (me, t) => {
+  if (!me || sameTask(me.ticket, t)) return me
+  const hit = (me.also ?? []).find(a => sameTask(a.ticket, t))
+  if (!hit) return null
+  const was = { ticket: me.ticket, title: me.title ?? null, claimed: me.claimed, queued: me.queued }
+  return { ...me, ticket: hit.ticket, title: hit.title ?? null, claimed: hit.claimed ?? me.claimed, queued: hit.queued, updated: Date.now(), also: [was, ...me.also.filter(a => a !== hit)] }
 }
 // A close while others hold the task: the session's part is done, the last holder out closes it.
 // `closing/<ticket>.json` = [{ session, name, reason, at }], written under the lock.
@@ -439,7 +467,26 @@ const requeue = items => {
   for (const i of [...items].reverse()) q = place(q, i, { top: true })
   Q.write(q)
 }
-const label = (id, labels) => board.queue && board.on() && act.send('queue', [id, labels], send)
+// A task let go while a live session holds it does not go back to the queue: its item goes to that session's claim,
+// so the last one out queues it. False: nobody holds it.
+const handOver = (q, except) => {
+  const [other] = holders(q.item.task, except)
+  if (!other) return false
+  const give = x => (sameTask(x.ticket, q.item.task) && !x.queued ? { ...x, queued: { ...q, told: true, handed: true } } : x)
+  const c = readClaim(other.session)
+  writeClaim({ ...give(c), ...(c.also ? { also: c.also.map(give) } : {}) })
+  return true
+}
+// A closed task leaves the queue.
+const unqueue = async task => {
+  const items = Q.read()
+  const out = items.filter(i => sameTask(i.task, task))
+  if (!out.length) return
+  Q.write(items.filter(i => !out.includes(i)))
+  await coordOp({ op: 'queueRemove', ids: out.map(i => i.task) })
+  label(task, [])
+}
+const label = (id, labels) => board.queue && boardOn() && act.send('queue', [id, labels], send)
 // The coord store (lib/coord-sync.mjs), off without config `coord`. Each holder or queue change: through mode calls the
 // store now (under the board lock); else, or store down, an op file and a detached flush. The store's answer, or undefined.
 const coord = coordSync({ home: homedir(), config, who })
@@ -452,6 +499,11 @@ const coordOp = async op => {
   const w = coord.warn()
   if (w) process.stderr.write(`${w}\n`)
   return undefined
+}
+const queueOp = (i, at) => ({ op: 'queueAdd', ids: [i.task], o: { lane: i.lane ?? LANE, ...(i.pin ? { pin: i.pin } : {}), at } })
+// The store queues a released task again by itself, but not one whose item was handed over: that lease was a plain claim.
+const coordHanded = async qs => {
+  for (const q of qs.filter(q => q.handed).reverse()) await coordOp(queueOp(q.item, 'top'))
 }
 const holderOf = c => `${who}/${holderName(c, namesSync(homedir()))}`
 // The files' side of the flush and the listener.
@@ -579,9 +631,9 @@ const migrate = () => {
 }
 const now3 = () => [Date.now(), runningSync(homedir(), true), namesSync(homedir())]
 // Other sessions whose claim on ticket holds now.
-const holders = ticket => {
+const holders = (ticket, except = session) => {
   const [now, running] = now3()
-  return holdersOf(claimsSync(homedir()), allLedgers(), ticket, now, running, session)
+  return holdersOf(claimsSync(homedir()), allLedgers(), ticket, now, running, except)
 }
 // The board's In Progress, held to the claims: holder marks follow them; a task only a dead claim names goes back to
 // To Do, once: the dead claim goes with the write. Skipped, not waited on, while another command holds the lock.
@@ -590,7 +642,7 @@ const holders = ticket => {
 let boardHeld = null
 let queueBack = []
 const sweep = async () => {
-  if (!board.held || !board.on()) return []
+  if (!board.held || !boardOn()) return []
   queueBack = []
   const notes = (
     (await withLock(15_000, null, async () => {
@@ -607,6 +659,7 @@ const sweep = async () => {
       })
       for (const t of settled) dropClosing(t)
       const failed = new Set()
+      const closed = []
       for (const w of writes) {
         if (w.call === 'close') {
           // Every holder is done: Done, with their reasons. Unchecked items keep it open for a person.
@@ -620,6 +673,8 @@ const sweep = async () => {
           if ((await tryBoard('sweep', () => board.close(w.ticket, why))) === null) continue
           dropClosing(w.ticket)
           dropFrom(w.ticket)
+          closed.push(w.ticket)
+          await unqueue(w.ticket)
           act.log('sweep', { ...w, reason: why })
           process.stderr.write(`peers sweep: ${w.ticket} Done (the last holder is gone; every holder was done)\n`)
           continue
@@ -646,17 +701,18 @@ const sweep = async () => {
       for (const c of dead) {
         const file = readClaim(c.session)
         if (failed.has(c.ticket) || file?.claimed !== c.claimed) continue
-        back.push(...queuedOf(file).map(q => q.item).filter(i => toQueue(i.task)))
+        for (const q of queuedOf(file)) if (toQueue(q.item.task) && !closed.some(t => sameTask(t, q.item.task)) && !handOver(q, null)) back.push(q)
         dropClaim(c.session)
         await coordOp({ op: 'release', id: c.ticket, holder: holderOf(c), o: { queue: true } })
       }
       if (back.length) {
-        requeue(back)
-        notes.push(`back in the work queue (the holder is gone): ${back.map(i => i.task).join(', ')}`)
+        requeue(back.map(q => q.item))
+        await coordHanded(back)
+        notes.push(`back in the work queue (the holder is gone): ${back.map(q => q.item.task).join(', ')}`)
       }
       // A serve file of a session no longer running goes; a pin by name still finds it if it comes back.
       if (running) for (const s of Q.serving().keys()) if (!running.has(s)) Q.unserve(s)
-      queueBack = back
+      queueBack = back.map(q => q.item)
       return notes
     })) ?? []
   )
@@ -667,7 +723,7 @@ const sweep = async () => {
 // This machine's claims, then other machines' holds from the board (the sweep's read, else one now).
 const heldNow = async () => {
   const [now, running, names] = now3()
-  const away = board.held && board.on() ? (boardHeld ?? (await tryBoard('held', () => board.held())) ?? []) : []
+  const away = board.held && boardOn() ? (boardHeld ?? (await tryBoard('held', () => board.held())) ?? []) : []
   const done = allClosing().map(t => `${t}  done: ${readClosing(t).map(d => d.name).join(', ')}; Done when the last holder closes`)
   return [...heldLines(claimsSync(homedir()), allLedgers(), now, running, names), ...done, ...awayLines(away, who)]
 }
@@ -811,6 +867,12 @@ const claimTask = async (id, quiet = false) => {
       if (was) writeClaim(was)
       else dropClaim(session)
       if (!same(was?.ticket ?? '') && !(was?.also ?? []).some(a => same(a.ticket))) await coordOp({ op: 'release', id, holder: `${who}/${c.name}`, o: { queue: !!item } })
+      // Back at its old place. The store put it at the head; sent once, never kept: its neighbor may be gone there by then.
+      if (item) {
+        Q.write(items)
+        const k = items.indexOf(item)
+        if (k) await coord?.send(queueOp(item, { after: items[k - 1].task }))
+      }
       die(`peers claim: ${id} not claimed: ${e.message}`)
     }
     // The title travels in the claim: the views show it without asking the board.
@@ -865,9 +927,10 @@ switch (cmd) {
     const named = pathsOf(argv.slice(1))
     if (!named.length) die('peers drop <file...|->: name the files, or - to read them from stdin')
     const dropped = named.filter(f => l.files[f])
+    const gone = Object.fromEntries(dropped.map(f => [f, l.files[f]]))
     for (const f of dropped) delete l.files[f]
     if (dropped.length) {
-      save(l, dropped)
+      save(l, gone)
       act.log('drop', { files: dropped })
     }
     if (asJson) console.log(JSON.stringify({ dropped }))
@@ -1383,13 +1446,18 @@ switch (cmd) {
       if (!me || !(same(me.ticket) || (me.also ?? []).some(a => same(a.ticket)))) die(`peers unclaim: this session does not hold ${id}`)
       const had = same(me.ticket) ? me.queued : me.also.find(a => same(a.ticket))?.queued
       const q = had?.item && toQueue(id) ? had : null
-      if (q?.item) requeue([q.item])
+      const kept = !!q && handOver(q)
+      const again = q && !kept ? q.item : null
+      if (again) requeue([again])
       const then = same(me.ticket) ? nextClaim(me) : (writeClaim({ ...me, updated: Date.now(), also: me.also.filter(a => !same(a.ticket)) }), me.ticket)
       act.log('unclaim', { ticket: id })
-      await coordOp({ op: 'release', id, holder: holderOf(me), o: { queue: !!q?.item } })
-      if (q?.item) label(q.item.task, labelsOf(q.item))
+      await coordOp({ op: 'release', id, holder: holderOf(me), o: { queue: !!again } })
+      if (again) {
+        await coordHanded([q])
+        label(again.task, labelsOf(again))
+      }
       const back = readFrom(id)
-      console.log(`let go of ${id}${q?.item ? ' (back at the head of the work queue)' : back && back !== ST.ready ? ` (back to ${back} once no session holds it)` : ''}${then ? `; now on ${then}` : ''}`)
+      console.log(`let go of ${id}${again ? ' (back at the head of the work queue)' : kept ? ' (another session holds it; back in the work queue when that one lets go)' : back && back !== ST.ready ? ` (back to ${back} once no session holds it)` : ''}${then ? `; now on ${then}` : ''}`)
     })
     for (const n of await sweep()) process.stderr.write(`peers: ${n}\n`)
     break
@@ -1404,19 +1472,15 @@ switch (cmd) {
     // No id while several are held: the current one is a guess (WA-1551 closed for WA-1550).
     if (!(argv[1] && !argv[1].startsWith('-')) && mine?.also?.length)
       die(`peers close: this session holds ${[bound, ...mine.also.map(a => a.ticket)].join(', ')}; name the one to close: peers close <task> -r "...". Nothing closed.`)
-    // `close <id>`: a held task that is not current becomes current first; the old current is next after the close.
+    // `close <id>` may name a held task that is not current. Nothing is written before the board took the close.
     const named = argv[1] && !argv[1].startsWith('-') ? (board.key ? board.key(argv[1]) : argv[1]) : null
-    let target = bound
-    if (named && named.toLowerCase() !== bound.toLowerCase())
-      await withLock(60_000, 'claim', async () => {
-        const me = readClaim(session)
-        const same = t => t.toLowerCase() === named.toLowerCase()
-        const hit = (me?.also ?? []).find(a => same(a.ticket))
-        if (!hit) die(`peers close: this session does not hold ${named} (it holds ${[me?.ticket, ...(me?.also ?? []).map(a => a.ticket)].filter(Boolean).join(', ')}); nothing closed`)
-        const was = { ticket: me.ticket, title: me.title ?? null, claimed: me.claimed, queued: me.queued }
-        writeClaim({ ...me, ticket: hit.ticket, title: hit.title ?? null, claimed: hit.claimed ?? me.claimed, queued: hit.queued, updated: Date.now(), also: [was, ...me.also.filter(a => !same(a.ticket))] })
-        target = hit.ticket
-      })
+    const target = currentOf(mine, named ?? bound)?.ticket
+    if (!target) die(`peers close: this session does not hold ${named} (it holds ${[bound, ...(mine.also ?? []).map(a => a.ticket)].join(', ')}); nothing closed`)
+    try {
+      board.on()
+    } catch (e) {
+      die(`peers close: ${target} stays open: ${e.message}`)
+    }
     const i = argv.indexOf('-r')
     const reason = (i > 0 ? argv[i + 1] : 'done') + ticketShas(target)
     const force = argv.includes('--force')
@@ -1424,17 +1488,26 @@ switch (cmd) {
     // Board reads before the lock: a slow board never holds it. Only this machine's live sessions keep a task open:
     // their liveness is known. Other machines and people (marks, comments, assignees) get a line, never a wait.
     let away = [], checked = force
+    // Items that cannot be read may be unchecked: no close.
+    const unchecked = async () => {
+      let open
+      try {
+        open = (await board.open(target)) ?? []
+      } catch (e) {
+        die(`peers close: ${target} stays open: ${e.message}`)
+      }
+      if (open.length) die(`peers close: ${target} has ${open.length} unchecked item(s):\n${open.join('\n')}\n${board.openHint(target)} --force closes anyway.`)
+    }
     const before = board.summary ? ((await tryBoard('close', () => board.summary(target))) ?? null) : null
     if (!force && !holders(target).length) {
       checked = true
       away = (board.others && (await tryBoard('close', () => board.others(target)))) || []
-      const open = (await tryBoard('close', () => board.open(target))) ?? []
-      if (open.length) die(`peers close: ${target} has ${open.length} unchecked item(s):\n${open.join('\n')}\n${board.openHint(target)} --force closes anyway.`)
+      await unchecked()
     }
     await withLock(60_000, 'close', async () => {
       // Read again under the lock: a parallel command of this session may have moved the claim.
-      const me = readClaim(session)
-      if (me?.ticket !== target) die(`peers close: the claim moved off ${target} while this ran. Run it again.`)
+      const me = currentOf(readClaim(session), target)
+      if (!me) die(`peers close: the claim moved off ${target} while this ran. Run it again.`)
       const still = force ? [] : holders(target)
       if (still.length) {
         // My part is done; the last holder out closes it (its close, or the sweep once it is gone). Never a refusal:
@@ -1453,10 +1526,7 @@ switch (cmd) {
         return
       }
       // The other holders let go between the read and the lock: the item check ran only when none held it. Rare: here.
-      if (!checked) {
-        const open = (await tryBoard('close', () => board.open(target))) ?? []
-        if (open.length) die(`peers close: ${target} has ${open.length} unchecked item(s):\n${open.join('\n')}\n${board.openHint(target)} --force closes anyway.`)
-      }
+      if (!checked) await unchecked()
       if ((await tryBoard('close', () => board.close(target, reason))) === null && board.on()) die(`peers close: ${target} stays open; fix the board error, then run it again.`)
       const then = nextClaim(me)
       dropClosing(target)
@@ -1465,6 +1535,7 @@ switch (cmd) {
       act.log('close', { ticket: target, reason })
       // board.close drops every mark, other machines' too: the store frees them the same way
       await coordOp({ op: 'release', id: target, holder: holderOf(me), o: { done: { reason }, ...(away.length ? { expire: away } : {}) }, ...(force ? {} : { expect: 'done' }) })
+      await unqueue(target)
       console.log(`closed ${target}: ${reason}${then ? `\nnow on ${then}` : ''}\nWrong one? peers reopen ${target}`)
       if (away.length) process.stderr.write(`peers close: ${away.join(', ')} also had it (another machine or person); closed anyway.\n`)
     })
@@ -1564,7 +1635,7 @@ switch (cmd) {
       break
     }
     let holders = null
-    const got = await withLock(auto ? 2_000 : 30_000, auto ? null : 'next', async () => {
+    const take = () => withLock(auto ? 2_000 : 30_000, auto ? null : 'next', async () => {
       const me = readClaim(session)
       // A delivery the mod has not told yet comes first, again.
       // A take that died between its claim and the queue left the task in both: whoever holds it, it leaves the queue.
@@ -1576,16 +1647,16 @@ switch (cmd) {
       if (me && auto) return null
       let item = pick(items, names.get(session) ?? null, Q.lanes(session))
       const holder = `${who}/${holderName({ session, agent: l.agent }, names)}`
-      const take = { op: 'take', id: item?.task ?? null, holder, lanes: Q.lanes(session) ?? [], pin: names.get(session) ?? null }
+      const op = { op: 'take', id: item?.task ?? null, holder, lanes: Q.lanes(session) ?? [], pin: names.get(session) ?? null }
       if (coord?.through) {
         // the store picks (one winner across machines); the files follow its answer. undefined: down, the files pick.
-        take.key = coord.key()
-        const r = await coord.send(take)
+        op.key = coord.key()
+        const r = await coord.send(op)
         if (r === null) return null
         if (r) {
           const row = r.row ?? { id: r.id, lane: null, pin: null, title: null }
           item = items.find(i => sameTask(i.task, r.id)) ?? { task: r.id, title: row.title ?? null, lane: row.lane ?? LANE, pin: row.pin ?? null, by: null, at: Date.now() }
-          take.done = true
+          op.done = true
         }
       }
       if (!item) return null
@@ -1596,11 +1667,28 @@ switch (cmd) {
       c.name = holderName(c, names)
       writeClaim(c)
       Q.write(items.filter(i => i !== item))
-      if (!take.done) await coordOp({ ...take, id: item.task, holder: `${who}/${c.name}` })
+      if (!op.done) await coordOp({ ...op, id: item.task, holder: `${who}/${c.name}` })
       const { live } = claimsOf(claimsSync(homedir()), allLedgers(), now, runningSync(homedir(), true), names, who)
       holders = live.get(item.task) ?? [`${who}/${c.name}`]
       return queued
     })
+    let got = await take()
+    // A task closed on the board meanwhile (by hand, by another machine) is let go again, and the next one taken. After the
+    // lock and the claim: a board that does not answer holds up no one, and the task is handed out.
+    while (got && !got.again && board.look) {
+      const task = got.item.task
+      const at = await tryBoard('next', () => board.look(task))
+      if (at?.status?.toLowerCase() !== ST.done.toLowerCase()) break
+      await withLock(30_000, 'next', async () => {
+        const me = currentOf(readClaim(session), task)
+        if (!me) return
+        nextClaim(me)
+        await coordOp({ op: 'release', id: task, holder: holderOf(me), o: { done: { reason: 'closed on the board' } } })
+      })
+      await label(task, [])
+      process.stderr.write(`peers next: ${task} is ${at.status} on the board: out of the work queue\n`)
+      got = await take()
+    }
     // The board after the lock, through the outbox: In Progress with its holder, the queue labels off.
     if (got && !got.again) {
       await act.send('claim', [got.item.task, holders], send)

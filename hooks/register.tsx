@@ -777,7 +777,7 @@ export const register: Register = on => {
       const root: string | null = at?.root ?? null
       const rel: string | null = at?.rel ?? null
       let d: Delta | null = null
-      if (tool === 'Edit') d = editDelta((await k($).readText(abs)) ?? '', e.old_string ?? '', e.new_string ?? '')
+      if (tool === 'Edit') d = editDelta((await k($).readText(abs)) ?? '', e.old_string ?? '', e.new_string ?? '', !!e.replace_all)
       if (tool === 'Write') d = delta((await k($).readText(abs)) ?? '', e.content ?? '')
 
       // A Write replaces the whole file: it must not drop a peer's uncommitted lines.
