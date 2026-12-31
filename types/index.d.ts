@@ -151,8 +151,8 @@ export type Board = {
   names?(): string[] | null | Promise<string[] | null>
 }
 
-// Coordination port (Aerie phase 3, WA-1369): holders, leases, closing records, queue, fencing. Default store: lib/coord-files.mjs;
-// Aerie's Postgres store the other. Both pass coordContract (lib/coord.contract.mjs). Every call settles in ≤ 2 s or rejects.
+// Coordination port (Aerie phase 3, WA-1369): holders, leases, closing records, queue, fencing. Off without config `coord`:
+// there is no default store. `coord: "files"` is lib/coord-files.mjs; Aerie's Postgres store is the other. Both pass coordContract (lib/coord.contract.mjs). Every call settles in ≤ 2 s or rejects.
 /** `<who>/<session name>`; who = the machine */
 export type CoordHolder = string
 export type CoordLease = { holder: CoordHolder; gen: number; expires: number; queued?: { lane: string | null; pin: string | null } }

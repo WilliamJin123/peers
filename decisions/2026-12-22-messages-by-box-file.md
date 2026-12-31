@@ -21,7 +21,7 @@ One session tells one other session something, by name, across Claude Code and p
 
 ## Choice
 
-`peers send` writes `~/.claude/peers-mail/<session>/new/<id>.json` (whole, then renamed). Only the receiver moves it to `told/`, once its model has it (a busy Claude Code session: just before). A crash between the two may tell it twice; on that Claude Code path it can lose it.
+`peers send` writes `~/.claude/peers-mail/<session>/new/<id>.json` (whole, then renamed). Only the receiver moves it to `told/`, once its model has it (a busy Claude Code session: when the model answers the request that holds the tool result). A crash between the two may tell it twice, never lose it.
 
 - Busy: with the next tool result (Claude Code) or before the next request (pi). Idle: it starts a turn.
 - After Escape nothing starts a turn. The message waits for the person's next prompt.

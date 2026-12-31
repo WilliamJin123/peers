@@ -3,7 +3,7 @@
 // Ledger: ~/.claude/peers/<encodeURIComponent(repo root)>/<session>.json, written by the peers mod (Claude Code)
 // or by `peers hook <agent>` (Codex, Cursor), both through lib/core.mjs.
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { homedir, hostname, userInfo } from 'node:os'
 import { basename, join, relative, resolve } from 'node:path'
 import { actions } from '../lib/actions.mjs'
@@ -18,7 +18,7 @@ import { mailbox, targetsSync } from '../lib/mail-files.mjs'
 import { slash, winOf } from '../lib/path.mjs'
 import { platform } from '../lib/platform.mjs'
 import { coordSync } from '../lib/coord-sync.mjs'
-import { BUSY, fastCheck, inSlot, queueOf, slotCount, slotHolder, slotsOf } from '../lib/checks.mjs'
+import { BUSY, fastCheck, inSlot, queueOf, slotCount, slotHolder, slotsOf, stepsOf } from '../lib/checks.mjs'
 import { becomeRunner, runnerArgs, runnerOf, slotArgs, statusArgs, viaRunner } from '../lib/runner.mjs'
 import { fileURLToPath } from 'node:url'
 import { applyHunks, change, keys, nearOf, owner, parseDiff, placeHunks, statusPaths } from '../lib/lines.mjs'
@@ -285,6 +285,7 @@ const boardOn = () => {
 }
 // A board call that fails warns and never undoes the git work around it.
 const tryBoard = async (what, f) => {
+  renew()
   try {
     return await f()
   } catch (e) {
@@ -537,20 +538,42 @@ const coordFiles = {
 }
 // The board lock: a claim (claim file, then board), a close (board, then claim file) and each sweep run one at a time
 // on this machine. Without it a sweep that read the claims before a claim landed sends the claimed task back to To Do.
-// mkdir is atomic. A holder that died (pid gone) loses it; a live one only after 10 min (a reused pid). Board calls
-// time out at 30 s and close makes few under the lock, so a live holder never nears that.
+// mkdir is atomic. A holder that died (pid gone) loses it; a live one only after 10 min (a reused pid). A sweep may make
+// many slow board calls: tryBoard renews the lock before each, so a live holder never nears that.
 const LOCK = join(claimDir, '.lock')
 const sleepMs = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
 const stale = () => {
+  const old = ms => Date.now() - statSync(LOCK).mtimeMs > ms
   try {
     const pid = Number(readFileSync(join(LOCK, 'pid'), 'utf8'))
     if (pid) process.kill(pid, 0)
-    return Date.now() - statSync(LOCK).mtimeMs > 600_000
+    return old(600_000)
   } catch (e) {
-    return e.code === 'ESRCH' || (e.code === 'ENOENT' && existsSync(LOCK) && Date.now() - statSync(LOCK).mtimeMs > 5000)
+    // EPERM: the pid is now another user's process
+    return e.code === 'ESRCH' || (e.code === 'EPERM' && old(600_000)) || (e.code === 'ENOENT' && existsSync(LOCK) && old(5000))
+  }
+}
+// Moves a stale lock away; true: it is gone. The new name is its inode, and a rename onto a folder with a file in it
+// fails: of two waiters that judged one lock, the second cannot take away the lock the first one made since.
+const breakStale = () => {
+  try {
+    const ino = () => statSync(LOCK, { bigint: true }).ino
+    const was = ino()
+    if (!stale() || ino() !== was) return false
+    for (const f of readdirSync(claimDir).filter(f => f.startsWith('.lock-old-'))) if (Date.now() - statSync(join(claimDir, f)).ctimeMs > 60_000) rmSync(join(claimDir, f), { recursive: true, force: true })
+    if (!existsSync(join(LOCK, 'pid'))) writeFileSync(join(LOCK, 'none'), '')
+    renameSync(LOCK, `${LOCK}-old-${was}`)
+    return true
+  } catch {
+    return false // another waiter was first, or its holder let go
   }
 }
 let locked = false
+const renew = () => {
+  try {
+    if (locked) utimesSync(LOCK, new Date(), new Date())
+  } catch {}
+}
 const lock = waitMs => {
   if (locked) return true
   mkdirSync(claimDir, { recursive: true })
@@ -563,10 +586,7 @@ const lock = waitMs => {
       return true
     } catch (e) {
       if (e.code !== 'EEXIST') throw e
-      if (stale()) {
-        rmSync(LOCK, { recursive: true, force: true })
-        continue
-      }
+      if (breakStale()) continue
       if (Date.now() > end) return false
       sleepMs(100)
     }
@@ -960,7 +980,7 @@ switch (cmd) {
       console.log(JSON.stringify({
         down,
         mine,
-        shared: sh.map(({ f, s }) => ({ file: f, with: s.who, whole: !!s.whole, none: !!s.none, mine: s.mine?.length ?? 0, theirs: s.theirs?.length ?? 0, mixed: s.mixed?.length ?? 0, unrecorded: s.none?.length ?? 0 })),
+        shared: sh.map(({ f, s }) => ({ file: f, with: s.who, whole: !!s.whole, none: s.none === true, mine: s.mine?.length ?? 0, theirs: s.theirs?.length ?? 0, mixed: s.mixed?.length ?? 0, unrecorded: s.none?.length ?? 0 })),
         hidden: others.length - orphans.length,
         orphans,
       }))
@@ -1231,15 +1251,17 @@ switch (cmd) {
       kid.stderr.on('data', d => (process.stderr.write(d), (got.stderr += d)))
     }
     const opts = { cwd: root, env: { ...process.env, PEERS_FILES: mine.join('\n') }, stdio: ['inherit', 'pipe', 'pipe'] }
+    // already in a slot (`peers slot -- peers check`): no second one, as in `slot`
+    const inside = process.env.PEERS_SLOT || process.env.CHECKS_LOCKED
     // `slotRunner`: each check goes through it. The files in the command change on each run, so the key names the steps instead.
-    const runner = runnerOf(config, t => console.error(`peers check: ${t}`))
+    const runner = inside ? null : runnerOf(config, t => console.error(`peers check: ${t}`))
     const label = `${basename(root)}: peers check`
     const steps = fast ? [...cmd.matchAll(/echo '==> ([a-z]+)/g)].map(m => m[1]) : [] // a lint alone must not teach the size of a typecheck
     const ran = runner && await viaRunner(runner, runnerArgs(runner, [cmd], { key: ['peers check', ...extra, ...steps].join(' '), label }), { opts, tap })
     const r = ran != null ? { status: ran, ...got }
-      : fast ? { status: await inSlot(platform(process.platform), slotsOf(config), cmd, { opts, tap, who: label, say: t => console.log(`peers check: ${t}`) }), ...got }
+      : fast && !inside ? { status: await inSlot(platform(process.platform), slotsOf(config), cmd, { opts, tap, who: label, say: t => console.log(`peers check: ${t}`) }), ...got }
       : await new Promise(done => {
-          const kid = spawn(cmd, { ...opts, shell: true })
+          const kid = fast ? spawn('sh', ['-c', cmd], opts) : spawn(cmd, { ...opts, shell: true })
           tap(kid)
           kid.on('close', status => done({ ...got, status }))
           kid.on('error', e => done({ ...got, stderr: got.stderr + e.message, status: 1 }))
@@ -1248,7 +1270,7 @@ switch (cmd) {
     if (status !== 0) {
       const out = `${r.stdout ?? ''}\n${r.stderr ?? ''}`.replace(/\x1b\[[0-9;]*m/g, '')
       // biome `path:12:3`, tsc `path(12,3)`; tsc under turbo prints the path from its package's folder.
-      const hit = [...new Set([...out.matchAll(/([\w@./-]+\.[a-z]{1,5})(?::\d+:\d+|\(\d+,\d+\))/gi)].map(m => m[1].replace(/^(?:\.\.?\/)+/, '')))]
+      const hits = text => [...new Set([...text.matchAll(/([\w@./-]+\.[a-z]{1,5})(?::\d+:\d+|\(\d+,\d+\))/gi)].map(m => m[1].replace(/^(?:\.\.?\/)+/, '')))]
       const dirty = [...dirtySet()]
       const live = peers()
       const ownerOf = f => {
@@ -1259,9 +1281,13 @@ switch (cmd) {
         const who = live.filter(p => p.files[d]).map(nameOf)
         return { f: d, who: who.length ? who.join(', ') : null }
       }
-      const owners = hit.map(ownerOf)
-      const theirs = owners.filter(o => o.who && o.who !== 'you')
-      if (owners.length && theirs.length === owners.length) {
+      const theirsOf = owners => owners.filter(o => o.who && o.who !== 'you')
+      // A fast check is judged step by step: a peer's type error must not excuse tests that failed with no file named.
+      const failed = fast ? stepsOf(cmd, out).filter(s => s.code !== 0) : [{ text: out }]
+      const owned = failed.map(s => hits(s.text).map(ownerOf))
+      const theirs = [...new Map(owned.flatMap(theirsOf).map(o => [o.f, o])).values()]
+      if (fast && failed.length) console.log(`peers check: did not pass: ${failed.map(s => `${s.name} (${s.code === null ? 'did not finish' : `exit ${s.code}`})`).join(', ')}`)
+      if (owned.length && owned.every(o => o.length && theirsOf(o).length === o.length)) {
         console.log(`peers check: every failure is in a peer's uncommitted file, not yours: ${theirs.map(o => `${o.f} (${o.who})`).join(', ')}. Not counted against you.`)
         status = 0
       } else if (theirs.length) console.log(`peers check: some failures are in peers' files: ${theirs.map(o => `${o.f} (${o.who})`).join(', ')}. The rest are yours or committed code.`)

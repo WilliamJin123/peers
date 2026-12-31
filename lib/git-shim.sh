@@ -20,7 +20,7 @@ if [ -z "$PEERS_SHIM_OFF" ]; then
   for a in "$@"; do
     if [ -n "$skip" ]; then skip=; continue; fi
     case $a in
-      -C|-c|--git-dir|--work-tree|--namespace|--exec-path|--super-prefix|--config-env) skip=1 ;;
+      -C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env|--attr-source) skip=1 ;;
       -*) ;;
       *) sub=$a; break ;;
     esac

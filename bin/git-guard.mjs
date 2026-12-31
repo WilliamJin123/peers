@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { core, downSelfText, nameOf } from '../lib/core.mjs'
-import { resetTo } from '../lib/guard.mjs'
+import { gitStep, resetTo } from '../lib/guard.mjs'
 import { findSession } from '../lib/hook.mjs'
 import { downSync, nodeIo } from '../lib/io.mjs'
 import { slash, winOf } from '../lib/path.mjs'
@@ -44,7 +44,7 @@ try {
   if (self) process.stderr.write(`${downSelfText(self)}\n`)
   // -C dirs compose, as git reads them
   let dir = process.cwd()
-  for (let i = 0; i < argv.length && argv[i].startsWith('-'); i += argv[i] === '-C' || argv[i] === '-c' ? 2 : 1) if (argv[i] === '-C') dir = resolve(dir, argv[i + 1])
+  for (let i = 0; i < argv.length && argv[i].startsWith('-'); i += gitStep(argv[i])) if (argv[i] === '-C') dir = resolve(dir, argv[i + 1])
   const top = spawnSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).stdout?.trim()
   if (!top) process.exit(0) // not a repo: git says so itself
   const win = winOf(home)

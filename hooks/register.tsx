@@ -266,6 +266,7 @@ const closeNotes = async ($: any): Promise<string[]> => {
 // result, an idle one as a prompt of its own. `taken`: ids on their way, so the two paths never tell one twice.
 type Mail = { id: string; by: string; name: string | null; text: string; at: number }
 const taken = new Set<string>()
+const carried = new Set<string>() // ids in a tool result the model has not answered yet: a reload tells them again
 const subs = new Set<string>() // tool_use_ids of subagents: a message is for the main conversation
 let mailing = false
 let mailNot = 0 // no new try before this: the person stopped the turn, and a prompt is refused until they write
@@ -289,7 +290,7 @@ const mailNotes = async ($: any): Promise<string[]> => {
   if (!list.length) return []
   for (const m of list) taken.add(m.id)
   for (const m of list) $.ui.toast(previewText(m))
-  await peersCli($, ['inbox', '--told', ...list.map(m => m.id)]).catch(fail($, 'mail'))
+  for (const m of list) carried.add(m.id)
   return list.map(mailText)
 }
 const mailWake = async ($: any) => {
@@ -810,8 +811,10 @@ export const register: Register = on => {
     if (off) return next(e)
     const r: any = await next(e)
     if (!r || r.deny !== undefined) return r
+    // A subagent's result reaches only the subagent: notes and messages wait for the main conversation.
+    if (subs.delete((e as any).tool_use_id ?? '')) return r
     const notes = await closeNotes($).catch(() => [] as string[])
-    if (!subs.delete((e as any).tool_use_id ?? '')) notes.push(...(await mailNotes($).catch(() => [] as string[])))
+    notes.push(...(await mailNotes($).catch(() => [] as string[])))
     return notes.length ? { ...r, context: [...(r.context ?? []), ...notes] } : r
   }).catch(($, e, next) => (fail($, 'notes')(next.error.message ?? next.error.kind), next(e)))
 
@@ -861,12 +864,18 @@ export const register: Register = on => {
   // The text the model writes before a tool call titles that call's edits. Every chunk passes on unchanged.
   on('turn.step', async function* ($, e, next) {
     if (off) return yield* next(e)
+    // Results from before this step are in its request: once the model answers, it has their messages.
+    const had = (e as any).agentId ? [] : [...carried]
     const it = next(e)
     let text = ''
     for (;;) {
       const r = await it.next()
       if (r.done) return r.value
       const c: any = r.value
+      if (had.length) {
+        for (const id of had) carried.delete(id)
+        void peersCli($, ['inbox', '--told', ...had.splice(0)]).catch(fail($, 'mail'))
+      }
       if (c.kind === 'tool' && (e as any).agentId) {
         subs.add(c.id)
         if (subs.size > 500) subs.delete(subs.values().next().value as string)

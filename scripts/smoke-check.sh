@@ -44,7 +44,7 @@ check 'check: no worktree' "$(ls "$HOME/worktrees" 2>/dev/null | wc -l | tr -d '
 echo "{\"checkSlots\":[\"$T/s1.lock\",\"$T/s2.lock\"]$runner}" >"$HOME/.claude/peers/config.json"
 mkdir -p node_modules/.bin test
 printf '#!/bin/sh\necho "vitest $*"\n' >node_modules/.bin/vitest && chmod +x node_modules/.bin/vitest
-printf '#!/bin/sh\necho "pnpm $*"\necho "slot: $PEERS_SLOT"\n[ "$2" = vitest ] && echo "ran: $*" ; exit 0\n' >"$T/pnpm" && chmod +x "$T/pnpm"
+printf '#!/bin/sh\necho "pnpm $*"\necho "slot: $PEERS_SLOT"\n[ "$2" = vitest ] && echo "ran: $*"\n[ -s "%s/fail-$2" ] || exit 0\ncat "%s/fail-$2" >&2; exit 2\n' "$T" "$T" >"$T/pnpm" && chmod +x "$T/pnpm"
 echo '{"scripts":{"gates":"echo FULL","typecheck":"echo TC"}}' >package.json
 echo 'import { a } from "../src/a.js"' >test/a.test.ts && echo 'import { b } from "../src/b.js"' >test/b.test.ts
 git add package.json test && git commit -qm tests
@@ -52,6 +52,21 @@ out=$(PATH="$T:$PATH" A check)
 check 'fast check: typecheck runs' "$(echo "$out" | grep -c '^pnpm -s typecheck')" '1'
 check 'fast check: only the test that imports your file' "$(echo "$out" | grep '^ran:')" 'ran: -s vitest run test/a.test.ts'
 check 'fast check: it ran in one slot' "$(echo "$out" | grep -m1 '^slot:')" 'slot: 1'
+check 'fast check: inside a slot it takes no second one' "$(PEERS_SLOT=outer PATH="$T:$PATH" A check | grep '^slot:' | sort -u)" 'slot: outer'
+# Each step runs, whatever the one before it did, and each failed step is judged alone.
+set +e
+fast() { out=$(PATH="$T:$PATH" A check 2>&1); rc=$?; }
+echo 'src/b.ts(1,7): error TS2305' >"$T/fail-typecheck"; fast
+check 'fast check: a typecheck that fails in a peer'"'"'s file does not stop the tests' "$(echo "$out" | grep '^ran:')" 'ran: -s vitest run test/a.test.ts'
+check 'fast check: only the peer'"'"'s failure passes, and the step is named' "$rc $(echo "$out" | grep '^peers check: did not pass')" '0 peers check: did not pass: typecheck (exit 2)'
+echo 'something broke' >"$T/fail-vitest"; fast
+check 'fast check: tests that fail with no file named are not the peer'"'"'s failure' "$rc $(echo "$out" | grep '^peers check: did not pass')" '1 peers check: did not pass: typecheck (exit 2), tests that import your files (1) (exit 2)'
+echo 'src/a.ts:1:1 y' >"$T/fail-vitest"; fast; check 'fast check: theirs, then yours, fails' "$rc" '1'
+echo 'src/b.ts:1:1 y' >"$T/fail-vitest"; fast; check 'fast check: every step fails in the peer'"'"'s file: passes' "$rc" '0'
+rm -f "$T/fail-vitest"; sed 's/^echo "pnpm/[ "$2" = vitest ] \&\& kill -9 $PPID; &/' "$T/pnpm" >"$T/pnpm2" && cp "$T/pnpm" "$T/pnpm1" && cat "$T/pnpm2" >"$T/pnpm"; fast
+check 'fast check: a check killed in a step does not pass' "$([ "$rc" -ne 0 ] && echo red) $(echo "$out" | grep '^peers check: did not pass')" 'red peers check: did not pass: typecheck (exit 2), tests that import your files (1) (did not finish)'
+cat "$T/pnpm1" >"$T/pnpm"; rm -f "$T/fail-typecheck"
+set -e
 check 'check full: the gates script' "$(PATH="$T:$PATH" A check full | grep -c '^pnpm -s gates')" '1'
 # --status: the size, where it came from, and who holds a slot while a check runs
 echo "{\"checkLock\":\"$T/p.lock\",\"checkSlots\":3$runner}" >"$HOME/.claude/peers/config.json"
