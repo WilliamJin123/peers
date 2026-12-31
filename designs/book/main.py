@@ -25,7 +25,7 @@ end = promises('work', 640, W, 'What a session does', 'No service in the middle:
  ('aft', 'after it', 'some files changed', 'each file has one owner, or none'),
  ('com', 'a commit', 'HEAD is the one I built on', 'my hunks. Else build it again'),
  ('claim', 'a claim', 'I have the board lock', 'I hold it, and the board says so'),
- ('chk', 'a check', 'a small one waits for a free slot', 'the gate got the list of my files')], w=1080, a=230, b=660)
+ ('chk', 'a check', 'a small one waits for a free slot', 'the gate (tests, lint) got my files')], w=1080, a=230, b=660)
 arrow('hook', 'work'); mark('C', 616, W + 120)
 shape('led', 'files', 1920, W + 30, 'ledgers', width=150); arrow('edit', 'led'); text(1880, W + 185, 'One file for each session\nand repo. Anyone reads it,\none session writes it.', 18); mark('B', 2070, W + 10)
 shape('git', 'repo', 2300, W + 230, 'the checkout'); arrow('com', 'git'); mark('A', 2400, W + 200)
@@ -47,7 +47,7 @@ y = T + 1190
 text(0, y, 'Choices', 32)
 choices(y + 70, [
  ('How do many agents work in one repo?', 'one shared checkout. Each session notes its own lines', 'no merge, no install for each, and they see each other\'s work', 'every write needs an owner. A wrong guess puts a line in the wrong commit', 'a worktree for each session: a merge and an install each time', 'wrong owners cost more time than merges would (my view)'),
- ('Where is "who wrote what"?', 'one JSON file for each session and repo', 'no service, and no lock between sessions', 'the whole file is written at each edit', ['an event log: each reader must fold it', 'a broker: one more thing that must run'], 'owners go wrong again'),
- ('Warn, or block?', 'block, and only when the command reaches a peer\'s unfinished file', 'no work is lost to a warning nobody reads', 'a parser mistake stops a harmless command', 'warn: git add -A still takes the peer\'s files', 'the parser cannot read it: a small git in front of git checks it as it runs'),
- ('How do the views stay live?', 'one local server. It pushes a hash, and the view reads the rest', 'git runs once for the page, the terminal, the office and pi', 'when it is down those are gone. The band in Claude Code runs its own git', ['each chat runs git: load went to 500 to 900', 'a store fed by events: a second truth'])])
+ ('Where is "who wrote what"?', 'one JSON file for each session and repo', 'no service, and no lock between sessions', 'the whole file is written at each edit', ['an event log: each reader must fold it', 'a broker: one more thing that must run'], 'two writers of one ledger lose edits: then an event log (my view)'),
+ ('Warn, or block?', 'block, and only when the command reaches a peer\'s unfinished file', 'no work is lost to a warning nobody reads', 'a parser mistake stops a harmless command', 'warn: git add -A still takes the peer\'s files', 'it stops harmless commands more often than it saves work (my view)'),
+ ('How do the views stay live?', 'one local server. It pushes a hash, and the view reads the rest', 'git runs once for the page, the terminal, the office and pi', 'when it is down those are gone. The band in Claude Code runs its own git', ['each chat runs git: the load average went to 500 to 900', 'a store fed by events: a second truth'])])
 done()

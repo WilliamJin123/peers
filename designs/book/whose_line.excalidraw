@@ -76,9 +76,9 @@
       "strokeWidth": 1,
       "text": "Peers:     Main diagram     Whose line is it     Guard, claims, queue     Tables          Before: Careers     Next: Credvault",
       "textAlign": "left",
-      "updated": 1798707716281,
+      "updated": 1798722033774,
       "version": 1,
-      "versionNonce": 1106197294,
+      "versionNonce": 954067156,
       "verticalAlign": "top"
     },
     {
@@ -113,9 +113,9 @@
       "strokeWidth": 1,
       "text": "peers: whose line is it",
       "textAlign": "left",
-      "updated": 1798707716281,
+      "updated": 1798722033774,
       "version": 1,
-      "versionNonce": 337087987,
+      "versionNonce": 1619205717,
       "verticalAlign": "top"
     },
     {
@@ -150,9 +150,9 @@
       "strokeWidth": 1,
       "text": "Two sessions change one file at the same moment. Each line needs one owner, or a commit takes work that is not finished. A black dot is a pattern, listed at the end.",
       "textAlign": "left",
-      "updated": 1798707716281,
+      "updated": 1798722033774,
       "version": 1,
-      "versionNonce": 1438203648,
+      "versionNonce": 826181842,
       "verticalAlign": "top"
     },
     {
@@ -187,9 +187,9 @@
       "strokeWidth": 1,
       "text": "1. The ledger: lines, by their text",
       "textAlign": "left",
-      "updated": 1798707716281,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 1452083502,
+      "versionNonce": 910890447,
       "verticalAlign": "top"
     },
     {
@@ -224,9 +224,9 @@
       "strokeWidth": 1,
       "text": "Not by line number: numbers move when a peer types above. The text of a line stays the same.",
       "textAlign": "left",
-      "updated": 1798707716281,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 1929586400,
+      "versionNonce": 1066921841,
       "verticalAlign": "top"
     },
     {
@@ -269,9 +269,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 1355667178
+      "versionNonce": 133590556
     },
     {
       "id": "L~1",
@@ -305,9 +305,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 1540169712
+      "versionNonce": 797050415
     },
     {
       "id": "L~2",
@@ -354,9 +354,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 773008448
+      "versionNonce": 444421988
     },
     {
       "id": "F",
@@ -402,9 +402,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 448208448
+      "versionNonce": 1302961648
     },
     {
       "id": "F~1",
@@ -438,9 +438,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 1272225022
+      "versionNonce": 413635742
     },
     {
       "id": "F~2",
@@ -487,9 +487,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 988215255
+      "versionNonce": 1572047121
     },
     {
       "id": "L-F",
@@ -539,9 +539,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 738454458
+      "versionNonce": 101430662
     },
     {
       "id": "ed",
@@ -578,9 +578,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 1551379093
+      "versionNonce": 1242633507
     },
     {
       "id": "t9",
@@ -614,9 +614,9 @@
       "strokeWidth": 1,
       "text": "an edit tool runs",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 778434748,
+      "versionNonce": 1755112521,
       "verticalAlign": "top"
     },
     {
@@ -651,9 +651,9 @@
       "strokeWidth": 1,
       "text": "before, after = the two texts\nadded   += keys(after) - keys(before)\nremoved += keys(before) - keys(after)\nwrite my ledger",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 2123809561,
+      "versionNonce": 1635342215,
       "verticalAlign": "top"
     },
     {
@@ -690,9 +690,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 643601133
+      "versionNonce": 1321566606
     },
     {
       "id": "ed-F",
@@ -742,9 +742,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 736780518
+      "versionNonce": 1473561072
     },
     {
       "id": "t13",
@@ -778,9 +778,9 @@
       "strokeWidth": 1,
       "text": "A key is the line with its indent: 4 signs or more. A }\nhas none, and some lines repeat. Those get a near mark: a\nhash of the line and the first keyed line above or below.",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 353923633,
+      "versionNonce": 1088166579,
       "verticalAlign": "top"
     },
     {
@@ -815,9 +815,9 @@
       "strokeWidth": 1,
       "text": "A peer still holds a file when",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 1766314671,
+      "versionNonce": 125513760,
       "verticalAlign": "top"
     },
     {
@@ -852,9 +852,9 @@
       "strokeWidth": 1,
       "text": "1. it edited the file, and did not commit it since\n2. one of its lines is still not in HEAD\n3. I do not claim that same line",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 25507835,
+      "versionNonce": 302975403,
       "verticalAlign": "top"
     },
     {
@@ -889,9 +889,9 @@
       "strokeWidth": 1,
       "text": "No field says \"held\". Each reader works it out from\nthe ledger and HEAD. So a commit by any way, or an\nundo, lets go of the file, and nothing goes stale.",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 492891371,
+      "versionNonce": 1042710358,
       "verticalAlign": "top"
     },
     {
@@ -926,9 +926,9 @@
       "strokeWidth": 1,
       "text": "An example: app.ts now, against HEAD",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 264455462,
+      "versionNonce": 930363958,
       "verticalAlign": "top"
     },
     {
@@ -963,9 +963,9 @@
       "strokeWidth": 1,
       "text": "line",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
-      "versionNonce": 614842988,
+      "versionNonce": 231686409,
       "verticalAlign": "top"
     },
     {
@@ -1000,9 +1000,9 @@
       "strokeWidth": 1,
       "text": "owner",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 698270725,
+      "versionNonce": 1012231181,
       "verticalAlign": "top"
     },
     {
@@ -1037,9 +1037,9 @@
       "strokeWidth": 1,
       "text": "why",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 1919366142,
+      "versionNonce": 530858844,
       "verticalAlign": "top"
     },
     {
@@ -1080,9 +1080,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 1957977950
+      "versionNonce": 1619976582
     },
     {
       "id": "t22",
@@ -1116,9 +1116,9 @@
       "strokeWidth": 1,
       "text": "+ const limit = 20",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 752240468,
+      "versionNonce": 1747221806,
       "verticalAlign": "top"
     },
     {
@@ -1153,9 +1153,9 @@
       "strokeWidth": 1,
       "text": "A",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 1076747568,
+      "versionNonce": 1972883962,
       "verticalAlign": "top"
     },
     {
@@ -1190,9 +1190,9 @@
       "strokeWidth": 1,
       "text": "only A has the key",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 1375818877,
+      "versionNonce": 572462463,
       "verticalAlign": "top"
     },
     {
@@ -1227,9 +1227,9 @@
       "strokeWidth": 1,
       "text": "+ if (n > limit) {",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 1025697886,
+      "versionNonce": 667722208,
       "verticalAlign": "top"
     },
     {
@@ -1264,9 +1264,9 @@
       "strokeWidth": 1,
       "text": "B",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 712845706,
+      "versionNonce": 947102843,
       "verticalAlign": "top"
     },
     {
@@ -1301,9 +1301,9 @@
       "strokeWidth": 1,
       "text": "only B has the key",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 525531408,
+      "versionNonce": 1643933948,
       "verticalAlign": "top"
     },
     {
@@ -1338,9 +1338,9 @@
       "strokeWidth": 1,
       "text": "+ }",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 1488602843,
+      "versionNonce": 737044708,
       "verticalAlign": "top"
     },
     {
@@ -1375,9 +1375,9 @@
       "strokeWidth": 1,
       "text": "B",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 1291026710,
+      "versionNonce": 952024293,
       "verticalAlign": "top"
     },
     {
@@ -1412,9 +1412,9 @@
       "strokeWidth": 1,
       "text": "near mark: under B's line",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 1472451207,
+      "versionNonce": 1421652623,
       "verticalAlign": "top"
     },
     {
@@ -1449,9 +1449,9 @@
       "strokeWidth": 1,
       "text": "- return n",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 64635185,
+      "versionNonce": 1182941013,
       "verticalAlign": "top"
     },
     {
@@ -1486,9 +1486,9 @@
       "strokeWidth": 1,
       "text": "both",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 1866801014,
+      "versionNonce": 200121907,
       "verticalAlign": "top"
     },
     {
@@ -1523,9 +1523,9 @@
       "strokeWidth": 1,
       "text": "counts for neither",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 63583966,
+      "versionNonce": 1381727550,
       "verticalAlign": "top"
     },
     {
@@ -1560,9 +1560,9 @@
       "strokeWidth": 1,
       "text": "+ log(n)",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 469465838,
+      "versionNonce": 1113551826,
       "verticalAlign": "top"
     },
     {
@@ -1597,9 +1597,9 @@
       "strokeWidth": 1,
       "text": "nobody",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 72630072,
+      "versionNonce": 805166835,
       "verticalAlign": "top"
     },
     {
@@ -1634,9 +1634,9 @@
       "strokeWidth": 1,
       "text": "a person typed it",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 1971689428,
+      "versionNonce": 2117465383,
       "verticalAlign": "top"
     },
     {
@@ -1671,9 +1671,9 @@
       "strokeWidth": 1,
       "text": "2. A shell command: which files did it write?",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 1203938924,
+      "versionNonce": 1080025635,
       "verticalAlign": "top"
     },
     {
@@ -1708,9 +1708,9 @@
       "strokeWidth": 1,
       "text": "An edit tool names its file. \"npm run build\" names nothing, and three other commands run in the same folder.",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 58873187,
+      "versionNonce": 1190302705,
       "verticalAlign": "top"
     },
     {
@@ -1748,9 +1748,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716283,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 792615894
+      "versionNonce": 1044782961
     },
     {
       "id": "t40",
@@ -1784,9 +1784,9 @@
       "strokeWidth": 1,
       "text": "before",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 2133523623,
+      "versionNonce": 1518989380,
       "verticalAlign": "top"
     },
     {
@@ -1821,9 +1821,9 @@
       "strokeWidth": 1,
       "text": "snap = git status: the time and\n  text of each dirty file\nwrite my act: this command runs,\n  from now, in these places,\n  naming these files",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 2094171993,
+      "versionNonce": 1680088833,
       "verticalAlign": "top"
     },
     {
@@ -1865,9 +1865,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716283,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 1889427942
+      "versionNonce": 1781511081
     },
     {
       "id": "t43",
@@ -1901,9 +1901,9 @@
       "strokeWidth": 1,
       "text": "the command runs",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 286178874,
+      "versionNonce": 1842098631,
       "verticalAlign": "top"
     },
     {
@@ -1938,9 +1938,9 @@
       "strokeWidth": 1,
       "text": "minutes, maybe",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 669571468,
+      "versionNonce": 925220705,
       "verticalAlign": "top"
     },
     {
@@ -1978,9 +1978,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716283,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 1341062386
+      "versionNonce": 1792976736
     },
     {
       "id": "t46",
@@ -2014,9 +2014,9 @@
       "strokeWidth": 1,
       "text": "after",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 57942998,
+      "versionNonce": 741319139,
       "verticalAlign": "top"
     },
     {
@@ -2051,9 +2051,9 @@
       "strokeWidth": 1,
       "text": "for f in files with a new time:\n  if mine(f):\n    lines = old text against new\n    not named by me? lines -= what\n      peers wrote in this time\n    into my ledger",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 753808832,
+      "versionNonce": 1982561889,
       "verticalAlign": "top"
     },
     {
@@ -2104,9 +2104,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716283,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 368659828
+      "versionNonce": 91174590
     },
     {
       "id": "rn-af",
@@ -2156,9 +2156,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716283,
+      "updated": 1798722033776,
       "version": 1,
-      "versionNonce": 702923553
+      "versionNonce": 2143893273
     },
     {
       "id": "mA-50",
@@ -2194,9 +2194,9 @@
       "strokeColor": "#6741d9",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1528920014
+      "versionNonce": 965812870
     },
     {
       "id": "n2-51",
@@ -2232,9 +2232,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1671341346
+      "versionNonce": 367338919
     },
     {
       "id": "t52",
@@ -2268,9 +2268,9 @@
       "strokeWidth": 1,
       "text": "mine(f): the first line that fits decides",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1442447322,
+      "versionNonce": 236298052,
       "verticalAlign": "top"
     },
     {
@@ -2305,9 +2305,9 @@
       "strokeWidth": 1,
       "text": "about the file",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 471535700,
+      "versionNonce": 1327431593,
       "verticalAlign": "top"
     },
     {
@@ -2342,9 +2342,9 @@
       "strokeWidth": 1,
       "text": "is it mine?",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 268384140,
+      "versionNonce": 480618427,
       "verticalAlign": "top"
     },
     {
@@ -2385,9 +2385,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1708855276
+      "versionNonce": 1993603146
     },
     {
       "id": "t56",
@@ -2421,9 +2421,9 @@
       "strokeWidth": 1,
       "text": "its time is from before my command (2 s of slack)",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1601981290,
+      "versionNonce": 1166470751,
       "verticalAlign": "top"
     },
     {
@@ -2458,9 +2458,9 @@
       "strokeWidth": 1,
       "text": "no: git moved it, not a write",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1486686148,
+      "versionNonce": 1578644698,
       "verticalAlign": "top"
     },
     {
@@ -2495,9 +2495,9 @@
       "strokeWidth": 1,
       "text": "a peer's ledger says: I wrote it at that time",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1421387174,
+      "versionNonce": 880261471,
       "verticalAlign": "top"
     },
     {
@@ -2532,9 +2532,9 @@
       "strokeWidth": 1,
       "text": "no. If I name it too: the shorter act wins",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 933379447,
+      "versionNonce": 1785820416,
       "verticalAlign": "top"
     },
     {
@@ -2569,9 +2569,9 @@
       "strokeWidth": 1,
       "text": "my command names the file, or it is my tool's own file",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1116965187,
+      "versionNonce": 866852827,
       "verticalAlign": "top"
     },
     {
@@ -2606,9 +2606,9 @@
       "strokeWidth": 1,
       "text": "yes, whatever else runs",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 821389707,
+      "versionNonce": 2109332040,
       "verticalAlign": "top"
     },
     {
@@ -2643,9 +2643,9 @@
       "strokeWidth": 1,
       "text": "a peer's command runs too, and names the file",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 2056023569,
+      "versionNonce": 1874409539,
       "verticalAlign": "top"
     },
     {
@@ -2680,9 +2680,9 @@
       "strokeWidth": 1,
       "text": "no",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 310112688,
+      "versionNonce": 1158098606,
       "verticalAlign": "top"
     },
     {
@@ -2717,9 +2717,9 @@
       "strokeWidth": 1,
       "text": "a peer's command runs too, in a deeper folder",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 955991712,
+      "versionNonce": 1321087432,
       "verticalAlign": "top"
     },
     {
@@ -2754,9 +2754,9 @@
       "strokeWidth": 1,
       "text": "no: the deeper place wins",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 448529248,
+      "versionNonce": 210182414,
       "verticalAlign": "top"
     },
     {
@@ -2791,9 +2791,9 @@
       "strokeWidth": 1,
       "text": "the same depth",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1779106192,
+      "versionNonce": 1623067205,
       "verticalAlign": "top"
     },
     {
@@ -2828,9 +2828,9 @@
       "strokeWidth": 1,
       "text": "the one that started later wins",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1328212505,
+      "versionNonce": 136957896,
       "verticalAlign": "top"
     },
     {
@@ -2865,9 +2865,9 @@
       "strokeWidth": 1,
       "text": "no peer's command runs",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1703691475,
+      "versionNonce": 1615843345,
       "verticalAlign": "top"
     },
     {
@@ -2902,9 +2902,9 @@
       "strokeWidth": 1,
       "text": "yes",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 35335505,
+      "versionNonce": 1803845127,
       "verticalAlign": "top"
     },
     {
@@ -2941,9 +2941,9 @@
       "strokeColor": "#6741d9",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 695479709
+      "versionNonce": 654879321
     },
     {
       "id": "t71",
@@ -2987,9 +2987,9 @@
       "strokeWidth": 1,
       "text": "How does a shell write get an owner?",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1704578461,
+      "versionNonce": 2081666913,
       "verticalAlign": "top"
     },
     {
@@ -3024,9 +3024,9 @@
       "strokeWidth": 1,
       "text": "PICKED   a snapshot before and after, then name, place and time\n+        no root rights, and the same on every system\n-        a guess. A script that names nothing can be given to the\n         wrong session\nINSTEAD  trace the writes of each process: root on a Mac\nINSTEAD  one command at a time in a repo: no parallel work\nSWITCH   peers take is needed several times a week (my view)",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1260931855,
+      "versionNonce": 1553754127,
       "verticalAlign": "top"
     },
     {
@@ -3061,9 +3061,9 @@
       "strokeWidth": 1,
       "text": "It dies in the middle",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 950065964,
+      "versionNonce": 199651414,
       "verticalAlign": "top"
     },
     {
@@ -3098,9 +3098,9 @@
       "strokeWidth": 1,
       "text": "when",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1161326445,
+      "versionNonce": 3761070,
       "verticalAlign": "top"
     },
     {
@@ -3135,9 +3135,9 @@
       "strokeWidth": 1,
       "text": "then",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1947864083,
+      "versionNonce": 1350758582,
       "verticalAlign": "top"
     },
     {
@@ -3178,9 +3178,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1195263724
+      "versionNonce": 1071065054
     },
     {
       "id": "t77",
@@ -3214,9 +3214,9 @@
       "strokeWidth": 1,
       "text": "after its act is written",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 812916486,
+      "versionNonce": 1339665729,
       "verticalAlign": "top"
     },
     {
@@ -3251,9 +3251,9 @@
       "strokeWidth": 1,
       "text": "15 min: files it names, or deeper ones, are its",
       "textAlign": "left",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1651286058,
+      "versionNonce": 231388411,
       "verticalAlign": "top"
     },
     {
@@ -3288,9 +3288,9 @@
       "strokeWidth": 1,
       "text": "the plugin is gone, 2 min",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033777,
       "version": 1,
-      "versionNonce": 1120305697,
+      "versionNonce": 605317580,
       "verticalAlign": "top"
     },
     {
@@ -3325,9 +3325,9 @@
       "strokeWidth": 1,
       "text": "new edits have no owner. What it held, it holds",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 1451501548,
+      "versionNonce": 1733109661,
       "verticalAlign": "top"
     },
     {
@@ -3362,9 +3362,9 @@
       "strokeWidth": 1,
       "text": "while the ledger is written",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 1762710778,
+      "versionNonce": 1498246452,
       "verticalAlign": "top"
     },
     {
@@ -3372,7 +3372,7 @@
       "type": "text",
       "x": 1760,
       "y": 1297,
-      "width": 526,
+      "width": 482,
       "height": 25,
       "angle": 0,
       "autoResize": true,
@@ -3390,18 +3390,18 @@
       "link": null,
       "locked": false,
       "opacity": 100,
-      "originalText": "peers use the last good one. A commit sees none",
+      "originalText": "peers use the last good one. A commit stops",
       "roughness": 1,
       "roundness": null,
       "seed": 407319243,
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "text": "peers use the last good one. A commit sees none",
+      "text": "peers use the last good one. A commit stops",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 449907018,
+      "versionNonce": 308345688,
       "verticalAlign": "top"
     },
     {
@@ -3436,9 +3436,9 @@
       "strokeWidth": 1,
       "text": "A wrong guess is fixed by hand: peers take <file>, or\npeers drop <file>.",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 1183764074,
+      "versionNonce": 1326432008,
       "verticalAlign": "top"
     },
     {
@@ -3473,9 +3473,9 @@
       "strokeWidth": 1,
       "text": "3. A commit of only my hunks",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 634919155,
+      "versionNonce": 1095049784,
       "verticalAlign": "top"
     },
     {
@@ -3510,9 +3510,9 @@
       "strokeWidth": 1,
       "text": "Each session stages in its own index, so nobody sees another's half-staged files. HEAD is shared, and only one can move it at a time.",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 1811198225,
+      "versionNonce": 334764859,
       "verticalAlign": "top"
     },
     {
@@ -3554,9 +3554,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 363603127
+      "versionNonce": 1549045021
     },
     {
       "id": "t87",
@@ -3590,9 +3590,9 @@
       "strokeWidth": 1,
       "text": "split",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 611570100,
+      "versionNonce": 1871684672,
       "verticalAlign": "top"
     },
     {
@@ -3627,9 +3627,9 @@
       "strokeWidth": 1,
       "text": "git diff against HEAD.\nThe owner of each hunk,\nby its line keys",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 1587437534,
+      "versionNonce": 778372667,
       "verticalAlign": "top"
     },
     {
@@ -3671,9 +3671,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 2007601946
+      "versionNonce": 1198735373
     },
     {
       "id": "t90",
@@ -3707,9 +3707,9 @@
       "strokeWidth": 1,
       "text": "my own index",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 1832601736,
+      "versionNonce": 653272479,
       "verticalAlign": "top"
     },
     {
@@ -3717,7 +3717,7 @@
       "type": "text",
       "x": 449,
       "y": 1789,
-      "width": 242,
+      "width": 252,
       "height": 68,
       "angle": 0,
       "autoResize": true,
@@ -3735,18 +3735,18 @@
       "link": null,
       "locked": false,
       "opacity": 100,
-      "originalText": "HEAD, plus my hunks and\nthe mixed ones. The rest\nstays in the work tree",
+      "originalText": "HEAD, plus each hunk with\na line of mine. The rest\nstays in the work tree",
       "roughness": 1,
       "roundness": null,
       "seed": 1549244829,
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "text": "HEAD, plus my hunks and\nthe mixed ones. The rest\nstays in the work tree",
+      "text": "HEAD, plus each hunk with\na line of mine. The rest\nstays in the work tree",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 155754279,
+      "versionNonce": 367866600,
       "verticalAlign": "top"
     },
     {
@@ -3797,9 +3797,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 1261431390
+      "versionNonce": 1053116187
     },
     {
       "id": "s3",
@@ -3840,9 +3840,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 1355528485
+      "versionNonce": 1509301477
     },
     {
       "id": "t94",
@@ -3876,9 +3876,9 @@
       "strokeWidth": 1,
       "text": "the commit hooks",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 587443313,
+      "versionNonce": 473326326,
       "verticalAlign": "top"
     },
     {
@@ -3913,9 +3913,9 @@
       "strokeWidth": 1,
       "text": "run on that index. A no:\nnothing is committed",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 677775543,
+      "versionNonce": 117750661,
       "verticalAlign": "top"
     },
     {
@@ -3966,9 +3966,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 100174109
+      "versionNonce": 1216844967
     },
     {
       "id": "s4",
@@ -4013,9 +4013,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 841741119
+      "versionNonce": 1260634377
     },
     {
       "id": "t98",
@@ -4049,9 +4049,9 @@
       "strokeWidth": 1,
       "text": "swap HEAD",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 384606786,
+      "versionNonce": 1127400773,
       "verticalAlign": "top"
     },
     {
@@ -4086,9 +4086,9 @@
       "strokeWidth": 1,
       "text": "update-ref HEAD new old:\nonly if HEAD is still old",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 59520590,
+      "versionNonce": 1095455984,
       "verticalAlign": "top"
     },
     {
@@ -4139,9 +4139,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 1330291124
+      "versionNonce": 120241162
     },
     {
       "id": "s5",
@@ -4178,9 +4178,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 1971096947
+      "versionNonce": 1526455097
     },
     {
       "id": "t102",
@@ -4214,9 +4214,9 @@
       "strokeWidth": 1,
       "text": "follow up",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 1507652551,
+      "versionNonce": 155057577,
       "verticalAlign": "top"
     },
     {
@@ -4251,9 +4251,9 @@
       "strokeWidth": 1,
       "text": "the shared index gets\nthese files. My ledger\nforgets their lines",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 1245451469,
+      "versionNonce": 1313048635,
       "verticalAlign": "top"
     },
     {
@@ -4304,9 +4304,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 892094541
+      "versionNonce": 28744589
     },
     {
       "id": "n3-105",
@@ -4342,9 +4342,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 258724320
+      "versionNonce": 538140383
     },
     {
       "id": "n4-106",
@@ -4380,9 +4380,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 1819339180
+      "versionNonce": 239598431
     },
     {
       "id": "mB-107",
@@ -4418,9 +4418,9 @@
       "strokeColor": "#6741d9",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
-      "versionNonce": 921329067
+      "versionNonce": 1428669430
     },
     {
       "id": "s4-s1",
@@ -4485,9 +4485,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716284,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 1689033340
+      "versionNonce": 707744226
     },
     {
       "id": "mB-109",
@@ -4523,9 +4523,9 @@
       "strokeColor": "#6741d9",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716284,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 474763676
+      "versionNonce": 540112062
     },
     {
       "id": "t110",
@@ -4569,9 +4569,9 @@
       "strokeWidth": 1,
       "text": "How does one session commit its part?",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 1844798506,
+      "versionNonce": 2000422394,
       "verticalAlign": "top"
     },
     {
@@ -4597,18 +4597,18 @@
       "link": null,
       "locked": false,
       "opacity": 100,
-      "originalText": "PICKED   keys for each line, an own index, and a swap of\n         HEAD\n+        staged and unfinished work of peers stays out,\n         with no lock\n-        a mixed hunk, a new file and a binary go in\n         whole. A moved line can lose its owner\nINSTEAD  git apply with some hunks left out: later lines\n         landed in the wrong place\nSWITCH   two sessions often edit lines next to each other\n         (my view)",
+      "originalText": "PICKED   keys for each line, my own index, and a swap of\n         HEAD\n+        what a peer staged, and the hunks that are only\n         a peer's, stay out. No lock\n-        a mixed hunk, a new file and a binary go in\n         whole. A moved line can lose its owner\nINSTEAD  git apply with some hunks left out: later lines\n         landed in the wrong place\nSWITCH   two sessions often edit lines next to each other\n         (my view)",
       "roughness": 1,
       "roundness": null,
       "seed": 2044430804,
       "strokeColor": "#6741d9",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "text": "PICKED   keys for each line, an own index, and a swap of\n         HEAD\n+        staged and unfinished work of peers stays out,\n         with no lock\n-        a mixed hunk, a new file and a binary go in\n         whole. A moved line can lose its owner\nINSTEAD  git apply with some hunks left out: later lines\n         landed in the wrong place\nSWITCH   two sessions often edit lines next to each other\n         (my view)",
+      "text": "PICKED   keys for each line, my own index, and a swap of\n         HEAD\n+        what a peer staged, and the hunks that are only\n         a peer's, stay out. No lock\n-        a mixed hunk, a new file and a binary go in\n         whole. A moved line can lose its owner\nINSTEAD  git apply with some hunks left out: later lines\n         landed in the wrong place\nSWITCH   two sessions often edit lines next to each other\n         (my view)",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 1429270857,
+      "versionNonce": 1325453616,
       "verticalAlign": "top"
     },
     {
@@ -4643,9 +4643,9 @@
       "strokeWidth": 1,
       "text": "Which files go in",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 1928846740,
+      "versionNonce": 282873169,
       "verticalAlign": "top"
     },
     {
@@ -4653,8 +4653,8 @@
       "type": "text",
       "x": 0,
       "y": 2105,
-      "width": 594,
-      "height": 175,
+      "width": 582,
+      "height": 200,
       "angle": 0,
       "autoResize": true,
       "backgroundColor": "transparent",
@@ -4671,18 +4671,18 @@
       "link": null,
       "locked": false,
       "opacity": 100,
-      "originalText": "1. it is dirty, and in my ledger or named\n2. I still hold it\n3. my last edit is under 24 h old, or I name it\n4. a named file that only a live peer holds stays out\n5. a file no peer holds goes in whole, also the\n   lines a person typed\n6. one file in an open merge stops it all",
+      "originalText": "All three:\n1. it is dirty\n2. I hold it, or I name it and no live peer holds it\n3. my last edit is under 24 h old, or I name it\nAnd:\n4. a file no peer holds goes in whole, also the\n   lines a person typed\n5. one file in an open merge stops it all",
       "roughness": 1,
       "roundness": null,
       "seed": 796098622,
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "text": "1. it is dirty, and in my ledger or named\n2. I still hold it\n3. my last edit is under 24 h old, or I name it\n4. a named file that only a live peer holds stays out\n5. a file no peer holds goes in whole, also the\n   lines a person typed\n6. one file in an open merge stops it all",
+      "text": "All three:\n1. it is dirty\n2. I hold it, or I name it and no live peer holds it\n3. my last edit is under 24 h old, or I name it\nAnd:\n4. a file no peer holds goes in whole, also the\n   lines a person typed\n5. one file in an open merge stops it all",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 2030847165,
+      "versionNonce": 87676597,
       "verticalAlign": "top"
     },
     {
@@ -4717,9 +4717,9 @@
       "strokeWidth": 1,
       "text": "It dies ...",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 1702078941,
+      "versionNonce": 1358581386,
       "verticalAlign": "top"
     },
     {
@@ -4754,9 +4754,9 @@
       "strokeWidth": 1,
       "text": "when",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 597150079,
+      "versionNonce": 1272918844,
       "verticalAlign": "top"
     },
     {
@@ -4791,9 +4791,9 @@
       "strokeWidth": 1,
       "text": "then",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 718615512,
+      "versionNonce": 1327736232,
       "verticalAlign": "top"
     },
     {
@@ -4834,9 +4834,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716284,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 556384592
+      "versionNonce": 542591561
     },
     {
       "id": "t118",
@@ -4870,9 +4870,9 @@
       "strokeWidth": 1,
       "text": "before the swap",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 1602043817,
+      "versionNonce": 291458812,
       "verticalAlign": "top"
     },
     {
@@ -4907,9 +4907,9 @@
       "strokeWidth": 1,
       "text": "nothing happened. Loose objects stay in git",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 774742176,
+      "versionNonce": 1619021987,
       "verticalAlign": "top"
     },
     {
@@ -4944,9 +4944,9 @@
       "strokeWidth": 1,
       "text": "after the swap, before the index",
       "textAlign": "left",
-      "updated": 1798707716284,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 855216263,
+      "versionNonce": 764697784,
       "verticalAlign": "top"
     },
     {
@@ -4981,9 +4981,9 @@
       "strokeWidth": 1,
       "text": "the commit is there. The shared index still has the old text, so a\nplain git commit would undo it",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 820865624,
+      "versionNonce": 1446334774,
       "verticalAlign": "top"
     },
     {
@@ -5018,9 +5018,9 @@
       "strokeWidth": 1,
       "text": "before the ledger is saved",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 2112521215,
+      "versionNonce": 1801488673,
       "verticalAlign": "top"
     },
     {
@@ -5055,9 +5055,9 @@
       "strokeWidth": 1,
       "text": "it heals: a line that is in HEAD is not held",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 317324735,
+      "versionNonce": 1620409531,
       "verticalAlign": "top"
     },
     {
@@ -5092,9 +5092,9 @@
       "strokeWidth": 1,
       "text": "before the note to the board",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 545934751,
+      "versionNonce": 1557275310,
       "verticalAlign": "top"
     },
     {
@@ -5129,9 +5129,9 @@
       "strokeWidth": 1,
       "text": "the commit stands, the task has no note",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 795963450,
+      "versionNonce": 1211237608,
       "verticalAlign": "top"
     },
     {
@@ -5166,9 +5166,9 @@
       "strokeWidth": 1,
       "text": "4. Patterns",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 2007178736,
+      "versionNonce": 1347859337,
       "verticalAlign": "top"
     },
     {
@@ -5205,9 +5205,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 1395045143
+      "versionNonce": 1221830561
     },
     {
       "id": "t128",
@@ -5241,9 +5241,9 @@
       "strokeWidth": 1,
       "text": "Single writer",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 1638830986,
+      "versionNonce": 1812853225,
       "verticalAlign": "top"
     },
     {
@@ -5278,9 +5278,9 @@
       "strokeWidth": 1,
       "text": "One ledger for each session and repo. Everyone may\nread it, so no lock is needed between sessions.",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 444646992,
+      "versionNonce": 339001441,
       "verticalAlign": "top"
     },
     {
@@ -5315,9 +5315,9 @@
       "strokeWidth": 1,
       "text": "lib/core.mjs",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 349213407,
+      "versionNonce": 2037873666,
       "verticalAlign": "top"
     },
     {
@@ -5354,9 +5354,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 392737533
+      "versionNonce": 1040549798
     },
     {
       "id": "t132",
@@ -5390,9 +5390,9 @@
       "strokeWidth": 1,
       "text": "Presence record",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 1351066309,
+      "versionNonce": 521253040,
       "verticalAlign": "top"
     },
     {
@@ -5427,9 +5427,9 @@
       "strokeWidth": 1,
       "text": "My act says \"I am running here\". Another session uses\nit to leave my files alone.",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 1553625142,
+      "versionNonce": 2018030258,
       "verticalAlign": "top"
     },
     {
@@ -5464,9 +5464,9 @@
       "strokeWidth": 1,
       "text": "setAct, lib/core.mjs",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 438277164,
+      "versionNonce": 1327912528,
       "verticalAlign": "top"
     },
     {
@@ -5503,9 +5503,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 1878483282
+      "versionNonce": 1270109945
     },
     {
       "id": "t136",
@@ -5539,9 +5539,9 @@
       "strokeWidth": 1,
       "text": "Private workspace",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 1651335471,
+      "versionNonce": 1761811163,
       "verticalAlign": "top"
     },
     {
@@ -5549,7 +5549,7 @@
       "type": "text",
       "x": 1582,
       "y": 2543,
-      "width": 504,
+      "width": 514,
       "height": 45,
       "angle": 0,
       "autoResize": true,
@@ -5567,18 +5567,18 @@
       "link": null,
       "locked": false,
       "opacity": 100,
-      "originalText": "GIT_INDEX_FILE gives each commit an own index. The\nshared one is never read for a commit.",
+      "originalText": "GIT_INDEX_FILE gives each commit its own index. The\nshared one is never read for a commit.",
       "roughness": 1,
       "roundness": null,
       "seed": 656596162,
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "text": "GIT_INDEX_FILE gives each commit an own index. The\nshared one is never read for a commit.",
+      "text": "GIT_INDEX_FILE gives each commit its own index. The\nshared one is never read for a commit.",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 480102434,
+      "versionNonce": 452712304,
       "verticalAlign": "top"
     },
     {
@@ -5613,9 +5613,9 @@
       "strokeWidth": 1,
       "text": "commit, bin/peers.mjs",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
-      "versionNonce": 317838296,
+      "versionNonce": 511920346,
       "verticalAlign": "top"
     },
     {
@@ -5652,9 +5652,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798707716285,
+      "updated": 1798722033780,
       "version": 1,
-      "versionNonce": 1348124604
+      "versionNonce": 1026385522
     },
     {
       "id": "t140",
@@ -5688,9 +5688,9 @@
       "strokeWidth": 1,
       "text": "Compare and swap",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033780,
       "version": 1,
-      "versionNonce": 2132825467,
+      "versionNonce": 1239206100,
       "verticalAlign": "top"
     },
     {
@@ -5725,9 +5725,9 @@
       "strokeWidth": 1,
       "text": "Build on the HEAD you read, move it only if it is still\nthere, else build again. No lock is held.",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033780,
       "version": 1,
-      "versionNonce": 1721406867,
+      "versionNonce": 575468205,
       "verticalAlign": "top"
     },
     {
@@ -5762,9 +5762,9 @@
       "strokeWidth": 1,
       "text": "bin/peers.mjs",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033780,
       "version": 1,
-      "versionNonce": 2475315,
+      "versionNonce": 1577594475,
       "verticalAlign": "top"
     },
     {
@@ -5799,9 +5799,9 @@
       "strokeWidth": 1,
       "text": "5. Ask yourself",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033780,
       "version": 1,
-      "versionNonce": 1450485089,
+      "versionNonce": 1305328739,
       "verticalAlign": "top"
     },
     {
@@ -5836,9 +5836,9 @@
       "strokeWidth": 1,
       "text": "The answers are at the end of Tables.",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033780,
       "version": 1,
-      "versionNonce": 89934758,
+      "versionNonce": 1006587216,
       "verticalAlign": "top"
     },
     {
@@ -5873,9 +5873,9 @@
       "strokeWidth": 1,
       "text": "1. Two sessions commit in the same second. What happens?\n2. Fifty sessions in one checkout: what gets slow first?\n3. Why line text and not line numbers?",
       "textAlign": "left",
-      "updated": 1798707716285,
+      "updated": 1798722033780,
       "version": 1,
-      "versionNonce": 1017019615,
+      "versionNonce": 844104328,
       "verticalAlign": "top"
     },
     {
@@ -5912,7 +5912,7 @@
       "strokeWidth": 1,
       "text": "Ledger\nkey: repo + session\nagent, started, updated\nfiles: path -> File entry\ncommits: mine",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
       "versionNonce": 174906604,
       "verticalAlign": "top"
@@ -5951,7 +5951,7 @@
       "strokeWidth": 1,
       "text": "File entry\nlast: when I edited it\nadded: line keys\nremoved: line keys\nnear: marks",
       "textAlign": "left",
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
       "versionNonce": 1649698674,
       "verticalAlign": "top"
@@ -5988,7 +5988,7 @@
       "strokeWidth": 1,
       "text": "1",
       "textAlign": "center",
-      "updated": 1798707716282,
+      "updated": 1798722033775,
       "version": 1,
       "versionNonce": 1093292496,
       "verticalAlign": "middle"
@@ -6025,7 +6025,7 @@
       "strokeWidth": 1,
       "text": "A",
       "textAlign": "center",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
       "versionNonce": 1970010832,
       "verticalAlign": "middle"
@@ -6062,7 +6062,7 @@
       "strokeWidth": 1,
       "text": "2",
       "textAlign": "center",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
       "versionNonce": 995969679,
       "verticalAlign": "middle"
@@ -6099,7 +6099,7 @@
       "strokeWidth": 1,
       "text": "A",
       "textAlign": "center",
-      "updated": 1798707716283,
+      "updated": 1798722033777,
       "version": 1,
       "versionNonce": 1476293670,
       "verticalAlign": "middle"
@@ -6136,7 +6136,7 @@
       "strokeWidth": 1,
       "text": "3",
       "textAlign": "center",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
       "versionNonce": 1644250318,
       "verticalAlign": "middle"
@@ -6173,7 +6173,7 @@
       "strokeWidth": 1,
       "text": "4",
       "textAlign": "center",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
       "versionNonce": 1169474300,
       "verticalAlign": "middle"
@@ -6210,7 +6210,7 @@
       "strokeWidth": 1,
       "text": "B",
       "textAlign": "center",
-      "updated": 1798707716284,
+      "updated": 1798722033778,
       "version": 1,
       "versionNonce": 131728724,
       "verticalAlign": "middle"
@@ -6247,7 +6247,7 @@
       "strokeWidth": 1,
       "text": "HEAD moved: build again, 5 times at most",
       "textAlign": "center",
-      "updated": 1798707716284,
+      "updated": 1798722033779,
       "version": 1,
       "versionNonce": 2006481034,
       "verticalAlign": "middle"
@@ -6284,7 +6284,7 @@
       "strokeWidth": 1,
       "text": "B",
       "textAlign": "center",
-      "updated": 1798707716284,
+      "updated": 1798722033779,
       "version": 1,
       "versionNonce": 281670498,
       "verticalAlign": "middle"
@@ -6321,7 +6321,7 @@
       "strokeWidth": 1,
       "text": "1",
       "textAlign": "center",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
       "versionNonce": 1182189822,
       "verticalAlign": "middle"
@@ -6358,7 +6358,7 @@
       "strokeWidth": 1,
       "text": "2",
       "textAlign": "center",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
       "versionNonce": 1152355368,
       "verticalAlign": "middle"
@@ -6395,7 +6395,7 @@
       "strokeWidth": 1,
       "text": "3",
       "textAlign": "center",
-      "updated": 1798707716285,
+      "updated": 1798722033779,
       "version": 1,
       "versionNonce": 638894205,
       "verticalAlign": "middle"
@@ -6432,7 +6432,7 @@
       "strokeWidth": 1,
       "text": "4",
       "textAlign": "center",
-      "updated": 1798707716285,
+      "updated": 1798722033780,
       "version": 1,
       "versionNonce": 276729034,
       "verticalAlign": "middle"
