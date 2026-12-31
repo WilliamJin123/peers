@@ -67,7 +67,7 @@ table(1340, Y + 100, [430, 200, 640], [
  ('pi and Codex count as live', '12 h', 'After the last write. Claude Code: while it runs'),
  ('plugin beat, down', '30 s, 2 min', ''),
  ('an act is old after', '15 min', 'Then other commands stop leaving files to it'),
- ('a dead holder keeps a task', '2 h', 'Then the sweep gives it back'),
+ ('a dead holder keeps a task', '2 h', 'After its last write. pi and Codex: 12 h'),
  ('lock is stale', '10 min', 'Or at once when its process is dead'),
  ('messages', '20 in 10 min', 'From one session to another'),
  ('commit tries', '5', 'When HEAD moved')], ('fixed', 'now', ''))
@@ -81,12 +81,12 @@ a = table(0, Y + 70, [430, 780], [
  ('A peer commits first', 'Build again on the new HEAD, 5 times'),
  ('The pre-commit hook says no', 'Nothing is committed')], ('what', 'then'))
 b = table(1340, Y + 70, [430, 840], [
- ('The board is down: claim', 'My old claim comes back, and it fails'),
+ ('The board is down: claim', 'The claim is undone, and the command fails'),
  ('The board is down: close', 'I still hold the task'),
  ('The board is down: a note', 'The commit stands, the note waits'),
  ('A session is silent all night', 'Claude Code: its files stay guarded. pi, Codex: 12 h, then free'),
- ('The view server dies', 'The page and the band of pi are gone. Claude Code: every 2 s'),
- ('A session dies with a task', 'Its files are free at once. The task after 2 h, at the next sweep')], ('what', 'then'))
+ ('The view server dies', 'The page and the band of pi are gone. The band of Claude Code\nthen runs git itself, each 2 s'),
+ ('A session dies with a task', 'Claude Code: files free at once, its task 2 h after its last write.\npi, Codex: both 12 h after it. A sweep then frees the task')], ('what', 'then'))
 
 Y = max(a, b) + 60
 head(Y, 'More choices')

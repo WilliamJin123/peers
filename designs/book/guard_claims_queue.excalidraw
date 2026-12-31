@@ -76,9 +76,9 @@
       "strokeWidth": 1,
       "text": "Peers:     Main diagram     Whose line is it     Guard, claims, queue     Tables          Before: Careers     Next: Credvault",
       "textAlign": "left",
-      "updated": 1798738864897,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 2106367088,
+      "versionNonce": 984556927,
       "verticalAlign": "top"
     },
     {
@@ -113,9 +113,9 @@
       "strokeWidth": 1,
       "text": "peers: guard, claims, queue",
       "textAlign": "left",
-      "updated": 1798738864897,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1591072353,
+      "versionNonce": 1012257728,
       "verticalAlign": "top"
     },
     {
@@ -150,9 +150,9 @@
       "strokeWidth": 1,
       "text": "Sessions do not talk to each other to agree. They read the same files. A black dot is a pattern, listed at the end.",
       "textAlign": "left",
-      "updated": 1798738864897,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1289371814,
+      "versionNonce": 22662159,
       "verticalAlign": "top"
     },
     {
@@ -187,9 +187,9 @@
       "strokeWidth": 1,
       "text": "1. The guard: may this command run?",
       "textAlign": "left",
-      "updated": 1798738864897,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 31998200,
+      "versionNonce": 1879970202,
       "verticalAlign": "top"
     },
     {
@@ -224,9 +224,9 @@
       "strokeWidth": 1,
       "text": "git add -A, git stash or a formatter would stage, throw away or rewrite work that a peer has not finished.",
       "textAlign": "left",
-      "updated": 1798738864897,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1594146340,
+      "versionNonce": 657155756,
       "verticalAlign": "top"
     },
     {
@@ -264,9 +264,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864897,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 128821426
+      "versionNonce": 1993508931
     },
     {
       "id": "t6",
@@ -300,9 +300,9 @@
       "strokeWidth": 1,
       "text": "read the command",
       "textAlign": "left",
-      "updated": 1798738864897,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 926891743,
+      "versionNonce": 718857206,
       "verticalAlign": "top"
     },
     {
@@ -337,9 +337,9 @@
       "strokeWidth": 1,
       "text": "hits = scan(text)\neach: what it does, to which files\ncheckout of a branch: the whole tree\nan unknown $VAR: our git decides",
       "textAlign": "left",
-      "updated": 1798738864897,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1689943720,
+      "versionNonce": 1919460956,
       "verticalAlign": "top"
     },
     {
@@ -376,9 +376,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864897,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1030142429
+      "versionNonce": 3997873
     },
     {
       "id": "g",
@@ -428,9 +428,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1630722417
+      "versionNonce": 635077807
     },
     {
       "id": "g~1",
@@ -464,9 +464,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 5583032
+      "versionNonce": 301272424
     },
     {
       "id": "g~2",
@@ -500,9 +500,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1922239783
+      "versionNonce": 1800521662
     },
     {
       "id": "g~3",
@@ -549,9 +549,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1694275372
+      "versionNonce": 1942193938
     },
     {
       "id": "g~4",
@@ -598,9 +598,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 327240971
+      "versionNonce": 1521723012
     },
     {
       "id": "g~5",
@@ -647,9 +647,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 794509488
+      "versionNonce": 583947543
     },
     {
       "id": "t10",
@@ -657,7 +657,7 @@
       "x": 443,
       "y": 418,
       "width": 393,
-      "height": 112,
+      "height": 135,
       "angle": 0,
       "autoResize": true,
       "backgroundColor": "transparent",
@@ -674,18 +674,18 @@
       "link": null,
       "locked": false,
       "opacity": 100,
-      "originalText": "1. it stages, discards, switches\n   branch, formats, or runs the gate\n2. a live peer edited a file it reaches\n3. that file is not committed\n4. the peer still holds it",
+      "originalText": "1. it stages, discards, switches\n   branch or formats. Or runs all\n   tests: open work would fail them\n2. a live peer edited a file it reaches\n3. that file is not committed\n4. the peer still holds it",
       "roughness": 1,
       "roundness": null,
       "seed": 1560990478,
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "text": "1. it stages, discards, switches\n   branch, formats, or runs the gate\n2. a live peer edited a file it reaches\n3. that file is not committed\n4. the peer still holds it",
+      "text": "1. it stages, discards, switches\n   branch or formats. Or runs all\n   tests: open work would fail them\n2. a live peer edited a file it reaches\n3. that file is not committed\n4. the peer still holds it",
       "textAlign": "left",
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1897943451,
+      "versionNonce": 2141554191,
       "verticalAlign": "top"
     },
     {
@@ -736,9 +736,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 982447561
+      "versionNonce": 2102282304
     },
     {
       "id": "run",
@@ -775,9 +775,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1876718664
+      "versionNonce": 294794022
     },
     {
       "id": "t13",
@@ -811,9 +811,9 @@
       "strokeWidth": 1,
       "text": "no: it runs",
       "textAlign": "left",
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 2111567697,
+      "versionNonce": 1057702311,
       "verticalAlign": "top"
     },
     {
@@ -848,9 +848,9 @@
       "strokeWidth": 1,
       "text": "then a warning, when it did\ntouch a peer's file",
       "textAlign": "left",
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 502438943,
+      "versionNonce": 1144729045,
       "verticalAlign": "top"
     },
     {
@@ -901,9 +901,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 377026028
+      "versionNonce": 2081115662
     },
     {
       "id": "den",
@@ -940,9 +940,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1695049437
+      "versionNonce": 1179350780
     },
     {
       "id": "t17",
@@ -976,9 +976,9 @@
       "strokeWidth": 1,
       "text": "yes: nothing runs",
       "textAlign": "left",
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1867253304,
+      "versionNonce": 1051520265,
       "verticalAlign": "top"
     },
     {
@@ -1013,9 +1013,9 @@
       "strokeWidth": 1,
       "text": "the model reads which files,\nwhose they are, and what to\ndo in its place",
       "textAlign": "left",
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 923784314,
+      "versionNonce": 858659223,
       "verticalAlign": "top"
     },
     {
@@ -1076,9 +1076,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1975362139
+      "versionNonce": 671183691
     },
     {
       "id": "mA-20",
@@ -1114,9 +1114,9 @@
       "strokeColor": "#6741d9",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 971569142
+      "versionNonce": 685844071
     },
     {
       "id": "t21",
@@ -1150,9 +1150,9 @@
       "strokeWidth": 1,
       "text": "A second look, as git runs",
       "textAlign": "left",
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 367080371,
+      "versionNonce": 64177158,
       "verticalAlign": "top"
     },
     {
@@ -1196,9 +1196,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864899,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1748010376
+      "versionNonce": 718622979
     },
     {
       "id": "sh~1",
@@ -1245,9 +1245,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864899,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 10264058
+      "versionNonce": 687996672
     },
     {
       "id": "sh~2",
@@ -1280,9 +1280,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864899,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1105491026
+      "versionNonce": 1124888705
     },
     {
       "id": "sh~3",
@@ -1315,9 +1315,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864899,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 641354702
+      "versionNonce": 721350785
     },
     {
       "id": "sh~4",
@@ -1350,9 +1350,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864899,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1807089944
+      "versionNonce": 1417200507
     },
     {
       "id": "sh~5",
@@ -1403,9 +1403,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864899,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1559945506
+      "versionNonce": 1299292775
     },
     {
       "id": "sh~6",
@@ -1452,9 +1452,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864899,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 705029434
+      "versionNonce": 957170240
     },
     {
       "id": "rg",
@@ -1496,9 +1496,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864899,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1931217675
+      "versionNonce": 582866605
     },
     {
       "id": "rg~1",
@@ -1531,9 +1531,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864899,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 2096734539
+      "versionNonce": 2051067843
     },
     {
       "id": "rg~2",
@@ -1566,9 +1566,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864899,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 912663923
+      "versionNonce": 1284904232
     },
     {
       "id": "rg~3",
@@ -1601,9 +1601,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864899,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1796804675
+      "versionNonce": 797831474
     },
     {
       "id": "rg~4",
@@ -1650,9 +1650,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864899,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 1214629162
+      "versionNonce": 1888214055
     },
     {
       "id": "rg~5",
@@ -1709,9 +1709,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864899,
+      "updated": 1798744786069,
       "version": 1,
-      "versionNonce": 2021393078
+      "versionNonce": 64012985
     },
     {
       "id": "sh-rg",
@@ -1766,9 +1766,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864899,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1654547621
+      "versionNonce": 2019252758
     },
     {
       "id": "t25",
@@ -1802,9 +1802,9 @@
       "strokeWidth": 1,
       "text": "A script can hide git from the parser. So a\nsmall git comes first on PATH: it sees the real\nwords and the real folder. 7 ms a call, 240 ms\nwhen it must check.",
       "textAlign": "left",
-      "updated": 1798738864899,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 304333841,
+      "versionNonce": 1719971386,
       "verticalAlign": "top"
     },
     {
@@ -1839,9 +1839,9 @@
       "strokeWidth": 1,
       "text": "Not covered: sed -i or rm on a file of a peer. It\nruns, then warns (not for rm of a new file).\nmerge, rebase, pull: git itself does not write\nover an open file. An autostash would: stopped.",
       "textAlign": "left",
-      "updated": 1798738864899,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1069428638,
+      "versionNonce": 769429094,
       "verticalAlign": "top"
     },
     {
@@ -1878,9 +1878,9 @@
       "strokeColor": "#6741d9",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864899,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 746369795
+      "versionNonce": 70481054
     },
     {
       "id": "t28",
@@ -1924,9 +1924,9 @@
       "strokeWidth": 1,
       "text": "Our check itself breaks. Then what? (my view)",
       "textAlign": "left",
-      "updated": 1798738864899,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1962280910,
+      "versionNonce": 244483918,
       "verticalAlign": "top"
     },
     {
@@ -1961,9 +1961,9 @@
       "strokeWidth": 1,
       "text": "PICKED   the command runs\n+        a bug in peers never stops all agents\n-        for that time nothing guards the files of a peer\nINSTEAD  deny when unsure: one bad release and nobody can\n         work (my view)",
       "textAlign": "left",
-      "updated": 1798738864899,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 798491118,
+      "versionNonce": 1127800467,
       "verticalAlign": "top"
     },
     {
@@ -1998,9 +1998,9 @@
       "strokeWidth": 1,
       "text": "2. The queue: a task reaches one free session",
       "textAlign": "left",
-      "updated": 1798738864899,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 2100012876,
+      "versionNonce": 132817812,
       "verticalAlign": "top"
     },
     {
@@ -2035,9 +2035,9 @@
       "strokeWidth": 1,
       "text": "The session takes the task itself. Nobody pushes: only the session knows if it is busy, or if a person is typing in it.",
       "textAlign": "left",
-      "updated": 1798738864899,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 99186606,
+      "versionNonce": 1753965656,
       "verticalAlign": "top"
     },
     {
@@ -2080,9 +2080,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1212118625
+      "versionNonce": 420274924
     },
     {
       "id": "q~1",
@@ -2116,9 +2116,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 773793479
+      "versionNonce": 130652140
     },
     {
       "id": "q~2",
@@ -2165,9 +2165,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1716933376
+      "versionNonce": 989981515
     },
     {
       "id": "q~3",
@@ -2214,9 +2214,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1803457606
+      "versionNonce": 150697064
     },
     {
       "id": "q~4",
@@ -2263,9 +2263,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 709555278
+      "versionNonce": 1340283128
     },
     {
       "id": "q~5",
@@ -2312,17 +2312,17 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1469876269
+      "versionNonce": 2122688371
     },
     {
       "id": "t33",
       "type": "text",
       "x": 0,
       "y": 1050,
-      "width": 232,
-      "height": 45,
+      "width": 222,
+      "height": 90,
       "angle": 0,
       "autoResize": true,
       "backgroundColor": "transparent",
@@ -2339,18 +2339,18 @@
       "link": null,
       "locked": false,
       "opacity": 100,
-      "originalText": "In order. Each has a\nlane, or a pinned name.",
+      "originalText": "In order. Each has a\nlane (\"main\", or one\nyou name), or the name\nof a session.",
       "roughness": 1,
       "roundness": null,
       "seed": 2050487705,
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "text": "In order. Each has a\nlane, or a pinned name.",
+      "text": "In order. Each has a\nlane (\"main\", or one\nyou name), or the name\nof a session.",
       "textAlign": "left",
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 33581567,
+      "versionNonce": 115526767,
       "verticalAlign": "top"
     },
     {
@@ -2397,9 +2397,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 750510834
+      "versionNonce": 2007115295
     },
     {
       "id": "fr~1",
@@ -2433,9 +2433,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 168883273
+      "versionNonce": 1794047799
     },
     {
       "id": "fr~2",
@@ -2469,9 +2469,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1777942942
+      "versionNonce": 1092178360
     },
     {
       "id": "fr~3",
@@ -2518,9 +2518,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 2131832377
+      "versionNonce": 1688486814
     },
     {
       "id": "fr~4",
@@ -2567,9 +2567,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1046117457
+      "versionNonce": 627307033
     },
     {
       "id": "fr~5",
@@ -2616,9 +2616,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 2096062331
+      "versionNonce": 1464983761
     },
     {
       "id": "t35",
@@ -2652,9 +2652,9 @@
       "strokeWidth": 1,
       "text": "1. I hold no task, or one not told\n2. idle for 60 s, no question open\n3. the prompt box is empty\n4. pinned to me, or in my lane",
       "textAlign": "left",
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1644234561,
+      "versionNonce": 623598254,
       "verticalAlign": "top"
     },
     {
@@ -2705,9 +2705,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 986475080
+      "versionNonce": 1768676662
     },
     {
       "id": "tk",
@@ -2748,9 +2748,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1924467796
+      "versionNonce": 111893909
     },
     {
       "id": "t38",
@@ -2784,9 +2784,9 @@
       "strokeWidth": 1,
       "text": "peers next --auto",
       "textAlign": "left",
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 276692144,
+      "versionNonce": 1920683579,
       "verticalAlign": "top"
     },
     {
@@ -2821,9 +2821,9 @@
       "strokeWidth": 1,
       "text": "with the lock:\n  if I hold one not told: that one\n  item = the first I may take,\n         and nobody holds\n  write my claim: told = false\n  write the queue without it\nthen: Done on the board? the next one\nthe board says In Progress",
       "textAlign": "left",
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 671050890,
+      "versionNonce": 409727961,
       "verticalAlign": "top"
     },
     {
@@ -2860,9 +2860,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 171089348
+      "versionNonce": 392572666
     },
     {
       "id": "fr-tk",
@@ -2912,9 +2912,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 181895338
+      "versionNonce": 801598273
     },
     {
       "id": "sub",
@@ -2955,9 +2955,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1021897080
+      "versionNonce": 63855478
     },
     {
       "id": "t43",
@@ -2991,9 +2991,9 @@
       "strokeWidth": 1,
       "text": "the plugin",
       "textAlign": "left",
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 2005918595,
+      "versionNonce": 1550594784,
       "verticalAlign": "top"
     },
     {
@@ -3028,9 +3028,9 @@
       "strokeWidth": 1,
       "text": "if its id is in the chat: skip\nsubmit it as a prompt, with\n  its id in it\npeers next --told id",
       "textAlign": "left",
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1807164225,
+      "versionNonce": 2125759042,
       "verticalAlign": "top"
     },
     {
@@ -3067,9 +3067,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1776289515
+      "versionNonce": 768234782
     },
     {
       "id": "tk-sub",
@@ -3119,9 +3119,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1136854659
+      "versionNonce": 414285463
     },
     {
       "id": "mB-47",
@@ -3157,9 +3157,9 @@
       "strokeColor": "#6741d9",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1358996982
+      "versionNonce": 1553114835
     },
     {
       "id": "do",
@@ -3201,9 +3201,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 287370247
+      "versionNonce": 365111715
     },
     {
       "id": "do~1",
@@ -3237,9 +3237,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 21642114
+      "versionNonce": 185040260
     },
     {
       "id": "do~2",
@@ -3286,9 +3286,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1169514667
+      "versionNonce": 1231503535
     },
     {
       "id": "do~3",
@@ -3321,9 +3321,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 612460992
+      "versionNonce": 590191554
     },
     {
       "id": "do~4",
@@ -3356,9 +3356,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1083188547
+      "versionNonce": 1804382467
     },
     {
       "id": "do~5",
@@ -3391,9 +3391,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 107032772
+      "versionNonce": 926835455
     },
     {
       "id": "do~6",
@@ -3454,9 +3454,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 316947880
+      "versionNonce": 1022732480
     },
     {
       "id": "sub-do",
@@ -3506,9 +3506,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 31100714
+      "versionNonce": 1313363595
     },
     {
       "id": "mB-50",
@@ -3544,9 +3544,9 @@
       "strokeColor": "#6741d9",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1944612545
+      "versionNonce": 1560297567
     },
     {
       "id": "t51",
@@ -3590,9 +3590,9 @@
       "strokeWidth": 1,
       "text": "Who gives a task to a session?",
       "textAlign": "left",
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1474220875,
+      "versionNonce": 1084420263,
       "verticalAlign": "top"
     },
     {
@@ -3627,9 +3627,9 @@
       "strokeWidth": 1,
       "text": "PICKED   its own plugin pulls it, and enters it as a\n         prompt\n+        it comes only when the session is free. The chat\n         itself is the receipt\n-        an agent with no plugin runs peers next by hand\nINSTEAD  send it a message: the sender must know who is\n         free\nINSTEAD  put it in the box: a person must press a key\nSWITCH   tasks must reach agents with no plugin (my view)",
       "textAlign": "left",
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1962879649,
+      "versionNonce": 2091894466,
       "verticalAlign": "top"
     },
     {
@@ -3664,9 +3664,9 @@
       "strokeWidth": 1,
       "text": "It dies ...",
       "textAlign": "left",
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 183056979,
+      "versionNonce": 2107259011,
       "verticalAlign": "top"
     },
     {
@@ -3701,9 +3701,9 @@
       "strokeWidth": 1,
       "text": "when",
       "textAlign": "left",
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1538310475,
+      "versionNonce": 2092474619,
       "verticalAlign": "top"
     },
     {
@@ -3738,9 +3738,9 @@
       "strokeWidth": 1,
       "text": "then",
       "textAlign": "left",
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 231415737,
+      "versionNonce": 1595228092,
       "verticalAlign": "top"
     },
     {
@@ -3781,9 +3781,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 35284904
+      "versionNonce": 1869107609
     },
     {
       "id": "t57",
@@ -3817,9 +3817,9 @@
       "strokeWidth": 1,
       "text": "after the claim, before the queue is written",
       "textAlign": "left",
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 228995844,
+      "versionNonce": 335103047,
       "verticalAlign": "top"
     },
     {
@@ -3854,9 +3854,9 @@
       "strokeWidth": 1,
       "text": "the task is in both. Next time anyone looks, a held task leaves the queue",
       "textAlign": "left",
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1719424979,
+      "versionNonce": 10824440,
       "verticalAlign": "top"
     },
     {
@@ -3891,9 +3891,9 @@
       "strokeWidth": 1,
       "text": "after the take, before the prompt",
       "textAlign": "left",
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1405238128,
+      "versionNonce": 230020413,
       "verticalAlign": "top"
     },
     {
@@ -3928,9 +3928,9 @@
       "strokeWidth": 1,
       "text": "told is false: the next look enters it",
       "textAlign": "left",
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1097729513,
+      "versionNonce": 265995013,
       "verticalAlign": "top"
     },
     {
@@ -3965,9 +3965,9 @@
       "strokeWidth": 1,
       "text": "after the prompt, before told",
       "textAlign": "left",
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 818714948,
+      "versionNonce": 10748933,
       "verticalAlign": "top"
     },
     {
@@ -4002,9 +4002,9 @@
       "strokeWidth": 1,
       "text": "the id is in the chat, so it is only marked",
       "textAlign": "left",
-      "updated": 1798738864902,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1352611394,
+      "versionNonce": 1487586991,
       "verticalAlign": "top"
     },
     {
@@ -4039,9 +4039,9 @@
       "strokeWidth": 1,
       "text": "with the task in hand",
       "textAlign": "left",
-      "updated": 1798738864902,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 657279886,
+      "versionNonce": 261803439,
       "verticalAlign": "top"
     },
     {
@@ -4076,9 +4076,9 @@
       "strokeWidth": 1,
       "text": "after 2 h, the next peers ready or sweep puts it first in the queue.\nIts prompt then says who had it, and the commits so far",
       "textAlign": "left",
-      "updated": 1798738864902,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 257609457,
+      "versionNonce": 754662135,
       "verticalAlign": "top"
     },
     {
@@ -4113,9 +4113,9 @@
       "strokeWidth": 1,
       "text": "3. One lock, and an outbox",
       "textAlign": "left",
-      "updated": 1798738864902,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 783213837,
+      "versionNonce": 797786137,
       "verticalAlign": "top"
     },
     {
@@ -4150,9 +4150,9 @@
       "strokeWidth": 1,
       "text": "A task board can be slow, or down. Work goes on.",
       "textAlign": "left",
-      "updated": 1798738864902,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 518191230,
+      "versionNonce": 884406383,
       "verticalAlign": "top"
     },
     {
@@ -4185,9 +4185,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864902,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1185896941
+      "versionNonce": 1588197003
     },
     {
       "id": "t68",
@@ -4221,9 +4221,9 @@
       "strokeWidth": 1,
       "text": "the lock",
       "textAlign": "left",
-      "updated": 1798738864902,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1645760628,
+      "versionNonce": 1089051221,
       "verticalAlign": "top"
     },
     {
@@ -4258,9 +4258,9 @@
       "strokeWidth": 1,
       "text": "mkdir .lock: only one can make it\nwrite my process number in it\nstale if that process is dead,\n  or it is over 10 min old\nstale: rename it, take a new one\nbefore each write: is it still mine?",
       "textAlign": "left",
-      "updated": 1798738864902,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 905348642,
+      "versionNonce": 1984915920,
       "verticalAlign": "top"
     },
     {
@@ -4297,9 +4297,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864902,
+      "updated": 1798744786070,
       "version": 1,
-      "versionNonce": 1925834314
+      "versionNonce": 1734474915
     },
     {
       "id": "ob",
@@ -4331,9 +4331,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864902,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 585425867
+      "versionNonce": 778158974
     },
     {
       "id": "t72",
@@ -4367,9 +4367,9 @@
       "strokeWidth": 1,
       "text": "the outbox",
       "textAlign": "left",
-      "updated": 1798738864902,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 984288725,
+      "versionNonce": 1887698035,
       "verticalAlign": "top"
     },
     {
@@ -4404,9 +4404,9 @@
       "strokeWidth": 1,
       "text": "log \"send\": the note, with an id\ncall the board\nlog \"sent\"\nno \"sent\": the next commit or\n  claim tries again, 5 in all",
       "textAlign": "left",
-      "updated": 1798738864902,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 397266463,
+      "versionNonce": 1823501924,
       "verticalAlign": "top"
     },
     {
@@ -4443,9 +4443,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864902,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1385755647
+      "versionNonce": 1211551144
     },
     {
       "id": "mC-75",
@@ -4481,9 +4481,9 @@
       "strokeColor": "#6741d9",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864902,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1513443390
+      "versionNonce": 1395695855
     },
     {
       "id": "t76",
@@ -4517,9 +4517,9 @@
       "strokeWidth": 1,
       "text": "Which way does a write go?",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 375792701,
+      "versionNonce": 151756836,
       "verticalAlign": "top"
     },
     {
@@ -4554,9 +4554,9 @@
       "strokeWidth": 1,
       "text": "what",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 447443373,
+      "versionNonce": 1700027774,
       "verticalAlign": "top"
     },
     {
@@ -4591,9 +4591,9 @@
       "strokeWidth": 1,
       "text": "how",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 2113790434,
+      "versionNonce": 743369600,
       "verticalAlign": "top"
     },
     {
@@ -4634,9 +4634,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 997363896
+      "versionNonce": 2056913255
     },
     {
       "id": "t80",
@@ -4670,9 +4670,9 @@
       "strokeWidth": 1,
       "text": "claim, close",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 130614658,
+      "versionNonce": 202102453,
       "verticalAlign": "top"
     },
     {
@@ -4707,9 +4707,9 @@
       "strokeWidth": 1,
       "text": "to the board, with the lock held",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1620989624,
+      "versionNonce": 1692922916,
       "verticalAlign": "top"
     },
     {
@@ -4744,9 +4744,9 @@
       "strokeWidth": 1,
       "text": "a commit note, next",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1171735109,
+      "versionNonce": 1417640057,
       "verticalAlign": "top"
     },
     {
@@ -4781,9 +4781,9 @@
       "strokeWidth": 1,
       "text": "by the outbox, after the lock",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 999473981,
+      "versionNonce": 1003719702,
       "verticalAlign": "top"
     },
     {
@@ -4818,9 +4818,9 @@
       "strokeWidth": 1,
       "text": "sweep",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 721376425,
+      "versionNonce": 1531595113,
       "verticalAlign": "top"
     },
     {
@@ -4855,9 +4855,9 @@
       "strokeWidth": 1,
       "text": "reads the board and the claims, and\nwrites what differs",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 496603161,
+      "versionNonce": 749266840,
       "verticalAlign": "top"
     },
     {
@@ -4894,9 +4894,9 @@
       "strokeColor": "#6741d9",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1080437230
+      "versionNonce": 1133384552
     },
     {
       "id": "t87",
@@ -4940,9 +4940,9 @@
       "strokeWidth": 1,
       "text": "The board does not answer. What then? (my view)",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 630926832,
+      "versionNonce": 1746307342,
       "verticalAlign": "top"
     },
     {
@@ -4968,18 +4968,18 @@
       "link": null,
       "locked": false,
       "opacity": 100,
-      "originalText": "PICKED   claim and close wait for it. Notes go in an\n         outbox\n+        nobody claims by hand a task the board does not\n         know\n-        a slow board holds the lock for all. Each call\n         stops after 30 s\nINSTEAD  all by the outbox: a claim can clash with\n         another machine and nobody sees it (my view)",
+      "originalText": "PICKED   claim and close fail without it. Notes go in an\n         outbox\n+        nobody claims by hand a task the board does not\n         know\n-        a slow board holds the lock for all. Each call\n         stops after 30 s\nINSTEAD  all by the outbox: a claim can clash with\n         another machine and nobody sees it (my view)",
       "roughness": 1,
       "roundness": null,
       "seed": 1913392481,
       "strokeColor": "#6741d9",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "text": "PICKED   claim and close wait for it. Notes go in an\n         outbox\n+        nobody claims by hand a task the board does not\n         know\n-        a slow board holds the lock for all. Each call\n         stops after 30 s\nINSTEAD  all by the outbox: a claim can clash with\n         another machine and nobody sees it (my view)",
+      "text": "PICKED   claim and close fail without it. Notes go in an\n         outbox\n+        nobody claims by hand a task the board does not\n         know\n-        a slow board holds the lock for all. Each call\n         stops after 30 s\nINSTEAD  all by the outbox: a claim can clash with\n         another machine and nobody sees it (my view)",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1778148632,
+      "versionNonce": 1935195825,
       "verticalAlign": "top"
     },
     {
@@ -5014,9 +5014,9 @@
       "strokeWidth": 1,
       "text": "4. A message from one session to another",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1374780219,
+      "versionNonce": 1227470756,
       "verticalAlign": "top"
     },
     {
@@ -5054,9 +5054,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 748906281
+      "versionNonce": 2127868297
     },
     {
       "id": "t91",
@@ -5090,9 +5090,9 @@
       "strokeWidth": 1,
       "text": "send",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 798954149,
+      "versionNonce": 1139934996,
       "verticalAlign": "top"
     },
     {
@@ -5127,9 +5127,9 @@
       "strokeWidth": 1,
       "text": "write a temp file, then\nrename it into new/ of B",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 2761990,
+      "versionNonce": 621177368,
       "verticalAlign": "top"
     },
     {
@@ -5171,9 +5171,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1673354136
+      "versionNonce": 1054061232
     },
     {
       "id": "t94",
@@ -5207,9 +5207,9 @@
       "strokeWidth": 1,
       "text": "B looks, every 2 s",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 758979997,
+      "versionNonce": 794456425,
       "verticalAlign": "top"
     },
     {
@@ -5244,9 +5244,9 @@
       "strokeWidth": 1,
       "text": "idle: it is woken. Busy:\nafter its next tool call",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1873868866,
+      "versionNonce": 905259080,
       "verticalAlign": "top"
     },
     {
@@ -5297,9 +5297,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 787902680
+      "versionNonce": 2029897924
     },
     {
       "id": "m3",
@@ -5340,9 +5340,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 826722272
+      "versionNonce": 2060797295
     },
     {
       "id": "t98",
@@ -5376,9 +5376,9 @@
       "strokeWidth": 1,
       "text": "tell the model",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1054812350,
+      "versionNonce": 1519768497,
       "verticalAlign": "top"
     },
     {
@@ -5413,9 +5413,9 @@
       "strokeWidth": 1,
       "text": "the text is added to the\nresult of that tool",
       "textAlign": "left",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1315390399,
+      "versionNonce": 1596324606,
       "verticalAlign": "top"
     },
     {
@@ -5466,9 +5466,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864904,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1651893285
+      "versionNonce": 1690867650
     },
     {
       "id": "m4",
@@ -5505,9 +5505,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864904,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 98521427
+      "versionNonce": 1914402451
     },
     {
       "id": "t102",
@@ -5541,9 +5541,9 @@
       "strokeWidth": 1,
       "text": "told/",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1021785014,
+      "versionNonce": 1634547695,
       "verticalAlign": "top"
     },
     {
@@ -5578,9 +5578,9 @@
       "strokeWidth": 1,
       "text": "kept there for 30 days",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 535498829,
+      "versionNonce": 973275730,
       "verticalAlign": "top"
     },
     {
@@ -5631,9 +5631,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864904,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1459058155
+      "versionNonce": 1547390478
     },
     {
       "id": "t105",
@@ -5667,9 +5667,9 @@
       "strokeWidth": 1,
       "text": "At least once. The file moves to told/ only when the model starts its next answer, which has the text in it. A crash before that: it is told again.",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1705216345,
+      "versionNonce": 10026957,
       "verticalAlign": "top"
     },
     {
@@ -5704,9 +5704,9 @@
       "strokeWidth": 1,
       "text": "5. Patterns",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1856519099,
+      "versionNonce": 1635603067,
       "verticalAlign": "top"
     },
     {
@@ -5743,9 +5743,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864904,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 2135980520
+      "versionNonce": 1543712123
     },
     {
       "id": "t108",
@@ -5779,9 +5779,9 @@
       "strokeWidth": 1,
       "text": "Two checks, one rule",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 1473591692,
+      "versionNonce": 1374794713,
       "verticalAlign": "top"
     },
     {
@@ -5816,9 +5816,9 @@
       "strokeWidth": 1,
       "text": "The parser says \"no\" early. The one at git sees the real\nwords, and stops a reset past a peer's commit.",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786071,
       "version": 1,
-      "versionNonce": 193897030,
+      "versionNonce": 1086095258,
       "verticalAlign": "top"
     },
     {
@@ -5853,9 +5853,9 @@
       "strokeWidth": 1,
       "text": "lib/guard.mjs, bin/git-guard.mjs",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 11197881,
+      "versionNonce": 1773290481,
       "verticalAlign": "top"
     },
     {
@@ -5892,9 +5892,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 1317340299
+      "versionNonce": 1186872799
     },
     {
       "id": "t112",
@@ -5928,9 +5928,9 @@
       "strokeWidth": 1,
       "text": "Pull, not push",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 523330978,
+      "versionNonce": 403944046,
       "verticalAlign": "top"
     },
     {
@@ -5965,9 +5965,9 @@
       "strokeWidth": 1,
       "text": "The worker takes when it is free. Nothing must know\nwho is alive.",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 1509989655,
+      "versionNonce": 1187708976,
       "verticalAlign": "top"
     },
     {
@@ -6002,9 +6002,9 @@
       "strokeWidth": 1,
       "text": "lib/queue.mjs",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 1433520160,
+      "versionNonce": 783888096,
       "verticalAlign": "top"
     },
     {
@@ -6041,9 +6041,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 2143480801
+      "versionNonce": 734983303
     },
     {
       "id": "t116",
@@ -6077,9 +6077,9 @@
       "strokeWidth": 1,
       "text": "Delivery receipt",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 379044216,
+      "versionNonce": 569626185,
       "verticalAlign": "top"
     },
     {
@@ -6114,9 +6114,9 @@
       "strokeWidth": 1,
       "text": "The prompt holds an id. Look for it in the chat before\nyou enter it again.",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 1728193820,
+      "versionNonce": 1837484239,
       "verticalAlign": "top"
     },
     {
@@ -6151,9 +6151,9 @@
       "strokeWidth": 1,
       "text": "deliver, hooks/register.tsx",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 1747278131,
+      "versionNonce": 381563317,
       "verticalAlign": "top"
     },
     {
@@ -6190,9 +6190,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 1465034672
+      "versionNonce": 1183784059
     },
     {
       "id": "t120",
@@ -6226,9 +6226,9 @@
       "strokeWidth": 1,
       "text": "Lock with a dead owner",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 778274594,
+      "versionNonce": 1246993972,
       "verticalAlign": "top"
     },
     {
@@ -6263,9 +6263,9 @@
       "strokeWidth": 1,
       "text": "A lock names its process, so a crash does not block\neveryone for ever.",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 1036056201,
+      "versionNonce": 739178561,
       "verticalAlign": "top"
     },
     {
@@ -6300,9 +6300,9 @@
       "strokeWidth": 1,
       "text": "withLock, bin/peers.mjs",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 579147618,
+      "versionNonce": 333044203,
       "verticalAlign": "top"
     },
     {
@@ -6339,9 +6339,9 @@
       "strokeColor": "#212B36",
       "strokeStyle": "solid",
       "strokeWidth": 1,
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 957258060
+      "versionNonce": 1604117696
     },
     {
       "id": "t124",
@@ -6375,9 +6375,9 @@
       "strokeWidth": 1,
       "text": "Outbox",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 1542484352,
+      "versionNonce": 1325159941,
       "verticalAlign": "top"
     },
     {
@@ -6412,9 +6412,9 @@
       "strokeWidth": 1,
       "text": "Log the call before you make it. After a crash the\nnext command sends it again, 5 tries in all.",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 575789953,
+      "versionNonce": 1304428217,
       "verticalAlign": "top"
     },
     {
@@ -6449,9 +6449,9 @@
       "strokeWidth": 1,
       "text": "lib/actions.mjs",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 856714133,
+      "versionNonce": 1125194880,
       "verticalAlign": "top"
     },
     {
@@ -6486,9 +6486,9 @@
       "strokeWidth": 1,
       "text": "6. Ask yourself",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 1152328875,
+      "versionNonce": 82094100,
       "verticalAlign": "top"
     },
     {
@@ -6523,9 +6523,9 @@
       "strokeWidth": 1,
       "text": "The answers are at the end of Tables.",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 1867361585,
+      "versionNonce": 2068128121,
       "verticalAlign": "top"
     },
     {
@@ -6560,9 +6560,9 @@
       "strokeWidth": 1,
       "text": "1. The task board is down for an hour. What still works?\n2. Can one queued task be done twice?\n3. Two waiters see the same stale lock. What can go wrong?",
       "textAlign": "left",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
-      "versionNonce": 1024200749,
+      "versionNonce": 2021155087,
       "verticalAlign": "top"
     },
     {
@@ -6597,7 +6597,7 @@
       "strokeWidth": 1,
       "text": "1",
       "textAlign": "center",
-      "updated": 1798738864897,
+      "updated": 1798744786069,
       "version": 1,
       "versionNonce": 1318936852,
       "verticalAlign": "middle"
@@ -6636,7 +6636,7 @@
       "strokeWidth": 1,
       "text": "does it hurt?",
       "textAlign": "center",
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
       "versionNonce": 567560021,
       "verticalAlign": "bottom"
@@ -6673,7 +6673,7 @@
       "strokeWidth": 1,
       "text": "A",
       "textAlign": "center",
-      "updated": 1798738864898,
+      "updated": 1798744786069,
       "version": 1,
       "versionNonce": 32708153,
       "verticalAlign": "middle"
@@ -6712,7 +6712,7 @@
       "strokeWidth": 1,
       "text": "a git of ours",
       "textAlign": "center",
-      "updated": 1798738864899,
+      "updated": 1798744786069,
       "version": 1,
       "versionNonce": 2058654303,
       "verticalAlign": "middle"
@@ -6751,7 +6751,7 @@
       "strokeWidth": 1,
       "text": "the real git",
       "textAlign": "center",
-      "updated": 1798738864899,
+      "updated": 1798744786069,
       "version": 1,
       "versionNonce": 1250611301,
       "verticalAlign": "bottom"
@@ -6788,7 +6788,7 @@
       "strokeWidth": 1,
       "text": "allowed",
       "textAlign": "center",
-      "updated": 1798738864899,
+      "updated": 1798744786070,
       "version": 1,
       "versionNonce": 287800947,
       "verticalAlign": "middle"
@@ -6825,7 +6825,7 @@
       "strokeWidth": 1,
       "text": "A",
       "textAlign": "center",
-      "updated": 1798738864899,
+      "updated": 1798744786070,
       "version": 1,
       "versionNonce": 1348704044,
       "verticalAlign": "middle"
@@ -6864,7 +6864,7 @@
       "strokeWidth": 1,
       "text": "queue.json",
       "textAlign": "center",
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
       "versionNonce": 974888371,
       "verticalAlign": "bottom"
@@ -6903,7 +6903,7 @@
       "strokeWidth": 1,
       "text": "am I free?",
       "textAlign": "center",
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
       "versionNonce": 1255539258,
       "verticalAlign": "bottom"
@@ -6940,7 +6940,7 @@
       "strokeWidth": 1,
       "text": "2",
       "textAlign": "center",
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
       "versionNonce": 133440255,
       "verticalAlign": "middle"
@@ -6977,7 +6977,7 @@
       "strokeWidth": 1,
       "text": "3",
       "textAlign": "center",
-      "updated": 1798738864900,
+      "updated": 1798744786070,
       "version": 1,
       "versionNonce": 933565311,
       "verticalAlign": "middle"
@@ -7014,7 +7014,7 @@
       "strokeWidth": 1,
       "text": "B",
       "textAlign": "center",
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
       "versionNonce": 1691628567,
       "verticalAlign": "middle"
@@ -7053,7 +7053,7 @@
       "strokeWidth": 1,
       "text": "the work",
       "textAlign": "center",
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
       "versionNonce": 958973755,
       "verticalAlign": "bottom"
@@ -7090,7 +7090,7 @@
       "strokeWidth": 1,
       "text": "B",
       "textAlign": "center",
-      "updated": 1798738864901,
+      "updated": 1798744786070,
       "version": 1,
       "versionNonce": 879577781,
       "verticalAlign": "middle"
@@ -7127,7 +7127,7 @@
       "strokeWidth": 1,
       "text": "4",
       "textAlign": "center",
-      "updated": 1798738864902,
+      "updated": 1798744786070,
       "version": 1,
       "versionNonce": 710426384,
       "verticalAlign": "middle"
@@ -7164,7 +7164,7 @@
       "strokeWidth": 1,
       "text": "5",
       "textAlign": "center",
-      "updated": 1798738864902,
+      "updated": 1798744786071,
       "version": 1,
       "versionNonce": 1926297489,
       "verticalAlign": "middle"
@@ -7201,7 +7201,7 @@
       "strokeWidth": 1,
       "text": "C",
       "textAlign": "center",
-      "updated": 1798738864902,
+      "updated": 1798744786071,
       "version": 1,
       "versionNonce": 56710013,
       "verticalAlign": "middle"
@@ -7238,7 +7238,7 @@
       "strokeWidth": 1,
       "text": "C",
       "textAlign": "center",
-      "updated": 1798738864903,
+      "updated": 1798744786071,
       "version": 1,
       "versionNonce": 1430601429,
       "verticalAlign": "middle"
@@ -7275,7 +7275,7 @@
       "strokeWidth": 1,
       "text": "1",
       "textAlign": "center",
-      "updated": 1798738864904,
+      "updated": 1798744786071,
       "version": 1,
       "versionNonce": 460044788,
       "verticalAlign": "middle"
@@ -7312,7 +7312,7 @@
       "strokeWidth": 1,
       "text": "2",
       "textAlign": "center",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
       "versionNonce": 2114232114,
       "verticalAlign": "middle"
@@ -7349,7 +7349,7 @@
       "strokeWidth": 1,
       "text": "3",
       "textAlign": "center",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
       "versionNonce": 876477411,
       "verticalAlign": "middle"
@@ -7386,7 +7386,7 @@
       "strokeWidth": 1,
       "text": "4",
       "textAlign": "center",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
       "versionNonce": 200303792,
       "verticalAlign": "middle"
@@ -7423,7 +7423,7 @@
       "strokeWidth": 1,
       "text": "5",
       "textAlign": "center",
-      "updated": 1798738864904,
+      "updated": 1798744786072,
       "version": 1,
       "versionNonce": 569119798,
       "verticalAlign": "middle"

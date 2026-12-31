@@ -14,7 +14,7 @@ Y = 150
 head(Y, '1. The guard: may this command run?', 'git add -A, git stash or a formatter would stage, throw away or rewrite work that a peer has not finished.')
 A = Y + 150
 r1, b1 = box('sc', 0, A - 20, 'read the command', 'hits = scan(text)\neach: what it does, to which files\ncheckout of a branch: the whole tree\nan unknown $VAR: our git decides', width=430); dot(1, r1 - 30, A - 44)
-gate('g', 640, A + 60, 'does it hurt?', '1. it stages, discards, switches\n   branch, formats, or runs the gate\n2. a live peer edited a file it reaches\n3. that file is not committed\n4. the peer still holds it', 18); arrow('sc', 'g')
+gate('g', 640, A + 60, 'does it hurt?', '1. it stages, discards, switches\n   branch or formats. Or runs all\n   tests: open work would fail them\n2. a live peer edited a file it reaches\n3. that file is not committed\n4. the peer still holds it', 18); arrow('sc', 'g')
 r2, b2 = box('run', 970, A - 20, 'no: it runs', 'then a warning, when it did\ntouch a peer\'s file', width=370); arrow('g', 'run')
 r3, b3 = box('den', 970, A + 170, 'yes: nothing runs', 'the model reads which files,\nwhose they are, and what to\ndo in its place', width=370); arrow('g', 'den', via=[(870, A + 80), (900, A + 160)]); mark('A', -24, A - 44)
 text(1430, A - 20, 'A second look, as git runs', 24)
@@ -27,7 +27,7 @@ ya = choice('A', 2010, A - 20, 'Our check itself breaks. Then what?', 'the comma
 Y = max(b1, b3, A + 400, ya) + 60
 head(Y, '2. The queue: a task reaches one free session', 'The session takes the task itself. Nobody pushes: only the session knows if it is busy, or if a person is typing in it.')
 B = Y + 150
-shape('q', 'queue', 20, B + 30, 'queue.json'); text(0, B + 140, 'In order. Each has a\nlane, or a pinned name.', 18)
+shape('q', 'queue', 20, B + 30, 'queue.json'); text(0, B + 140, 'In order. Each has a\nlane ("main", or one\nyou name), or the name\nof a session.', 18)
 gate('fr', 420, B + 60, 'am I free?', '1. I hold no task, or one not told\n2. idle for 60 s, no question open\n3. the prompt box is empty\n4. pinned to me, or in my lane', 18); arrow('q', 'fr')
 r4, b4 = box('tk', 670, B - 20, 'peers next --auto', 'with the lock:\n  if I hold one not told: that one\n  item = the first I may take,\n         and nobody holds\n  write my claim: told = false\n  write the queue without it\nthen: Done on the board? the next one\nthe board says In Progress', width=440); dot(2, r4 - 30, B - 44); arrow('fr', 'tk')
 r5, b5 = box('sub', 1210, B - 20, 'the plugin', 'if its id is in the chat: skip\nsubmit it as a prompt, with\n  its id in it\npeers next --told id', width=380); dot(3, r5 - 30, B - 44); arrow('tk', 'sub'); mark('B', 1186, B - 44)
@@ -52,7 +52,7 @@ tb = table(1060, C + 26, [300, 520], [
  ('claim, close', 'to the board, with the lock held'),
  ('a commit note, next', 'by the outbox, after the lock'),
  ('sweep', 'reads the board and the claims, and\nwrites what differs')], ('what', 'how'))
-yc = choice('C', 2010, C - 20, 'The board does not answer. What then?', 'claim and close wait for it. Notes go in an outbox', 'nobody claims by hand a task the board does not know', 'a slow board holds the lock for all. Each call stops after 30 s', 'all by the outbox: a claim can clash with another machine and nobody sees it (my view)', mine=True)
+yc = choice('C', 2010, C - 20, 'The board does not answer. What then?', 'claim and close fail without it. Notes go in an outbox', 'nobody claims by hand a task the board does not know', 'a slow board holds the lock for all. Each call stops after 30 s', 'all by the outbox: a claim can clash with another machine and nobody sees it (my view)', mine=True)
 
 # 4. messages
 Y = max(b6, b7, tb, yc) + 60

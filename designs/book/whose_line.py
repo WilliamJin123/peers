@@ -45,10 +45,10 @@ end = table(0, C, [760, 560], [
  ('a peer\'s command runs too, in a deeper folder', 'no: the deeper place wins'),
  ('the same depth', 'the one that started later wins'),
  ('no peer\'s command runs', 'yes')], ('about the file', 'is it mine?'))
-yc = choice('A', 1430, B, 'How does a shell write get an owner?', 'a snapshot before and after, then name, place and time', 'no root rights, and the same on every system', 'a guess. A script that names nothing can be given to the wrong session', ['trace the writes of each process: root on a Mac', 'one command at a time in a repo: no parallel work'], 'peers take fixes more than 5 wrong owners a week (my view)', width=720)
+yc = choice('A', 1430, B, 'How does a shell write get an owner?', 'a snapshot before and after, then name, place and time', 'no root rights, and the same on every system', 'a guess. A script that names nothing can be given to the wrong session', ['trace the writes of each process: root on a Mac', 'one command at a time in a repo: no parallel work'], 'the command "peers take" fixes more than 5 wrong owners a week (my view)', width=720)
 text(1430, yc + 40, 'It dies in the middle', 24)
 yt = table(1430, yc + 86, [330, 620], [
- ('after its act is written', '15 min: files it names, or deeper ones, are its'),
+ ('after its act is written', 'for 15 min it still gets the files it names,\nand those in a deeper folder'),
  ('the plugin is gone, 2 min', 'new edits have no owner. What it held, it holds'),
  ('while the ledger is written', 'peers use the last good one. A commit stops')], ('when', 'then'))
 text(1430, yt + 20, 'A wrong guess is fixed by hand: peers take <file>, or peers drop\n<file>. In 30 days: 1,242 takes, for 14,207 files. How many were\nneeded nobody knows: the log says it only since Dec 31.', 18)
@@ -72,7 +72,7 @@ table(760, G + 46, [390, 900], [
  ('before the swap', 'nothing happened. Loose objects stay in git'),
  ('after the swap, before the index', 'the commit is there. The shared index still has the old text, so a\nplain git commit would undo it'),
  ('before the ledger is saved', 'it heals: a line that is in HEAD is not held'),
- ('before the note to the board', 'the commit stands, the task has no note')], ('when', 'then'))
+ ('before the note is in the log', 'the commit stands, the task has no note. In the log: it is sent later')], ('when', 'then'))
 
 Y = max(G + 330, yb) + 40
 head(Y, '4. Patterns')
