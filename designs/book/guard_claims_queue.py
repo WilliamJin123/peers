@@ -16,7 +16,7 @@ A = Y + 150
 r1, b1 = box('sc', 0, A - 20, 'read the command', 'hits = scan(text)\neach: what it does, to which files\ncheckout of a branch: the whole tree\nan unknown $VAR: our git decides', width=430); dot(1, r1 - 30, A - 44)
 gate('g', 640, A + 60, 'does it hurt?', '1. it stages, discards, switches\n   branch, formats, or runs the gate\n2. a live peer edited a file it reaches\n3. that file is not committed\n4. the peer still holds it', 18); arrow('sc', 'g')
 r2, b2 = box('run', 970, A - 20, 'no: it runs', 'then a warning, when it did\ntouch a peer\'s file', width=370); arrow('g', 'run')
-r3, b3 = box('den', 970, A + 170, 'yes: nothing runs', 'the model reads which files,\nwhose they are, and what to\ndo in its place', width=370); arrow('g', 'den', via=[(870, A + 80), (900, A + 160)]); mark('A', r3 - 30, A + 146)
+r3, b3 = box('den', 970, A + 170, 'yes: nothing runs', 'the model reads which files,\nwhose they are, and what to\ndo in its place', width=370); arrow('g', 'den', via=[(870, A + 80), (900, A + 160)]); mark('A', -24, A - 44)
 text(1430, A - 20, 'A second look, as git runs', 24)
 shape('sh', 'terminal', 1440, A + 50, 'a git of ours'); shape('rg', 'repo', 1800, A + 40, 'the real git'); arrow('sh', 'rg', 'allowed')
 text(1430, A + 200, 'A script can hide git from the parser. So a\nsmall git comes first on PATH: it sees the real\nwords and the real folder. 7 ms a call, 240 ms\nwhen it must check.', 18)
@@ -25,14 +25,14 @@ ya = choice('A', 2010, A - 20, 'Our check itself breaks. Then what?', 'the comma
 
 # 2. queue
 Y = max(b1, b3, A + 400, ya) + 60
-head(Y, '2. The queue: a task reaches one free session', 'The session takes the task itself. Nobody pushes: only the session knows if it is busy, or if he is typing in it.')
+head(Y, '2. The queue: a task reaches one free session', 'The session takes the task itself. Nobody pushes: only the session knows if it is busy, or if a person is typing in it.')
 B = Y + 150
 shape('q', 'queue', 20, B + 30, 'queue.json'); text(0, B + 140, 'In order. Each has a\nlane, or a pinned name.', 18)
-gate('fr', 420, B + 60, 'am I free?', '1. I hold no task\n2. idle for 60 s, no question open\n3. the prompt box is empty\n4. pinned to me, or in my lane', 18); arrow('q', 'fr')
+gate('fr', 420, B + 60, 'am I free?', '1. I hold no task, or one not told\n2. idle for 60 s, no question open\n3. the prompt box is empty\n4. pinned to me, or in my lane', 18); arrow('q', 'fr')
 r4, b4 = box('tk', 670, B - 20, 'peers next --auto', 'with the lock:\n  if I hold one not told: that one\n  item = the first I may take,\n         and nobody holds\n  write my claim: told = false\n  write the queue without it\nthen: Done on the board? the next one\nthe board says In Progress', width=440); dot(2, r4 - 30, B - 44); arrow('fr', 'tk')
 r5, b5 = box('sub', 1210, B - 20, 'the plugin', 'if its id is in the chat: skip\nsubmit it as a prompt, with\n  its id in it\npeers next --told id', width=380); dot(3, r5 - 30, B - 44); arrow('tk', 'sub'); mark('B', 1186, B - 44)
 shape('do', 'agent', 1740, B + 20, 'the work'); arrow('sub', 'do')
-yb = choice('B', 2010, B - 20, 'Who gives a task to a session?', 'its own plugin pulls it, and enters it as a prompt', 'it comes only when the session is free. The chat itself is the receipt', 'an agent with no plugin runs peers next by hand', ['send it a message: no way to know it arrived', 'put it in the box: a person must press a key'], 'tasks must reach agents with no plugin (my view)')
+yb = choice('B', 2010, B - 20, 'Who gives a task to a session?', 'its own plugin pulls it, and enters it as a prompt', 'it comes only when the session is free. The chat itself is the receipt', 'an agent with no plugin runs peers next by hand', ['send it a message: the sender must know who is free', 'put it in the box: a person must press a key'], 'tasks must reach agents with no plugin (my view)')
 Q = max(b4, B + 260) + 30
 text(0, Q, 'It dies ...', 24)
 end = table(0, Q + 46, [520, 840], [

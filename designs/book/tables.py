@@ -66,7 +66,7 @@ a = table(0, Y + 100, [330, 260, 620], [
 table(1340, Y + 100, [430, 200, 640], [
  ('a session counts as live', '12 h', 'After its last write'),
  ('plugin beat, down', '30 s, 2 min', ''),
- ('an act is old after', '15 min', 'Then unnamed files are not kept for it'),
+ ('an act is old after', '15 min', 'Then other commands stop leaving files to it'),
  ('a dead holder keeps a task', '2 h', 'Then the sweep gives it back'),
  ('lock is stale', '10 min', 'Or at once when its process is dead'),
  ('messages', '20 in 10 min', 'From one session to another'),
@@ -77,7 +77,7 @@ head(Y, 'When something fails')
 a = table(0, Y + 70, [430, 780], [
  ('Our hook throws', 'The command runs, with no guard'),
  ('The plugin is unloaded', 'New edits have no owner. What it held, it holds'),
- ('A ledger is half written', '5 reads, then the last good one. A commit sees none'),
+ ('A ledger is half written', '5 reads, then the last good one. A commit stops, and names the file'),
  ('A peer commits first', 'Build again on the new HEAD, 5 times'),
  ('The pre-commit hook says no', 'Nothing is committed')], ('what', 'then'))
 table(1340, Y + 70, [430, 840], [
@@ -90,7 +90,7 @@ table(1340, Y + 70, [430, 840], [
 Y = a + 60
 head(Y, 'More choices')
 a = choices(Y + 70, [
- ('Where is "who holds this task"?', 'one claim file for each session, under one lock', 'it works with no board. Only a /resume writes past the lock', 'one machine only. The lock is held in a board call', ['in the ledgers: two writers lost updates', 'a log of claims: more parts, same result'], 'two machines take from one queue: the shared store'),
+ ('Where is "who holds this task"?', 'one claim file for each session, under one lock', 'it works with no board. Only a /resume moves its own file without the lock', 'one machine only. The lock is held in a board call', ['in the ledgers: two writers lost updates', 'a log of claims: more parts, same result'], 'two machines take from one queue: the shared store'),
  ('How do several machines share a board?', 'each writes only its own holder marks', 'nothing new to run. A lost write heals at the next sweep', 'slow to agree. A dead machine keeps a task for 7 days', ['a push to git for each claim', 'leases on the board: constant writes', 'a hosted store: one more service'], 'two machines take the same task more than once a month (my view)'),
  ('How do I test only my work, in a shared folder?', 'run the gate in place, with the list of my files', 'no second checkout', 'a break that needs the work of both shows only in CI', ['a worktree beside it: 3.2 GB, and installs', 'only CI: no check here'], 'CI finds such a break every week (my view)'),
  ('Many checks on one Mac?', 'a few slots and a line. A small check by default', 'the memory has a limit, and first come is first served', 'one slot for a small job and for a big one', ['one lock: one session blocks all', 'type checkers that stay up: 2 GB for each repo'], 'CI finds more than one missed break a week')])

@@ -50,23 +50,23 @@ text(1430, yc + 40, 'It dies in the middle', 24)
 yt = table(1430, yc + 86, [330, 620], [
  ('after its act is written', '15 min: files it names, or deeper ones, are its'),
  ('the plugin is gone, 2 min', 'new edits have no owner. What it held, it holds'),
- ('while the ledger is written', 'peers use the last good one. A commit sees none')], ('when', 'then'))
+ ('while the ledger is written', 'peers use the last good one. A commit stops')], ('when', 'then'))
 text(1430, yt + 20, 'A wrong guess is fixed by hand: peers take <file>, or\npeers drop <file>.', 18)
 
 # 3. commit
 Y = max(end, yt + 60) + 80
 head(Y, '3. A commit of only my hunks', 'Each session stages in its own index, so nobody sees another\'s half-staged files. HEAD is shared, and only one can move it at a time.')
 D = Y + 150
-S = [('s1', 'split', 'git diff against HEAD.\nThe owner of each hunk,\nby its line keys'), ('s2', 'my own index', 'HEAD, plus my hunks and\nthe mixed ones. The rest\nstays in the work tree'), ('s3', 'the commit hooks', 'run on that index. A no:\nnothing is committed'), ('s4', 'swap HEAD', 'update-ref HEAD new old:\nonly if HEAD is still old'), ('s5', 'follow up', 'the shared index gets\nthese files. My ledger\nforgets their lines')]
+S = [('s1', 'split', 'git diff against HEAD.\nThe owner of each hunk,\nby its line keys'), ('s2', 'my own index', 'HEAD, plus each hunk with\na line of mine. The rest\nstays in the work tree'), ('s3', 'the commit hooks', 'run on that index. A no:\nnothing is committed'), ('s4', 'swap HEAD', 'update-ref HEAD new old:\nonly if HEAD is still old'), ('s5', 'follow up', 'the shared index gets\nthese files. My ledger\nforgets their lines')]
 for i, (k, t, d) in enumerate(S):
     x = i * 425; box(k, x, D, t, d, width=345, height=165)
     if i: arrow(S[i - 1][0], k)
 dot(3, 740, D - 24); dot(4, 1590, D - 24); mark('B', 315, D - 24)
 arrow('s4', 's1', 'HEAD moved: build again, 5 times at most', via=[(1447, D + 260), (172, D + 260)])
-yb = choice('B', 2210, D - 20, 'How does one session commit its part?', 'keys for each line, an own index, and a swap of HEAD', 'staged and unfinished work of peers stays out, with no lock', 'a mixed hunk, a new file and a binary go in whole. A moved line can lose its owner', 'git apply with some hunks left out: later lines landed in the wrong place', 'two sessions often edit lines next to each other (my view)')
+yb = choice('B', 2210, D - 20, 'How does one session commit its part?', 'keys for each line, my own index, and a swap of HEAD', 'what a peer staged, and the hunks that are only a peer\'s, stay out. No lock', 'a mixed hunk, a new file and a binary go in whole. A moved line can lose its owner', 'git apply with some hunks left out: later lines landed in the wrong place', 'two sessions often edit lines next to each other (my view)')
 G = D + 330
 text(0, G, 'Which files go in', 24)
-text(0, G + 46, '1. it is dirty, and in my ledger or named\n2. I still hold it\n3. my last edit is under 24 h old, or I name it\n4. a named file that only a live peer holds stays out\n5. a file no peer holds goes in whole, also the\n   lines a person typed\n6. one file in an open merge stops it all', 20)
+text(0, G + 46, 'All three:\n1. it is dirty\n2. I hold it, or I name it and no live peer holds it\n3. my last edit is under 24 h old, or I name it\nAnd:\n4. a file no peer holds goes in whole, also the\n   lines a person typed\n5. one file in an open merge stops it all', 20)
 text(760, G, 'It dies ...', 24)
 table(760, G + 46, [390, 900], [
  ('before the swap', 'nothing happened. Loose objects stay in git'),
@@ -78,7 +78,7 @@ Y = max(G + 330, yb) + 40
 head(Y, '4. Patterns')
 P = [('Single writer', 'One ledger for each session and repo. Everyone may\nread it, so no lock is needed between sessions.', 'lib/core.mjs'),
  ('Presence record', 'My act says "I am running here". Another session uses\nit to leave my files alone.', 'setAct, lib/core.mjs'),
- ('Private workspace', 'GIT_INDEX_FILE gives each commit an own index. The\nshared one is never read for a commit.', 'commit, bin/peers.mjs'),
+ ('Private workspace', 'GIT_INDEX_FILE gives each commit its own index. The\nshared one is never read for a commit.', 'commit, bin/peers.mjs'),
  ('Compare and swap', 'Build on the HEAD you read, move it only if it is still\nthere, else build again. No lock is held.', 'bin/peers.mjs')]
 Y = patterns(Y + 80, P) + 20
 head(Y, '5. Ask yourself', 'The answers are at the end of Tables.')
