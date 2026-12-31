@@ -5,7 +5,7 @@ Many agent sessions (Claude Code, Codex, Cursor, pi) in one git checkout, with n
 - **Capture:** a Claude Code mod and hook adapters for other agents record each session's edits in its own ledger. Bash writes are attributed from an mtime snapshot.
 - **CLI:** `peers` scopes git to one session's hunks (status, diff, commit, check) and drives tasks (claim, close, queue) on the board through adapters.
 - **Guard:** a pre-tool hook denies git and formatter acts that reach a peer's uncommitted file; a git shim first on PATH checks the git acts the hook cannot read, as they run.
-- **Views:** one local view server per machine pushes over SSE to the band, pane, TUI, list page and 3D office.
+- **Views:** one local view server per machine pushes over SSE to the band, pane, list page and 3D office; the TUI polls.
 - **State:** JSON files under `~/.claude/` on each machine; an optional Postgres coordination store (Aerie) for claims and the queue.
 
 Each card in `decisions/` is one hard-to-change choice (an ADR). This page is the Q&A index; each answer links the current card.
@@ -14,9 +14,9 @@ Each card in `decisions/` is one hard-to-change choice (an ADR). This page is th
 
 ## Runtime
 
-- **AQ-1 Topology** The mod runs in Claude Code's process; Codex and Cursor run one hook process per event. One view server per machine under the OS supervisor; the CLI runs on demand [shared checkout](decisions/2026-10-25-shared-checkout-session-ledgers.md), [ports and adapters](decisions/2026-10-26-agent-neutral-core.md), [view server](decisions/2026-10-27-one-view-server-per-machine.md).
+- **AQ-1 Topology** The mod runs in Claude Code's process; Codex and Cursor run one hook process per event. One view server per machine, under the OS supervisor after `peers view --install`; the CLI runs on demand [shared checkout](decisions/2026-10-25-shared-checkout-session-ledgers.md), [ports and adapters](decisions/2026-10-26-agent-neutral-core.md), [view server](decisions/2026-10-27-one-view-server-per-machine.md).
 - **AQ-2 Ownership and dependencies** Owns edit attribution, scoped git, the guard, claims and the queue. Calls git, the task board through adapters, and optionally Aerie's coordination store [board adapter](decisions/2026-10-27-board-adapter.md), [coord port](decisions/2026-11-13-coord-port-postgres-through.md).
-- **AQ-3 Invariants** Never stages, discards or formats a peer's uncommitted file [guard](decisions/2026-10-25-guard-denies-reaching-peer-files.md); never commits a peer's hunk [hunk commits](decisions/2026-10-26-hunk-scoped-commit-private-index.md); one writer per ledger and claim file [ledger](decisions/2026-10-25-ledger-single-writer-file.md); code lines never leave the machine.
+- **AQ-3 Invariants** Never stages, discards or formats a peer's uncommitted file [guard](decisions/2026-10-25-guard-denies-reaching-peer-files.md); a commit leaves a peer's hunks out, and names each mixed hunk or uncut file it takes whole [hunk commits](decisions/2026-10-26-hunk-scoped-commit-private-index.md); one writer per ledger and claim file [ledger](decisions/2026-10-25-ledger-single-writer-file.md); code lines never leave the machine.
 - **AQ-4 Durable execution** N/A: no long-running jobs. Each command is short; its board writes go through an [outbox](decisions/2026-10-27-action-log-outbox.md).
 - **AQ-10 Store of record** Edits: the ledger per session and repo [ledger](decisions/2026-10-25-ledger-single-writer-file.md). Tasks: the claim file per session [claim file](decisions/2026-11-08-claim-file-per-session.md); the board is a projection. Through mode: the coordination store [coord port](decisions/2026-11-13-coord-port-postgres-through.md).
 - **AQ-11 Tenant isolation** One file per session, single writer [ledger](decisions/2026-10-25-ledger-single-writer-file.md); each machine writes only its own `<who>/` board holders [machines](decisions/2026-11-08-each-machine-writes-own-holders.md).
@@ -31,7 +31,7 @@ Each card in `decisions/` is one hard-to-change choice (an ADR). This page is th
 - **AQ-20 Partitioning** By session: one claim file per session [claim file](decisions/2026-11-08-claim-file-per-session.md); each hunk belongs to the session that wrote its lines [hunk commits](decisions/2026-10-26-hunk-scoped-commit-private-index.md). One machine, one checkout; no shards.
 - **R-6 Session identity** Claude Code's running-session list gives id, name and liveness; the mod follows it across `/resume` [session identity](decisions/2026-10-28-session-id-from-running-list.md).
 - **R-7 Platform layer** One object per OS behind a typed contract; a test holds every OS to every key [platform](decisions/2026-10-27-platform-object-per-os.md).
-- **R-8 Transcript recall** Moved to self-compact on 2026-12-20 (its Recall tool, `hooks/recall.mjs`); `peers recall` runs that copy. Was: streamed regex scan, no index [recall](decisions/2026-11-10-recall-streamed-scan.md).
+- **R-8 Transcript recall** N/A: moved to self-compact on 2026-12-20 (its Recall tool, `hooks/recall.mjs`); `peers recall` runs that copy.
 
 ## Attribution
 
@@ -61,13 +61,13 @@ Each card in `decisions/` is one hard-to-change choice (an ADR). This page is th
 - **RQ-1 Update source** Ledgers and git, built by the view server into one index; each line stamped with its ledger edit time [view server](decisions/2026-10-27-one-view-server-per-machine.md), [live edits](decisions/2026-11-09-live-edits-one-layer.md).
 - **RQ-2 Transport** SSE `/events` from the server; clients re-read the index on each signal [view server](decisions/2026-10-27-one-view-server-per-machine.md).
 - **RQ-3 Viewer** Browser pages (list, three.js office), an Ink TUI, and Claude Code's pane and band [office](decisions/2026-11-08-office-on-view-server.md).
-- **RQ-4 Idle cost** A repo rebuilds only when its tree, index, HEAD or a ledger moves [view server](decisions/2026-10-27-one-view-server-per-machine.md); the office drops to 30 fps when idle and stops while hidden [office](decisions/2026-11-08-office-on-view-server.md).
+- **RQ-4 Idle cost** A repo rebuilds only when its tree, index, HEAD or a ledger moves, or after a quiet minute [view server](decisions/2026-10-27-one-view-server-per-machine.md); the office drops to 30 fps when idle and stops while hidden [office](decisions/2026-11-08-office-on-view-server.md).
 - **RQ-5 Backpressure** One build at a time, spaced at 3× the last build; a request gets the last build [view server](decisions/2026-10-27-one-view-server-per-machine.md).
 - **RQ-6 Input path** N/A: the views only read; no input reaches a session.
 - **RQ-7 Access control** Bound to 127.0.0.1 with a Host check; a public host sees only public repos [view server](decisions/2026-10-27-one-view-server-per-machine.md).
 - **RQ-8 Viewer failure** No effect: ledgers, guards and claims run without the server [view server](decisions/2026-10-27-one-view-server-per-machine.md).
 - **RQ-9 Attention** The band above the prompt and the Needs you column; no focus taken [board columns](decisions/2026-11-11-work-board-own-columns.md).
-- **R-11 Live edits** One arrival layer on every diff view; line identity is sign plus text [live edits](decisions/2026-11-09-live-edits-one-layer.md).
+- **R-11 Live edits** One arrival layer on every web and pane diff view; line identity is sign plus text [live edits](decisions/2026-11-09-live-edits-one-layer.md).
 
 ## How it works
 
@@ -84,6 +84,8 @@ The mechanisms the cards name, explained step by step.
 ## Timeline
 
 <!-- timeline: made by record.mjs --write; do not edit -->
+
+Every choice as problem → card: [TIMELINE.md](TIMELINE.md).
 
 ### Attribution
 
