@@ -21,7 +21,7 @@ The pre-tool guard reads the Bash command as text. It must guess the folder (`cd
 
 ## Choice
 
-`peers shim --install` writes `~/.local/bin/git` (an sh script) and turns the shim on only when a login shell runs it first. For add, commit, stash, reset, checkout, restore, clean, switch and rm in an agent session, the shim asks `bin/git-guard.mjs`. That runs the same matcher as the pre-tool guard (`guardHits`) on the real argv and cwd. Exit 3 blocks git; any other result, or any failure, runs git. A person's git (no session), peers' own git calls and git's children (hooks) skip the check (`PEERS_SHIM_OFF`).
+`peers shim --install` writes `~/.local/bin/git` (an sh script) and turns the shim on only when a login shell runs it first. For add, commit, stash, reset, checkout, restore, clean, switch, rm, merge, rebase and pull in an agent session, the shim asks `bin/git-guard.mjs`. That runs the same matcher as the pre-tool guard (`guardHits`) on the real argv and cwd. Exit 3 blocks git; any other result, or any failure, runs git. A person's git (no session), peers' own git calls and git's children (hooks) skip the check (`PEERS_SHIM_OFF`).
 
 The pre-tool guard stays. It still blocks a git act it reads clearly, before anything runs, and every formatter and gate. With the shim on, it leaves a git act it cannot read (an unknown `$NAME`, an opaque quote, a glob) to the shim.
 

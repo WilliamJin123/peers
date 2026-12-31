@@ -26,7 +26,7 @@ if [ -z "$PEERS_SHIM_OFF" ]; then
     esac
   done
   case $sub in
-    add|commit|stash|reset|checkout|restore|clean|switch|rm)
+    add|commit|stash|reset|checkout|restore|clean|switch|rm|merge|rebase|pull)
       node "$GUARD" -- "$@"
       [ $? -eq 3 ] && exit 1 ;;
   esac

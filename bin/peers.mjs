@@ -11,7 +11,7 @@ import { CLAIMS, compact, downName, downSelfText, holding, isLive, joinEntry, LI
 import { boardOf, statusesOf } from '../lib/board.mjs'
 import { awayLines, claimsOf, fromLedgers, heldLines, holderName, holdersOf, plan, whoOf } from '../lib/claims.mjs'
 import { claimsSync, configSync, downSync, namesSync, runningSync, statusSync } from '../lib/io.mjs'
-import { LANE, deliveryId, labelsOf, pick, place, queueLines, quiet, same as sameTask } from '../lib/queue.mjs'
+import { LANE, deliveryId, heldBefore, labelsOf, pick, place, queueLines, quiet, same as sameTask } from '../lib/queue.mjs'
 import { store } from '../lib/queue-files.mjs'
 import { findTarget, fromText, mailText, refuse } from '../lib/mail.mjs'
 import { mailbox, targetsSync } from '../lib/mail-files.mjs'
@@ -43,7 +43,7 @@ tui: the same view full screen in any terminal (no agent session needed).
   match: only the repos it names. A path (., ../lander, ~/x) is that folder; a name is a repo name, part of one,
   or a folder in the path (Documents = every repo in it). Same words in /peers-view <match...>.
   view --install [--host <public host>] keeps it up (launchd, systemd or the Windows Startup folder); view --uninstall stops that.
-  shim --install puts the git shim first on PATH: an agent's git add, commit, stash, reset, checkout, restore, clean, switch and rm are checked as they run.
+  shim --install puts the git shim first on PATH: an agent's git add, commit, stash, reset, checkout, restore, clean, switch, rm, merge, rebase and pull are checked as they run.
   doctor checks node, git, the shim, PATH, the server's version, the supervisor and the board.
 Other agents: peers install codex|cursor [--project] [--uninstall] adds the hooks; the agent runs peers hook <agent>.
   pi: add <peers>/pi/index.ts to "extensions" in ~/.pi/agent/settings.json (in process, no hook config).
@@ -247,7 +247,7 @@ function readParsed(path) {
 function peers() {
   if (!existsSync(dir)) return []
   const now = Date.now()
-  const running = runningSync(homedir())
+  const running = runningSync(homedir(), true)
   return overlay(
     readdirSync(dir)
       .filter(f => f.endsWith('.json') && f !== `${session}.json`)
@@ -330,12 +330,13 @@ const readClaim = id => {
   }
 }
 const writeClaim = c => {
+  still()
   mkdirSync(claimDir, { recursive: true })
   const tmp = `${claimPath(c.session)}.${process.pid}.tmp`
   writeFileSync(tmp, JSON.stringify(c))
   renameSync(tmp, claimPath(c.session))
 }
-const dropClaim = id => rmSync(claimPath(id), { force: true })
+const dropClaim = id => (still(), rmSync(claimPath(id), { force: true }))
 // The session is done with its current task: the next one it holds becomes current, else the claim file goes.
 const nextClaim = me => {
   const [n, ...rest] = me.also ?? []
@@ -384,16 +385,18 @@ const allClosing = () => {
   }
 }
 const addClosing = (t, d) => {
+  still()
   mkdirSync(closingDir, { recursive: true })
   const tmp = `${closingPath(t)}.${process.pid}.tmp`
   writeFileSync(tmp, JSON.stringify([...readClosing(t).filter(x => x.session !== d.session), d]))
   renameSync(tmp, closingPath(t))
 }
-const dropClosing = t => rmSync(closingPath(t), { force: true })
+const dropClosing = t => (still(), rmSync(closingPath(t), { force: true }))
 // A session back on a task it was done with: off the done list.
 const unClosing = (t, s) => {
   const rest = readClosing(t).filter(d => d.session !== s)
   if (!rest.length) return dropClosing(t)
+  still()
   const tmp = `${closingPath(t)}.${process.pid}.tmp`
   writeFileSync(tmp, JSON.stringify(rest))
   renameSync(tmp, closingPath(t))
@@ -419,12 +422,13 @@ const allFrom = () => {
 }
 const keepFrom = (t, status) => {
   if (!status || readFrom(t) !== null) return
+  still()
   mkdirSync(fromDir, { recursive: true })
   const tmp = `${fromPath(t)}.${process.pid}.tmp`
   writeFileSync(tmp, JSON.stringify({ status, at: Date.now() }))
   renameSync(tmp, fromPath(t))
 }
-const dropFrom = t => rmSync(fromPath(t), { force: true })
+const dropFrom = t => (still(), rmSync(fromPath(t), { force: true }))
 // `peers reopen` puts it back: null drops it (release then goes to ready)
 const setFrom = (t, status) => {
   if (!status) return dropFrom(t)
@@ -453,6 +457,7 @@ const allClosed = () => {
 }
 const dropClosed = t => rmSync(closedPath(t), { force: true })
 const keepClosed = (t, d) => {
+  still()
   mkdirSync(closedDir, { recursive: true })
   for (const old of allClosed()) if (Date.now() - (old.at ?? 0) > 30 * 864e5) dropClosed(old.ticket)
   const tmp = `${closedPath(t)}.${process.pid}.tmp`
@@ -462,7 +467,7 @@ const keepClosed = (t, d) => {
 // A task that goes back to a status other than ready never goes back to the work queue.
 const toQueue = t => [null, ST.ready].includes(readFrom(t))
 // The work queue (lib/queue.mjs). Every write under the board lock; board labels after it, through the outbox.
-const Q = store(claimDir)
+const Q = store(claimDir, () => still())
 // The queue items a claim file carries: its current task's and each `also` task's.
 const queuedOf = c => [c?.queued, ...(c?.also ?? []).map(a => a.queued)].filter(q => q?.item)
 // Back to the head of the queue, in order: a dead holder's or an unclaimed task.
@@ -490,12 +495,13 @@ const unqueue = async task => {
   await coordOp({ op: 'queueRemove', ids: out.map(i => i.task) })
   label(task, [])
 }
-const label = (id, labels) => board.queue && boardOn() && act.send('queue', [id, labels], send)
+const label = (id, labels) => (still(), board.queue && boardOn() && act.send('queue', [id, labels], send))
 // The coord store (lib/coord-sync.mjs), off without config `coord`. Each holder or queue change: through mode calls the
 // store now (under the board lock); else, or store down, an op file and a detached flush. The store's answer, or undefined.
 const coord = coordSync({ home: homedir(), config, who })
 const coordOp = async op => {
   if (!coord) return undefined
+  still()
   const r = await coord.send(op)
   if (r !== undefined) return r
   coord.put(op)
@@ -569,7 +575,18 @@ const breakStale = () => {
   }
 }
 let locked = false
+// Before each write under the lock: a holder that slept over 10 min (a closed lid) lost it to another command, and a
+// write now would land beside that one's. Not under the lock: nothing to ask.
+const still = () => {
+  if (!locked) return
+  let by = null
+  try {
+    by = Number(readFileSync(join(LOCK, 'pid'), 'utf8'))
+  } catch {}
+  if (by !== process.pid) die(`peers ${cmd}: this command lost the board lock to another one (it stood still for over 10 min, as in a sleep). It stopped before its next write; what it wrote before stays. Look (peers held), then run it again.`)
+}
 const renew = () => {
+  still()
   try {
     if (locked) utimesSync(LOCK, new Date(), new Date())
   } catch {}
@@ -650,6 +667,7 @@ const MOVED = join(claimDir, '.from-ledgers')
 const migrate = () => {
   if (existsSync(MOVED)) return
   for (const c of fromLedgers(allLedgers())) if (!readClaim(c.session)) writeClaim(c)
+  still()
   writeFileSync(MOVED, '')
 }
 const now3 = () => [Date.now(), runningSync(homedir(), true), namesSync(homedir())]
@@ -724,7 +742,7 @@ const sweep = async () => {
       for (const c of dead) {
         const file = readClaim(c.session)
         if (failed.has(c.ticket) || file?.claimed !== c.claimed) continue
-        for (const q of queuedOf(file)) if (toQueue(q.item.task) && !closed.some(t => sameTask(t, q.item.task)) && !handOver(q, null)) back.push(q)
+        for (const q of queuedOf(file).map(q => ({ ...q, item: markBefore(q.item, c, names) }))) if (toQueue(q.item.task) && !closed.some(t => sameTask(t, q.item.task)) && !handOver(q, null)) back.push(q)
         dropClaim(c.session)
         await coordOp({ op: 'release', id: c.ticket, holder: holderOf(c), o: { queue: true } })
       }
@@ -819,18 +837,31 @@ function mergeFiles() {
     for (const f of [`HEAD...${sha}`, `HEAD..${sha}`].map(x => spawnSync('git', ['diff', '--name-only', '--no-renames', '-z', x], { encoding: 'utf8', maxBuffer: 1 << 28 })).find(x => x.status === 0)?.stdout.split('\0').filter(Boolean) ?? []) out.add(f)
   return out
 }
-// The ticket's commits as they stand at close: by trailer, reachable from HEAD, in each repo this session has a ledger in.
-// A sha kept at commit dies in a squash or a rebase (WA-970, WA-975); the trailer survives them.
-function ticketShas(ticket) {
+// The commits with ticket's trailer in each repo session id has a ledger in: [{ name, shas }], from HEAD, and with
+// `ledger` from the last commits its ledger names too: a reset or another branch takes a commit out of HEAD.
+function trailed(ticket, id, ledger = false) {
   const peersDir = join(homedir(), '.claude', 'peers')
-  const roots = existsSync(peersDir) ? readdirSync(peersDir).filter(d => existsSync(join(peersDir, d, `${session}.json`))).map(decodeURIComponent) : [root]
+  const roots = existsSync(peersDir) ? readdirSync(peersDir).filter(d => existsSync(join(peersDir, d, `${id}.json`))).map(decodeURIComponent) : [root]
   const esc = ticket.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const found = []
   for (const r of roots) {
-    const out = spawnSync('git', ['--no-optional-locks', '-C', r, 'log', '-E', `--grep=^Ticket: ${esc}$`, '--format=%h', '-n', '8', 'HEAD'], { encoding: 'utf8' })
+    const from = ledger ? (readParsed(join(peersDir, encodeURIComponent(r), `${id}.json`))?.commits ?? []).slice(-100).map(c => c.sha).filter(Boolean) : []
+    const out = spawnSync('git', ['--no-optional-locks', '-C', r, 'log', '--ignore-missing', '-E', `--grep=^Ticket: ${esc}$`, '--format=%h', '-n', '8', 'HEAD', ...from], { encoding: 'utf8' })
     const shas = out.status === 0 ? out.stdout.split('\n').filter(Boolean).reverse() : []
     if (shas.length) found.push({ name: basename(r), shas })
   }
+  return found
+}
+// A dead holder's queue item, marked for the next session (heldBefore in lib/queue.mjs): who held it, and the task's
+// commits. A mark from an earlier dead holder keeps its commits.
+function markBefore(item, c, names) {
+  const commits = [...new Set([...(item.before?.commits ?? []), ...trailed(item.task, c.session, true).flatMap(f => f.shas.map(s => `${f.name} ${s}`))])].slice(-8)
+  return { ...item, before: { name: holderName(c, names), commits } }
+}
+// The ticket's commits as they stand at close: by trailer, reachable from HEAD, in each repo this session has a ledger in.
+// A sha kept at commit dies in a squash or a rebase (WA-970, WA-975); the trailer survives them.
+function ticketShas(ticket) {
+  const found = trailed(ticket, session)
   // No trailer (a commit made without a bound ticket): the ledger's last sha, while HEAD still has it.
   // Only a commit made after the claim: a claim then close with no work names no sha.
   if (!found.length) {
@@ -882,6 +913,7 @@ const claimTask = async (id, quiet = false) => {
     const all = live.get(id) ?? [`${who}/${c.name}`]
     // the store before the board: a flush never sees this claim in the files without its op
     await coordOp({ op: 'claim', id, holder: `${who}/${c.name}` })
+    still()
     let got
     try {
       got = await board.claim(id, all)
@@ -907,6 +939,7 @@ const claimTask = async (id, quiet = false) => {
     act.log('claim', { ticket: id, title: got?.title ?? null })
     const others = [...all.filter(n => n !== `${who}/${c.name}`).map(n => n.slice(who.length + 1)), ...(got?.others ?? [])]
     if (!quiet) console.log(`claimed ${id}${others.length ? ` (also held by ${others.join(', ')})` : ''}${also.length ? `; this session also holds ${also.map(a => a.ticket).join(', ')}` : ''}`)
+    if (!quiet && item?.before) console.log(heldBefore(item).trim())
     // A claim to tag one commit on a closed task holds it until a close or an unclaim: say so.
     if (!quiet && got?.from && got.from !== ST.ready) console.log(`${id} was ${got.from}; it is In Progress now. peers close ends it; peers unclaim puts it back to ${got.from}.`)
   })
@@ -1610,7 +1643,9 @@ switch (cmd) {
         let after = opt('--after')
         const out = []
         for (const t of looked) {
-          const item = { task: t.id, title: t.title, lane, pin: pin ?? null, by: names.get(session) ?? session.slice(0, 8), at: Date.now() }
+          // a move keeps the word on a dead session that held it
+          const before = items.find(i => sameTask(i.task, t.id))?.before
+          const item = { task: t.id, title: t.title, lane, pin: pin ?? null, by: names.get(session) ?? session.slice(0, 8), at: Date.now(), ...(before ? { before } : {}) }
           items = place(items, item, argv.includes('--top') && !out.length ? { top: true } : after ? { after } : {})
           // Several ids keep their order: each goes after the one before.
           if (argv.includes('--top') || after) after = t.id
@@ -1658,7 +1693,7 @@ switch (cmd) {
       break
     }
     const auto = argv.includes('--auto')
-    const say = v => console.log(asJson ? JSON.stringify(v) : v ? `now on ${v.item.task}${v.item.title ? `: ${v.item.title}` : ''} (lane ${v.item.lane}). Read it: ${v.view}` : 'nothing in the work queue for this session')
+    const say = v => console.log(asJson ? JSON.stringify(v) : v ? `now on ${v.item.task}${v.item.title ? `: ${v.item.title}` : ''} (lane ${v.item.lane}). Read it: ${v.view}${heldBefore(v.item)}` : 'nothing in the work queue for this session')
     if (auto && !quiet(statusSync(homedir()).get(session), Date.now(), (Number.isFinite(Number(config.queueQuietSec)) && config.queueQuietSec !== null ? Number(config.queueQuietSec) : 60) * 1000)) {
       say(null)
       break

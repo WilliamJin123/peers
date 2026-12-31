@@ -23,7 +23,7 @@ Sessions take their next task by themselves. A task is never lost and never done
 
 ## Choice
 
-`peers next --auto` takes the first item this session may take (its lane, or a pin to its name) under the lock and writes it into the claim with `told: false`. The mod submits it only when idle, the box empty, 60 s after the last turn. After a reload it looks for the delivery id in the transcript before it submits again. Priorities: never lost or doubled, the board shows the queue, no interrupts, survives compaction and resume, few parts.
+`peers next --auto` takes the first item this session may take (its lane, or a pin to its name) under the lock and writes it into the claim with `told: false`. The mod submits it only when idle, the box empty, 60 s after the last turn. A dead holder's task goes back to the head with that session's name and the task's commits (`before`), and the prompt says them. After a reload it looks for the delivery id in the transcript before it submits again. Priorities: never lost or doubled, the board shows the queue, no interrupts, survives compaction and resume, few parts.
 
 ## When to switch
 
