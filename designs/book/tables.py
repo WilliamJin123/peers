@@ -4,7 +4,7 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path.home() / '.agents/skills/excalidraw-skill/scripts'))
-from board import answers, choices, done, head, table, top
+from board import choices, done, head, table, top
 
 here = 'Architecture/Peers/Tables'
 top(here, 'peers: tables', 'To look things up. The pictures are on the other pages.')
@@ -98,7 +98,7 @@ a = choices(Y + 70, [
 
 Y = a
 head(Y, 'Weak today', 'What I would work on next.')
-a = table(0, Y + 100, [620, 1300], [
+table(0, Y + 100, [620, 1300], [
  ('A crash after the swap of HEAD', 'The shared index keeps the old text, so a plain git commit undoes the commit. Nothing checks for it'),
  ('Five note tries, no wait between', 'Five commands in one outage use them up, and the note never reaches the board'),
  ('One ledger, two writers', 'The plugin and the peers command share no lock, so an edit in the same few ms can be lost. Next: a lock for each'),
@@ -107,13 +107,4 @@ a = table(0, Y + 100, [620, 1300], [
  ('Each command that writes runs git', 'git status before and after, and it reads the ledgers. The cost grows with sessions times commands'),
  ('The band in Claude Code runs its own git', 'One edit makes every open session run git status. The view server has the answer already')], ('what', 'why it matters'))
 
-answers(a + 60,
- ('Whose line is it', [
-  ('Two commits in one second', 'Both build on the HEAD they read. Git lets one swap through. The other fails, builds again on the new HEAD and tries again, 5 times. With a slow hook and many sessions the tries run out: that commit fails, and nothing is lost.'),
-  ('Fifty sessions', 'Git. Each shell command that may write runs git status before and after, and the band of every Claude Code session runs it after each edit. Then the one lock, which is held in board calls.'),
-  ('Text, not numbers', 'A peer who adds a line above moves every number below. The text stays. The price: short and repeated lines need a near mark.')]),
- ('Guard, claims, queue', [
-  ('The board is down for an hour', 'Edits, the guard and commits work, and the queue still gives tasks out. A claim by hand fails, a close keeps the task. Notes wait in the outbox, but have only 5 tries.'),
-  ('One task, done twice', 'Yes, one after the other. A session commits, and dies before the close: after 2 h its task is in the queue again. So the prompt says who had it and which commits it made, and the next one looks there first. Two at the same time: not by the queue, for the take is under one lock. By hand, yes: peers claim lets two sessions hold one task, and says so. Two machines with no shared store can too.'),
-  ('Two waiters, one stale lock', 'Both see it is stale. If each removed what stands there, the second would remove the new lock of the first, and both are in. So a waiter renames the lock it judged, to a name made from its inode. The second rename finds that name taken and fails. One more hole: a holder that slept for 10 min wakes up beside a new one. So it looks before each write if the lock is still its own. That makes the hole small, not zero.')]))
 done()

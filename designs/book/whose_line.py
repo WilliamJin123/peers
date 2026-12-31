@@ -4,7 +4,7 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path.home() / '.agents/skills/excalidraw-skill/scripts'))
-from board import arrow, box, choice, done, dot, entity, head, mark, patterns, table, text, top
+from board import arrow, box, choice, done, dot, edges, entity, head, mark, patterns, table, text, top
 
 here = 'Architecture/Peers/Whose line is it'
 top(here, 'peers: whose line is it', 'Two sessions change one file at the same moment. Each line needs one owner, or a commit takes work that is not finished. A black dot is a pattern, listed at the end.')
@@ -81,6 +81,12 @@ P = [('Single writer', 'One session writes a ledger, all may read it: no lock\nb
  ('Private workspace', 'GIT_INDEX_FILE gives each commit its own index. The\nshared one is never read for a commit.', 'commit, bin/peers.mjs'),
  ('Compare and swap', 'Build on the HEAD you read, move it only if it is still\nthere, else build again. No lock is held.', 'bin/peers.mjs')]
 Y = patterns(Y + 80, P) + 20
-head(Y, '5. Ask yourself', 'The answers are at the end of Tables.')
-text(0, Y + 90, '1. Two sessions commit in the same second. What happens?\n2. Fifty sessions in one checkout: what gets slow first?\n3. Why line text and not line numbers?', 22)
+head(Y, '5. Edge case breakdown')
+edges(Y + 80, [
+ ('Two sessions commit in the same second. What happens?',
+  'Both build on the HEAD they read. Git lets one swap through. The other fails, builds again on the new HEAD and tries again, 5 times. With a slow hook and many sessions the tries run out: that commit fails, and nothing is lost.'),
+ ('Fifty sessions in one checkout: what gets slow first?',
+  'Git. Each shell command that may write runs git status before and after, and the band of every Claude Code session runs it after each edit. Then the one lock, which is held in board calls.'),
+ ('Why line text and not line numbers?',
+  'A peer who adds a line above moves every number below. The text stays. The price: short and repeated lines need a near mark.')])
 done()

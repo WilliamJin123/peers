@@ -4,7 +4,7 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path.home() / '.agents/skills/excalidraw-skill/scripts'))
-from board import arrow, box, choice, done, dot, gate, head, mark, patterns, shape, table, text, top
+from board import arrow, box, choice, done, dot, edges, gate, head, mark, patterns, shape, table, text, top
 
 here = 'Architecture/Peers/Guard, claims, queue'
 top(here, 'peers: guard, claims, queue', 'Sessions do not talk to each other to agree. They read the same files. A black dot is a pattern, listed at the end.')
@@ -72,6 +72,12 @@ P = [('Two checks, one rule', 'The parser says "no" early. The one at git sees t
  ('Lock with a dead owner', 'A lock names its process, so a crash does not block\neveryone for ever.', 'withLock, bin/peers.mjs'),
  ('Outbox', 'Log the call before you make it. After a crash the\nnext command sends it again, 5 tries in all.', 'lib/actions.mjs')]
 Y = patterns(Y + 80, P) + 20
-head(Y, '6. Ask yourself', 'The answers are at the end of Tables.')
-text(0, Y + 90, '1. The task board is down for an hour. What still works?\n2. Can one queued task be done twice?\n3. Two waiters see the same stale lock. What can go wrong?', 22)
+head(Y, '6. Edge case breakdown')
+edges(Y + 80, [
+ ('The task board is down for an hour. What still works?',
+  'Edits, the guard and commits work, and the queue still gives tasks out. A claim by hand fails, a close keeps the task. Notes wait in the outbox, but have only 5 tries.'),
+ ('Can one queued task be done twice?',
+  'Yes, one after the other. A session commits, and dies before the close: after 2 h its task is in the queue again. So the prompt says who had it and which commits it made, and the next one looks there first. Two at the same time: not by the queue, for the take is under one lock. By hand, yes: peers claim lets two sessions hold one task, and says so. Two machines with no shared store can too.'),
+ ('Two waiters see the same stale lock. What can go wrong?',
+  'Both see it is stale. If each removed what stands there, the second would remove the new lock of the first, and both are in. So a waiter renames the lock it judged, to a name made from its inode. The second rename finds that name taken and fails. One more hole: a holder that slept for 10 min wakes up beside a new one. So it looks before each write if the lock is still its own. That makes the hole small, not zero.')])
 done()
