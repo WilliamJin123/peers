@@ -99,9 +99,7 @@ Y = a
 head(Y, 'Weak today', 'What I would work on next.')
 a = table(0, Y + 100, [620, 1300], [
  ('A crash after the swap of HEAD', 'The shared index keeps the old text, so a plain git commit undoes the commit. Nothing checks for it'),
- ('Two waiters break one stale lock', 'The second can remove the new lock of the first. Rename it away first, then look whose it was'),
  ('Five note tries, no wait between', 'Five commands in one outage use them up, and the note never reaches the board'),
- ('A message to a busy Claude Code session', 'It is marked as told before the model has it. A crash there loses it'),
  ('One ledger, two writers', 'The plugin and the peers command share no lock. An edit in the few ms between a read and a write can be lost'),
  ('Backlog.md 2 breaks claims', 'It wants a code before a held task changes its holder. This Mac has 1.55.3: do not upgrade yet'),
  ('Each command that writes runs git', 'git status before and after, and it reads the ledgers. The cost grows with sessions times commands'),
@@ -115,5 +113,5 @@ answers(a + 60,
  ('Guard, claims, queue', [
   ('The board is down for an hour', 'Edits, the guard and commits work, and the queue still gives tasks out. A claim by hand fails, a close keeps the task. Notes wait in the outbox, but have only 5 tries.'),
   ('One task, done twice', 'Not by the queue. The take is under one lock, and a task that a live session holds is not queued again. By hand, yes: peers claim lets two sessions hold one task, and says so. Two machines with no shared store can too.'),
-  ('Two waiters, one stale lock', 'Both see it is stale. The first removes it and takes a new one. The second then removes that new one, and both are in.')]))
+  ('Two waiters, one stale lock', 'Both see it is stale. If each removed what stands there, the second would remove the new lock of the first, and both are in. So a waiter renames the lock it judged, to a name made from its inode. The second rename finds that name taken and fails.')]))
 done()

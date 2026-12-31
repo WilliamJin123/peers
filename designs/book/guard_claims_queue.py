@@ -45,7 +45,7 @@ end = table(0, Q + 46, [520, 840], [
 Y = max(end, yb) + 60
 head(Y, '3. One lock, and an outbox', 'A task board can be slow, or down. Work goes on.')
 C = Y + 150
-r6, b6 = box('lk', 0, C - 20, 'the lock', 'mkdir .lock: only one can make it\nwrite my process number in it\nstale if that process is dead,\n  or it is over 10 min old', width=430); dot(4, r6 - 30, C - 44)
+r6, b6 = box('lk', 0, C - 20, 'the lock', 'mkdir .lock: only one can make it\nwrite my process number in it\nstale if that process is dead,\n  or it is over 10 min old\nstale: rename it, take a new one', width=430); dot(4, r6 - 30, C - 44)
 r7, b7 = box('ob', 530, C - 20, 'the outbox', 'log "send": the note, with an id\ncall the board\nlog "sent"\nno "sent": the next commit or\n  claim tries again, 5 in all', width=440); dot(5, r7 - 30, C - 44); mark('C', 506, C - 44)
 text(1060, C - 20, 'Which way does a write go?', 24)
 tb = table(1060, C + 26, [300, 520], [
@@ -62,7 +62,7 @@ S = [('m1', 'send', 'write a temp file, then\nrename it into new/ of B'), ('m2',
 for i, (k, t, d) in enumerate(S):
     x = i * 430; box(k, x, D, t, d, width=345, height=135)
     if i: arrow(S[i - 1][0], k)
-text(0, D + 165, 'At least once for pi, and for an idle session. A busy Claude Code session moves the file to told/ a moment before the result arrives: a crash there loses it.', 20)
+text(0, D + 165, 'At least once. The file moves to told/ only when the model starts its next answer, which has the text in it. A crash before that: it is told again.', 20)
 
 Y = D + 250
 head(Y, '5. Patterns')
