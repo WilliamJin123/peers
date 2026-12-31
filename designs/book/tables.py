@@ -80,7 +80,7 @@ a = table(0, Y + 70, [430, 780], [
  ('A ledger is half written', '5 reads, then the last good one. A commit stops, and names the file'),
  ('A peer commits first', 'Build again on the new HEAD, 5 times'),
  ('The pre-commit hook says no', 'Nothing is committed')], ('what', 'then'))
-table(1340, Y + 70, [430, 840], [
+b = table(1340, Y + 70, [430, 840], [
  ('The board is down: claim', 'My old claim comes back, and it fails'),
  ('The board is down: close', 'I still hold the task'),
  ('The board is down: a note', 'The commit stands, the note waits'),
@@ -88,7 +88,7 @@ table(1340, Y + 70, [430, 840], [
  ('The view server dies', 'The page and the band of pi are gone. Claude Code: every 2 s'),
  ('A session dies with a task', 'Its files are free at once. The task after 2 h, at the next sweep')], ('what', 'then'))
 
-Y = a + 60
+Y = max(a, b) + 60
 head(Y, 'More choices')
 a = choices(Y + 70, [
  ('Where is "who holds this task"?', 'one claim file for each session, under one lock', 'it works with no board. Only a /resume moves its own file without the lock', 'one machine only. The lock is held in a board call', ['in the ledgers: two writers lost updates', 'a log of claims: more parts, same result'], 'two machines take from one queue: the shared store'),
