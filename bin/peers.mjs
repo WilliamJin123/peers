@@ -7,7 +7,7 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSy
 import { homedir, hostname, userInfo } from 'node:os'
 import { basename, join, relative, resolve } from 'node:path'
 import { actions } from '../lib/actions.mjs'
-import { CLAIMS, compact, downName, downSelfText, holding, isLive, joinEntry, nameOf, overlay } from '../lib/core.mjs'
+import { CLAIMS, compact, downName, downSelfText, holding, isLive, joinEntry, LIVE_MS, nameOf, overlay } from '../lib/core.mjs'
 import { boardOf, statusesOf } from '../lib/board.mjs'
 import { awayLines, claimsOf, fromLedgers, heldLines, holderName, holdersOf, plan, whoOf } from '../lib/claims.mjs'
 import { claimsSync, configSync, downSync, namesSync, runningSync, statusSync } from '../lib/io.mjs'
@@ -239,8 +239,11 @@ function readParsed(path) {
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20)
     }
   }
+  if (cmd === 'commit' && Date.now() - (statSync(path, { throwIfNoEntry: false })?.mtimeMs ?? 0) < LIVE_MS)
+    die(`peers commit: the ledger of another session does not parse, so its lines cannot be told from yours; nothing committed. Run it again. Still so, and that session has ended: remove ${path}`)
   return null
 }
+// A commit stops at a peer's ledger it cannot read: without it that peer's lines have no owner, and would go in.
 function peers() {
   if (!existsSync(dir)) return []
   const now = Date.now()
