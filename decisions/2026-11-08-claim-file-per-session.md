@@ -6,7 +6,7 @@ area: Tasks
 replaces: [2026-11-07-claims-in-ledgers-projected]
 replaced_by: []
 covers: [lib/claims.mjs, bin/peers.mjs]
-verified: 9592ed7
+verified: 4e5801a
 sources: [designs/2026-10-25-peers.md]
 ---
 ## Problem

@@ -5,9 +5,9 @@ date: 2026-12-22
 area: Tasks
 replaces: []
 replaced_by: []
-covers: [lib/mail.mjs, lib/mail-files.mjs, pi/duties.ts, hooks/register.tsx]
-verified: 10edfee
-sources: []
+covers: [lib/mail.mjs, lib/mail-files.mjs, pi/duties.ts]
+verified: 4e5801a
+sources: [WA-1868, commit 05e36c9]
 ---
 ## Problem
 
@@ -21,14 +21,14 @@ One session tells one other session something, by name, across Claude Code and p
 
 ## Choice
 
-`peers send` writes `~/.claude/peers-mail/<session>/new/<id>.json` (whole, then renamed). Only the receiver moves it to `told/`, once its model has it. At least once: a crash between the two may tell it twice, never lose it.
+`peers send` writes `~/.claude/peers-mail/<session>/new/<id>.json` (whole, then renamed). Only the receiver moves it to `told/`, once its model has it (a busy Claude Code session: just before). A crash between the two may tell it twice; on that Claude Code path it can lose it.
 
 - Busy: with the next tool result (Claude Code) or before the next request (pi). Idle: it starts a turn.
 - After Escape nothing starts a turn. The message waits for the person's next prompt.
 - The text names the sender and says it is not the user.
 - A stop for endless exchanges: 20 messages from one session to another in 10 minutes.
 - `crossSessionInbound` `refuse` or `hold` in Claude Code stops delivery. Its default hold between sessions of different permission modes does not apply.
-- The prompt rule on `peers send` goes only to sessions that start with this version: a changed prompt costs an open session its whole cache.
+- In Claude Code, the prompt rule on `peers send` goes only to sessions that start with this version: a changed prompt costs an open session its whole cache.
 
 ## When to switch
 

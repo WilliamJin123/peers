@@ -6,7 +6,7 @@ area: Attribution
 replaces: [2026-11-02-running-commands-yield]
 replaced_by: []
 covers: [lib/core.mjs, lib/guard.mjs]
-verified: 9592ed7
+verified: 4e5801a
 sources: [designs/2026-10-25-peers.md]
 ---
 ## Problem
@@ -21,7 +21,7 @@ Two shell commands run at once. A file one of them wrote must go to that one, wi
 
 ## Choice
 
-Each act records its places: cwd, `cd` targets, path words ([Bash write attribution](../how-it-works/bash-write-attribution.md)). An unnamed write goes to the command that names it, else the deepest place that holds it, else the one that began inside the other's span. A pure reader (an allowlist: git log/status, rg, cat) takes nothing; an unknown program counts as a writer. `peers take` and `drop` fix a miss.
+Each act records its places: cwd, `cd` targets, path words ([Bash write attribution](../how-it-works/bash-write-attribution.md)). An unnamed write goes to the command that names it, else the deepest place that holds it, else the one that began inside the other's span. While a session's mod is down in the repo, an unnamed write goes to none. A pure reader (an allowlist: git log/status, rg, cat) takes nothing; an unknown program counts as a writer. `peers take` and `drop` fix a miss.
 
 ## When to switch
 

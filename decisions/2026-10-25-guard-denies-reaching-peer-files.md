@@ -6,7 +6,7 @@ area: Attribution
 replaces: []
 replaced_by: []
 covers: [lib/guard.mjs]
-verified: 9592ed7
+verified: 4e5801a
 sources: [designs/2026-10-25-peers.md]
 ---
 ## Problem
@@ -20,7 +20,7 @@ In a shared tree, `git add -A`, a stash, a branch switch or a repo-wide formatte
 
 ## Choice
 
-A pre-tool hook parses the Bash command (`scan`) and denies staging, discards, branch switches and writing formatters only when they reach a live peer's uncommitted file. A whole-file Write that drops a peer's lines is denied too. Git inside prose does not count. A `cd` the parser cannot resolve counts as every repo. A false positive is fixed in the parser, never by a warning.
+A pre-tool hook parses the Bash command (`scan`) and denies staging, discards, branch switches, writing formatters and the repo gate only when they reach a live peer's uncommitted file. A whole-file Write that drops a peer's lines is denied too. Git inside prose does not count. A `cd` the parser cannot resolve counts as every repo, except after `do` or `then`. A false positive is fixed in the parser, never by a warning.
 
 ## When to switch
 

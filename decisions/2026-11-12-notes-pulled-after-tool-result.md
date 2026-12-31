@@ -6,7 +6,7 @@ area: Tasks
 replaces: []
 replaced_by: []
 covers: [hooks/register.tsx]
-verified: 9592ed7
+verified: 4e5801a
 sources: [designs/2026-10-25-peers.md]
 ---
 ## Problem

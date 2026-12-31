@@ -6,7 +6,7 @@ area: Tasks
 replaces: []
 replaced_by: []
 covers: [lib/coord-sync.mjs, lib/coord.contract.mjs, lib/coord-files.mjs]
-verified: 9592ed7
+verified: 4e5801a
 sources: [designs/2026-10-25-peers.md]
 ---
 ## Problem
@@ -21,7 +21,7 @@ Claims, leases and the queue live in files on each machine. Aerie needs one stor
 
 ## Choice
 
-`CoordStore` port (`types/index.d.ts`) with a contract suite; `lib/coord-files.mjs` is the file store and the default. Config `coord` names another store module (Aerie's Postgres store); `coordMode` sets shadow or through. Through: each command calls the store inside the board lock (2 s cap), then the files follow; store down → op files replayed in order. Rollback is one config line.
+`CoordStore` port (`types/index.d.ts`) with a contract suite; `lib/coord-files.mjs` is the port's file store (`coord: "files"`); with no `coord`, peers runs on its own files. Config `coord` names another store module (Aerie's Postgres store); `coordMode` sets shadow or through. Through: each command calls the store inside the board lock (2 s cap); a take gets the store's pick, and the queue file follows the store; store down → op files replayed in order. Rollback is one config line.
 
 ## When to switch
 

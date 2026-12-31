@@ -6,7 +6,7 @@ area: Attribution
 replaces: []
 replaced_by: []
 covers: [lib/git-shim.sh, bin/git-guard.mjs, lib/guard.mjs]
-verified: 3f4bc0f
+verified: 4e5801a
 sources: [designs/2026-10-25-peers.md]
 ---
 ## Problem
@@ -25,7 +25,7 @@ The pre-tool guard reads the Bash command as text. It must guess the folder (`cd
 
 The pre-tool guard stays. It still blocks a git act it reads clearly, before anything runs, and every formatter and gate. With the shim on, it leaves a git act it cannot read (an unknown `$NAME`, an opaque quote, a glob) to the shim.
 
-`peers commit` also runs `commit-msg` now (after `pre-commit`, 0.51.0), so it skips no hook `git commit` runs before the commit.
+`peers commit` also runs `commit-msg` now (after `pre-commit`, 0.51.0), so of those hooks it skips only `prepare-commit-msg`.
 
 ## When to switch
 

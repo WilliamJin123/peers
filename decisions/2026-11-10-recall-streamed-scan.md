@@ -1,6 +1,6 @@
 ---
 title: "Transcript recall: streamed regex scan, no index"
-status: moved
+status: dropped
 date: 2026-11-10
 area: Runtime
 replaces: []

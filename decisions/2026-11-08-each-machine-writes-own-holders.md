@@ -6,7 +6,7 @@ area: Tasks
 replaces: []
 replaced_by: []
 covers: [lib/claims.mjs]
-verified: 9592ed7
+verified: 4e5801a
 sources: [designs/2026-10-25-peers.md]
 ---
 ## Problem
@@ -22,7 +22,7 @@ Machines share one board. A machine's sweep read every holder as its own and fre
 
 ## Choice
 
-One writer per holder. Writes are idempotent and computed from a fresh board read; each sweep re-asserts its own marks, so a lost write heals. The last machine out queues the task. A task only other machines hold, with no board change for 7 days, goes back: commit notes are the heartbeat. Remote holders never block a close. Priorities: no wrong write to another machine's task, no new storage, no board churn.
+One writer per holder. Writes are idempotent and computed from a fresh board read; each sweep re-asserts its own marks, so a lost write heals. The last machine out puts the task back. A task only other machines hold, with no board change for 7 days, goes back: commit notes are the heartbeat. Remote holders never block a close. Priorities: no wrong write to another machine's task, no new storage, no board churn.
 
 ## When to switch
 

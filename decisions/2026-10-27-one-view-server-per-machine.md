@@ -6,7 +6,7 @@ area: Views
 replaces: []
 replaced_by: []
 covers: [lib/view.mjs, lib/platform.mjs]
-verified: 9592ed7
+verified: 4e5801a
 sources: [designs/2026-10-25-peers.md]
 ---
 ## Problem
@@ -22,7 +22,7 @@ The page, pane, TUI and band all need the live state of every session. Polling g
 
 ## Choice
 
-One server per machine on 127.0.0.1:6421 under the OS supervisor (macOS `ProcessType Interactive`). Async git; a repo rebuilds only when its tree, index, HEAD or a ledger moved; one build at a time. SSE `/events` is the trigger; poll fallbacks drop to 30 s while it is up. On a new install it exits and the supervisor starts the new code. A public host sees only public repos.
+One server per machine on 127.0.0.1:6421 under the OS supervisor, if installed (macOS `ProcessType Interactive`). Async git; a repo rebuilds only when its tree, index, HEAD or a ledger moved, or after a quiet minute; one build at a time. SSE `/events` is the trigger; the mod's poll fallbacks drop to 30 s while it is up. On a new install it exits and the supervisor starts the new code. A public host sees only public repos.
 
 ## When to switch
 

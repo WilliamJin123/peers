@@ -6,7 +6,7 @@ area: Tasks
 replaces: []
 replaced_by: []
 covers: [lib/queue.mjs, hooks/register.tsx]
-verified: 9592ed7
+verified: 4e5801a
 sources: [designs/2026-11-11-work-queue.md, designs/2026-10-25-peers.md]
 ---
 ## Problem
@@ -23,7 +23,7 @@ Sessions take their next task by themselves. A task is never lost and never done
 
 ## Choice
 
-`peers next` takes the first item this session may take (its lane, or a pin to its name) under the lock and writes it into the claim with `told: false`. The mod submits it only when idle, the box empty, 60 s after the last turn. After a reload it looks for the delivery id in the transcript before it submits again. Priorities: never lost or doubled, the board shows the queue, no interrupts, survives compaction and resume, few parts.
+`peers next --auto` takes the first item this session may take (its lane, or a pin to its name) under the lock and writes it into the claim with `told: false`. The mod submits it only when idle, the box empty, 60 s after the last turn. After a reload it looks for the delivery id in the transcript before it submits again. Priorities: never lost or doubled, the board shows the queue, no interrupts, survives compaction and resume, few parts.
 
 ## When to switch
 

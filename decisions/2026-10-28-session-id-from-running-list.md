@@ -6,7 +6,7 @@ area: Runtime
 replaces: []
 replaced_by: []
 covers: [hooks/register.tsx, lib/core.mjs]
-verified: 9592ed7
+verified: 4e5801a
 sources: [designs/2026-10-25-peers.md]
 ---
 ## Problem

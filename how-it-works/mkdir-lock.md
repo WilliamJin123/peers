@@ -1,7 +1,7 @@
 ---
 title: "mkdir lock: one claim, close, queue write or sweep at a time per machine"
 covers: [bin/peers.mjs]
-verified: 9592ed7
+verified: 4e5801a
 ---
 ## In one line
 
@@ -13,12 +13,12 @@ A lock directory: `mkdir` fails with `EEXIST` when the path exists, so create-if
 
 ## How it works here
 
-1. **Why.** A sweep that read the claims before a claim landed sent the claimed task back to To Do. Claim (claim file, then board), close (board, then claim file), queue add and take, the claims move and each sweep now run one at a time. Waits: 60 s for claim and close, 30 s for queue, 5 s for the mod.
+1. **Why.** A sweep that read the claims before a claim landed sent the claimed task back to To Do. Claim (claim file, then board), close (board, then claim file), queue add and take, the claims move and each sweep now run one at a time. Waits: 60 s for claim and close, 30 s for queue, 15 s for a sweep, 2 to 5 s for the mod.
 2. **Take.** `lock(waitMs)` tries `mkdirSync(LOCK)`, then writes `LOCK/pid`. On `EEXIST` it checks `stale()`, then waits 100 ms (`Atomics.wait`, a sync sleep) until `waitMs` runs out.
-3. **Stale.** `process.kill(pid, 0)` fails with `ESRCH`: dead, free. The pid lives but the lock is over 600 s old: a reused pid, free. No pid file and the lock is over 5 s old: the holder died between `mkdir` and the write, free.
-4. **Break.** A stale lock is removed and the loop tries `mkdir` again, so two breakers still race through the atomic step.
-5. **Release.** `unlock()` runs on `exit`. It removes the lock only when `LOCK/pid` still holds its own pid; a lock taken from it as stale belongs to the new holder.
-6. **Refuse.** `withLock` with a name fails loud: "another peers command holds the board lock … Run it again." Without one (the sweep) it returns null and skips.
+3. **Stale.** `process.kill(pid, 0)` fails with `ESRCH`: dead, free. The pid lives (same user) but the lock is over 600 s old: a reused pid, free. No pid file and the lock is over 5 s old: the holder died between `mkdir` and the write, free.
+4. **Break.** A stale lock is removed and the loop tries `mkdir` again, but a second breaker that judged the old lock stale can remove the new one.
+5. **Release.** `unlock()` runs after `withLock` and on `exit`. It removes the lock only when `LOCK/pid` still holds its own pid; a lock taken from it as stale belongs to the new holder.
+6. **Refuse.** `withLock` with a name fails loud: "another peers command holds the board lock … Run it again." Without one (the sweep, the mod's take) it returns null and skips.
 
 ## Edge cases
 

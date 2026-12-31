@@ -6,7 +6,7 @@ area: Views
 replaces: []
 replaced_by: []
 covers: [lib/office/livefx.js, lib/doc.mjs]
-verified: 9592ed7
+verified: 4e5801a
 sources: [designs/2026-10-25-peers.md]
 ---
 ## Problem
@@ -16,7 +16,7 @@ Show peers' edits arriving as in a shared doc, with who made each.
 ## Options
 
 - A new per-file monitor page with cursors: a copy of the diff view.
-- One live layer on the diff views that exist (list, dock, pins, peek, TUI). (picked)
+- One live layer on the diff views that exist (list, dock, pins, peek; the TUI only bolds). (picked)
 - A keystroke op stream (OT or CRDT): no source; agents write whole edits.
 
 ## Choice
