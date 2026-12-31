@@ -58,6 +58,12 @@ check 'next --auto: a session that holds a task gets no second' "$(as aaaa1111-0
 check 'next --auto: the other lane' "$(as bbbb2222-0 next --auto --json | field item.task)" 'TASK-3'
 check 'queue: what is left' "$(order)" 'TASK-1 TASK-2'
 
+# A take that died after its claim, before the queue: the task is in both. Nobody else gets it, and it leaves the queue.
+cp "$C/queue.json" "$T/q"
+node -e 'const fs=require("fs"),p=process.argv[1],q=JSON.parse(fs.readFileSync(p)),l=Array.isArray(q)?q:q.items;l.unshift({...l[0],task:"TASK-5",title:"five",lane:"ui",pin:null});fs.writeFileSync(p,JSON.stringify(q))' "$C/queue.json"
+check 'half a take: no second holder' "$(as eeee5555-0 serve ui >/dev/null; as eeee5555-0 next --auto --json)" 'null'
+check 'half a take: out of the queue' "$(order)" 'TASK-1 TASK-2'
+
 # A hand claim of a queued task takes it out of the queue; unclaim puts it back at the head.
 (cd "$T/none" && git init -q 2>/dev/null; true)
 as bbbb2222-0 claim TASK-2 >/dev/null 2>&1

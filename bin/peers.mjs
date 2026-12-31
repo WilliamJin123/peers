@@ -1567,10 +1567,13 @@ switch (cmd) {
     const got = await withLock(auto ? 2_000 : 30_000, auto ? null : 'next', async () => {
       const me = readClaim(session)
       // A delivery the mod has not told yet comes first, again.
+      // A take that died between its claim and the queue left the task in both: whoever holds it, it leaves the queue.
+      const names = namesSync(homedir())
+      const held = claimsOf(claimsSync(homedir()), allLedgers(), Date.now(), runningSync(homedir(), true), names, who).live
+      const all = Q.read(), items = all.filter(i => ![...held.keys()].some(t => sameTask(t, i.task)))
+      if (items.length < all.length) Q.write(items)
       if (me?.queued && !me.queued.told && sameTask(me.ticket, me.queued.item.task)) return { ...me.queued, again: true }
       if (me && auto) return null
-      const names = namesSync(homedir())
-      const items = Q.read()
       let item = pick(items, names.get(session) ?? null, Q.lanes(session))
       const holder = `${who}/${holderName({ session, agent: l.agent }, names)}`
       const take = { op: 'take', id: item?.task ?? null, holder, lanes: Q.lanes(session) ?? [], pin: names.get(session) ?? null }
